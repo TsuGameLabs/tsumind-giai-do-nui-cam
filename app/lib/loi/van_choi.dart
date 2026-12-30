@@ -1,0 +1,259 @@
+/// Luật một ván Giải Đố Núi Cấm - Dart thuần (không import Flutter), tất định theo hạt giống.
+library;
+
+import 'dart:math' as math;
+
+import 'vat_ly.dart';
+import 'vat_pham.dart';
+
+/// Thời gian hồi giữa hai lần thả (giây).
+const double hoiThaGiay = 0.6;
+
+/// Vật nằm trên vạch liên tục từng này giây thì thua.
+const double chiuTrenVachGiay = 2.5;
+
+const double _anHanSauTha = 1.0;
+const double _anHanSauGop = 0.5;
+
+enum LoaiSuKien { gop, haiCapCuoi, tha, thua }
+
+class SuKien {
+  const SuKien(this.loai, {this.x = 0, this.y = 0, this.cap = 0, this.diem = 0});
+  final LoaiSuKien loai;
+  final double x, y;
+  final int cap;
+  final int diem;
+}
+
+/// Sao theo điểm cuối ván.
+int saoTheoDiem(int diem) => diem >= 4000 ? 3 : (diem >= 1800 ? 2 : (diem >= 600 ? 1 : 0));
+
+class VanChoi {
+  VanChoi({int? hatGiong}) : _rng = math.Random(hatGiong ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff) {
+    _capDangCam = _boc();
+    _capKe = _boc();
+  }
+
+  final math.Random _rng;
+  final ThePhysics _the = ThePhysics();
+  double _tichLuy = 0;
+  int _idKe = 1;
+
+  late int _capDangCam;
+  late int _capKe;
+  bool _vanNangDangCam = false;
+
+  double _xNham = beRongBang / 2;
+  double _thoiGian = 0;
+  double _hoiDen = 0;
+  double _tren = 0;
+  bool _ketThuc = false;
+
+  int diem = 0;
+  int luotTha = 0;
+  int soLanGop = 0;
+  int capCaoNhat = 0;
+
+  final List<SuKien> _suKien = [];
+
+  List<Bi> get bi => _the.danhSach;
+  int get capDangCam => _capDangCam;
+  int get capKe => _capKe;
+  bool get vanNangDangCam => _vanNangDangCam;
+  double get xNham => _xNham;
+  double get thoiGian => _thoiGian;
+  bool get ketThuc => _ketThuc;
+
+  /// Tỉ lệ thời gian nằm trên vạch (0..1) - UI dùng để cảnh báo.
+  double get mucNguy => (_tren / chiuTrenVachGiay).clamp(0.0, 1.0);
+
+  /// Tỉ lệ hồi thả (0 = vừa thả, 1 = sẵn sàng).
+  double get sanSang => _hoiDen <= 0 ? 1 : (1 - _hoiDen / hoiThaGiay).clamp(0.0, 1.0);
+  bool get thaDuoc => !_ketThuc && _hoiDen <= 0;
+
+  double get banKinhDangCam => dsVatPham[_vanNangDangCam ? 0 : _capDangCam].banKinh;
+
+  /// Lấy và xoá các sự kiện phát sinh (để UI phát âm thanh/hiệu ứng).
+  List<SuKien> laySuKien() {
+    final r = List<SuKien>.of(_suKien);
+    _suKien.clear();
+    return r;
+  }
+
+  int _boc() {
+    final tong = trongSoTha.fold<int>(0, (a, b) => a + b);
+    var n = _rng.nextInt(tong);
+    for (var i = 0; i < trongSoTha.length; i++) {
+      if (n < trongSoTha[i]) return i;
+      n -= trongSoTha[i];
+    }
+    return 0;
+  }
+
+  /// Đặt vị trí ngắm; luôn kẹp trong lòng bảng theo bán kính vật đang cầm.
+  void ngam(double x) {
+    final r = banKinhDangCam;
+    _xNham = x.clamp(r, beRongBang - r).toDouble();
+  }
+
+  /// Thả vật đang cầm. Trả về false nếu đang hồi hoặc đã kết thúc.
+  bool tha() {
+    if (!thaDuoc) return false;
+    final van = _vanNangDangCam;
+    final cap = van ? 0 : _capDangCam;
+    final b = Bi(id: _idKe++, cap: cap, x: _xNham, y: yThaVat, vanNang: van, anHan: _anHanSauTha);
+    b.vy = 120;
+    _the.danhSach.add(b);
+    luotTha++;
+    _hoiDen = hoiThaGiay;
+    if (van) {
+      _vanNangDangCam = false;
+    } else {
+      _capDangCam = _capKe;
+      _capKe = _boc();
+    }
+    ngam(_xNham);
+    _suKien.add(SuKien(LoaiSuKien.tha, x: b.x, y: b.y, cap: cap));
+    return true;
+  }
+
+  /// Tiến mô phỏng theo thời gian thật (giây); chia thành các bước cố định.
+  void tien(double dtThuc) {
+    if (_ketThuc) return;
+    _tichLuy += math.min(dtThuc, 0.05);
+    while (_tichLuy >= buocMoPhong && !_ketThuc) {
+      _tichLuy -= buocMoPhong;
+      _motBuoc();
+    }
+  }
+
+  void _motBuoc() {
+    _thoiGian += buocMoPhong;
+    if (_hoiDen > 0) _hoiDen = math.max(0, _hoiDen - buocMoPhong);
+    _the.buoc();
+    _xuLyGop();
+    _kiemTraVach();
+  }
+
+  void _xuLyGop() {
+    if (_the.hangDoiGop.isEmpty) return;
+    final dangXuLy = <int>{};
+    final hangDoi = List<CapGop>.of(_the.hangDoiGop);
+    for (final c in hangDoi) {
+      if (dangXuLy.contains(c.a.id) || dangXuLy.contains(c.b.id)) continue;
+      dangXuLy.add(c.a.id);
+      dangXuLy.add(c.b.id);
+      _gop(c.a, c.b);
+    }
+  }
+
+  void _gop(Bi a, Bi b) {
+    _the.danhSach.remove(a);
+    _the.danhSach.remove(b);
+    soLanGop++;
+    if (!a.vanNang && !b.vanNang && a.cap == soCap - 1) {
+      diem += diemHaiCapCuoi;
+      _suKien.add(SuKien(LoaiSuKien.haiCapCuoi, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, cap: a.cap, diem: diemHaiCapCuoi));
+      return;
+    }
+    final goc = a.vanNang ? b : (b.vanNang ? a : null);
+    final capMoi = (goc?.cap ?? a.cap) + 1;
+    final double x, y, vx, vy;
+    if (goc != null) {
+      x = goc.x;
+      y = goc.y;
+      vx = goc.vx;
+      vy = goc.vy;
+    } else {
+      final ma = a.khoiLuong, mb = b.khoiLuong, t = ma + mb;
+      x = (a.x * ma + b.x * mb) / t;
+      y = (a.y * ma + b.y * mb) / t;
+      vx = (a.vx * ma + b.vx * mb) / t;
+      vy = (a.vy * ma + b.vy * mb) / t;
+    }
+    final r = dsVatPham[capMoi].banKinh;
+    final moi = Bi(
+      id: _idKe++,
+      cap: capMoi,
+      x: x.clamp(r, beRongBang - r).toDouble(),
+      y: y.clamp(r, chieuCaoBang - r).toDouble(),
+      vx: vx,
+      vy: vy,
+      anHan: _anHanSauGop,
+    );
+    _the.danhSach.add(moi);
+    final d = dsVatPham[capMoi].diem;
+    diem += d;
+    if (capMoi > capCaoNhat) capCaoNhat = capMoi;
+    _suKien.add(SuKien(LoaiSuKien.gop, x: moi.x, y: moi.y, cap: capMoi, diem: d));
+  }
+
+  void _kiemTraVach() {
+    var co = false;
+    for (final b in _the.danhSach) {
+      if (b.anHan <= 0 && b.y - b.banKinh < yVachNguyHiem) {
+        co = true;
+        break;
+      }
+    }
+    if (co) {
+      _tren += buocMoPhong;
+      if (_tren >= chiuTrenVachGiay) {
+        _ketThuc = true;
+        _suKien.add(SuKien(LoaiSuKien.thua, cap: capCaoNhat));
+      }
+    } else {
+      _tren = 0;
+    }
+  }
+
+  // ---- Vật phẩm hỗ trợ (giá trừ ở tầng ví; ở đây chỉ áp tác dụng) ----
+
+  /// Nước Hồ Thủy Liêm: vật kế tiếp thả xuống là vạn năng.
+  bool datVanNang() {
+    if (_ketThuc || _vanNangDangCam) return false;
+    _vanNangDangCam = true;
+    ngam(_xNham);
+    return true;
+  }
+
+  /// Gió Bảy Núi: đổi vật đang cầm sang vật khác (khác cấp hiện tại nếu được).
+  bool doiVat() {
+    if (_ketThuc) return false;
+    if (_vanNangDangCam) {
+      _vanNangDangCam = false;
+    }
+    final cu = _capDangCam;
+    var moi = _boc();
+    for (var i = 0; i < 8 && moi == cu; i++) {
+      moi = _boc();
+    }
+    _capDangCam = moi;
+    ngam(_xNham);
+    return true;
+  }
+
+  /// Gậy Tre: xoá một vật trên bảng.
+  bool xoaBi(int id) {
+    if (_ketThuc) return false;
+    final i = _the.danhSach.indexWhere((b) => b.id == id);
+    if (i < 0) return false;
+    _the.danhSach.removeAt(i);
+    return true;
+  }
+
+  /// Tìm vật tại toạ độ logic (cho Gậy Tre); null nếu không có.
+  Bi? timTai(double x, double y) {
+    Bi? tot;
+    var gan = double.infinity;
+    for (final b in _the.danhSach) {
+      final dx = b.x - x, dy = b.y - y;
+      final d = math.sqrt(dx * dx + dy * dy);
+      if (d <= b.banKinh && d < gan) {
+        gan = d;
+        tot = b;
+      }
+    }
+    return tot;
+  }
+}

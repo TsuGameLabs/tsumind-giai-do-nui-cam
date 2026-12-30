@@ -1,0 +1,12 @@
+# ARCHITECTURE.md - tsumind-giai-do-nui-cam
+
+- **Loại**: app Android Flutter 3.50.3 (ADR-0002 game-kit). Hạng C, dữ liệu D0, không quyền `INTERNET`.
+- **Lõi** `app/lib/loi/` (Dart thuần, không import Flutter): `vat_pham` (bảng 10 cấp), `vat_ly` (vật lý tròn bước cố định),
+  `van_choi` (ván: thả, hợp nhất, vạch, vật hỗ trợ), `vi_hoa` (ví lưu qua `KhoLuu` của khung).
+- **Giao diện** `app/lib/giao_dien/`: `man_choi` (Ticker + bộ tích luỹ thời gian trong lõi), `ve_bang`/`ve_vat` (`CustomPainter`),
+  `man_phu` (màn chính, lộ trình, kỷ lục). Màn mở đầu, hướng dẫn, cài đặt, tạm dừng, kết quả lấy từ gói `tsumind_game_kit`.
+- **Vòng lặp**: mỗi khung `VanChoi.tien(dt)` cộng dồn thời gian thật (kẹp 50 ms) rồi chạy các bước 1/120 s; kết quả hợp nhất xử lý
+  sau bước; sự kiện (gộp, thả, thua) được UI lấy ra để phát phản hồi/hiệu ứng.
+- **Tại sao không dùng Flame/Matter.js**: ADR-0002 chọn `Ticker` + `CustomPainter`; vật lý tròn-tròn đủ cho game, giữ APK nhỏ và
+  mô phỏng tất định để test.
+- **Ngân sách** (ADR-0002 mục 3.3): APK tách ABI <= 10 MiB tải, khởi động lạnh <= 2 s, 60 FPS. Chưa đo trên máy thật (xem PLAN P5).

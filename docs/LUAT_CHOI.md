@@ -1,0 +1,52 @@
+# Luật chơi Giải Đố Núi Cấm
+
+Mã nguồn sự thật: `app/lib/loi/` (Dart thuần). Mọi số dưới đây có test ở `app/test/loi_test.dart`.
+
+## Bảng chơi
+
+- Bảng logic 480 x 680 (trục Y hướng xuống), tường hai bên và đáy. Vạch nguy hiểm đứt nét đỏ ở y = 90. Vật thả ở y = 46.
+- Vật lý hình tròn tự viết, bước cố định 1/120 s (không phụ thuộc tốc độ khung hình), trọng lực 1900 px/s², tốc độ tối đa 1500 px/s,
+  6 vòng lặp giải va chạm mỗi bước, ma sát nhẹ, dập rung ở tốc độ rất nhỏ.
+
+## 10 cấp vật phẩm
+
+| Cấp | Vật phẩm | Bán kính | Điểm khi tạo ra |
+| --- | --- | --- | --- |
+| 1 | Giọt Sương | 20 | 0 |
+| 2 | Trái Trâm | 25 | 2 |
+| 3 | Trái Dâu | 31 | 4 |
+| 4 | Mãng Cầu | 38 | 8 |
+| 5 | Trái Bơ | 46 | 16 |
+| 6 | Trái Thốt Nốt | 55 | 32 |
+| 7 | Mít Rừng | 65 | 64 |
+| 8 | Sầu Riêng | 76 | 128 |
+| 9 | Bánh Xèo Rau Rừng | 88 | 256 |
+| 10 | Nóc Nhà Miền Tây | 100 | 512 |
+
+Hai vật cấp 10 chạm nhau: cả hai biến mất, +1024 điểm. Vật thả ngẫu nhiên cấp 1-4 với trọng số 40/30/20/10 (RNG theo hạt giống).
+
+## Thả, hồi, hợp nhất
+
+- Kéo ngang để ngắm (vị trí kẹp theo bán kính vật), nhả tay hoặc chạm để thả. Hồi 600 ms giữa hai lần thả.
+- Hợp nhất xử lý SAU bước mô phỏng bằng hàng đợi; tập `đang xử lý` chặn một vật tham gia hai lần gộp. Vật mới ở trung điểm theo khối lượng.
+
+## Thua
+
+Có vật với `y - bán kính < 90` liên tục 2,5 s thì thua. Vật mới thả có ân hạn 1 s, vật mới gộp có ân hạn 0,5 s. Thời gian đếm theo
+bước mô phỏng.
+
+## Hoa Núi và vật hỗ trợ
+
+- Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 200)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
+- **Nước Hồ Thủy Liêm**: vật kế tiếp thả là vạn năng - gộp với mọi vật chạm vào (trừ cấp cuối), kết quả lên một cấp.
+- **Gió Bảy Núi**: đổi vật đang cầm sang vật khác.
+- **Gậy Tre**: chạm một vật trên bảng để gỡ bỏ.
+
+## Sao
+
+Theo điểm cuối ván: 600 → 1 sao, 1800 → 2 sao, 4000 → 3 sao.
+
+## Nội dung
+
+Chỉ tham khảo cơ chế thể loại. Đồ họa vẽ bằng mã, không dùng hình/âm thanh/tên của trò chơi khác. Không dùng tượng, chùa hay vật thờ
+làm vật để ghép hoặc gỡ bỏ.

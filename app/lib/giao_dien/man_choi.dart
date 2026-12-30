@@ -1,0 +1,422 @@
+import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tsumind_game_kit/tsumind_game_kit.dart';
+
+import '../loi/van_choi.dart';
+import '../loi/vat_pham.dart';
+import '../loi/vi_hoa.dart';
+import 've_bang.dart';
+import 've_vat.dart';
+
+class ManChoi extends StatefulWidget {
+  const ManChoi({super.key, this.hatGiong});
+
+  /// Cho test: cố định chuỗi vật thả.
+  final int? hatGiong;
+
+  @override
+  State<ManChoi> createState() => _ManChoiState();
+}
+
+enum _VatPhamHoTro { vanNang, doi, xoa }
+
+class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
+  late VanChoi _van = VanChoi(hatGiong: widget.hatGiong);
+  late final Ticker _ticker;
+  final ValueNotifier<int> _tick = ValueNotifier<int>(0);
+  final List<HieuUng> _hieuUng = [];
+  Duration _truoc = Duration.zero;
+  ViHoa? _vi;
+  bool _daKhoiTao = false;
+  bool _tamDung = false;
+  bool _dangMoHop = false;
+  bool _dangXoa = false;
+  bool _daKetThuc = false;
+  int _hoaHienThi = 0;
+  int _maxCap = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_moiKhung)..start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_daKhoiTao) return;
+    _daKhoiTao = true;
+    final dv = DichVuGame.cua(context);
+    _vi = ViHoa(dv.noi);
+    _hoaHienThi = _vi!.hoa;
+    if (_vi!.thuongNgayConKhong(DateTime.now())) {
+      unawaited(_vi!.nhanThuongNgay(DateTime.now()).then((n) {
+        if (!mounted || n == 0) return;
+        setState(() => _hoaHienThi = _vi!.hoa);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Quà hằng ngày: +$n Hoa Núi')));
+      }));
+    }
+    if (!dv.caiDat.daXemHuongDan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_xemHuongDan());
+      });
+    }
+  }
+
+  Future<void> _xemHuongDan() async {
+    _tamDung = true;
+    await moHuongDan(context);
+    if (mounted) _tamDung = false;
+  }
+
+  void _moiKhung(Duration t) {
+    final dt = (t - _truoc).inMicroseconds / 1e6;
+    _truoc = t;
+    if (_tamDung || _dangMoHop) {
+      return;
+    }
+    if (!_van.ketThuc) _van.tien(dt);
+    final dv = DichVuGame.cua(context);
+    for (final s in _van.laySuKien()) {
+      switch (s.loai) {
+        case LoaiSuKien.gop:
+          dv.phanHoi.dung();
+          _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
+          if (s.cap > _maxCap) _maxCap = s.cap;
+        case LoaiSuKien.haiCapCuoi:
+          dv.phanHoi.thang();
+          _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
+        case LoaiSuKien.tha:
+          dv.phanHoi.cham();
+        case LoaiSuKien.thua:
+          dv.phanHoi.sai();
+      }
+    }
+    for (final h in _hieuUng) {
+      h.tuoi += dt;
+    }
+    _hieuUng.removeWhere((h) => h.tuoi > 0.7);
+    _tick.value++;
+    if (_van.ketThuc && !_daKetThuc) {
+      _daKetThuc = true;
+      unawaited(_ketThuc());
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _tick.dispose();
+    super.dispose();
+  }
+
+  void _batDauLai() {
+    setState(() {
+      _van = VanChoi();
+      _hieuUng.clear();
+      _tamDung = false;
+      _dangXoa = false;
+      _daKetThuc = false;
+      _maxCap = 0;
+    });
+  }
+
+  Future<void> _ketThuc() async {
+    final dv = DichVuGame.cua(context);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    final diem = _van.diem;
+    final sao = saoTheoDiem(diem);
+    final kq = KetQuaLuot(diem: diem, sao: sao, giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
+    final moi = await dv.kyLuc.ghi(0, kq);
+    final hoa = await _vi!.thuongCuoiVan(diem);
+    if (!mounted) return;
+    setState(() => _hoaHienThi = _vi!.hoa);
+    _dangMoHop = true;
+    final chon = await moKetQua(
+      context,
+      tieuDe: 'Hết chỗ rồi!',
+      sao: sao,
+      kyLucMoi: moi,
+      soLieu: [
+        ('Điểm', '$diem'),
+        ('Vật cao nhất', dsVatPham[_van.capCaoNhat].ten),
+        ('Số lần hợp nhất', '${_van.soLanGop}'),
+        ('Hoa Núi nhận được', '+$hoa'),
+      ],
+    );
+    _dangMoHop = false;
+    if (!mounted) return;
+    switch (chon) {
+      case LuaChonKetQua.choiLai || LuaChonKetQua.capTiep:
+        _batDauLai();
+      case LuaChonKetQua.veManChinh:
+        Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _moTamDung() async {
+    if (_dangMoHop || _van.ketThuc) return;
+    setState(() => _tamDung = true);
+    _dangMoHop = true;
+    final chon = await moTamDung(context);
+    _dangMoHop = false;
+    if (!mounted) return;
+    switch (chon) {
+      case LuaChonTamDung.tiepTuc:
+        setState(() => _tamDung = false);
+      case LuaChonTamDung.choiLai:
+        _batDauLai();
+      case LuaChonTamDung.veManChinh:
+        Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _dungVatPham(_VatPhamHoTro loai) async {
+    if (_van.ketThuc || _tamDung || _dangMoHop) return;
+    final vi = _vi!;
+    if (loai == _VatPhamHoTro.xoa) {
+      if (_dangXoa) {
+        setState(() => _dangXoa = false);
+        return;
+      }
+      if (_van.bi.isEmpty) return;
+      if (vi.hoa < giaVatPham) return _thieuHoa();
+      setState(() => _dangXoa = true);
+      return;
+    }
+    if (vi.hoa < giaVatPham) return _thieuHoa();
+    final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
+    if (!ok) return;
+    await vi.tieu();
+    if (mounted) setState(() => _hoaHienThi = vi.hoa);
+  }
+
+  void _thieuHoa() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Không đủ Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
+  }
+
+  Future<void> _chamBang(Offset viTri, double k) async {
+    final x = viTri.dx / k, y = viTri.dy / k;
+    if (_dangXoa) {
+      final b = _van.timTai(x, y);
+      if (b == null) return;
+      final vi = _vi!;
+      if (!await vi.tieu()) return _thieuHoa();
+      _van.xoaBi(b.id);
+      _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
+      if (mounted) {
+        setState(() {
+          _hoaHienThi = vi.hoa;
+          _dangXoa = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final dv = DichVuGame.cua(context);
+    final kl = dv.kyLuc.tot(0);
+    return TuTamDung(
+      khiAn: () {
+        if (!_van.ketThuc && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
+      },
+      child: PopScope(
+        canPop: _van.ketThuc || _van.luotTha == 0,
+        onPopInvokedWithResult: (daPop, _) {
+          if (!daPop) unawaited(_moTamDung());
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Giải Đố Núi Cấm'),
+            actions: [
+              IconButton(tooltip: 'Tạm dừng', onPressed: _van.ketThuc ? null : _moTamDung, icon: const Icon(Icons.pause_rounded)),
+            ],
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _tick,
+                    builder: (context, _, _) => Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                        OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
+                        OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
+                        _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: LayoutBuilder(builder: (context, c) {
+                      final k = (c.maxWidth / beRongBang).clamp(0.0, c.maxHeight / chieuCaoBang);
+                      final size = Size(beRongBang * k, chieuCaoBang * k);
+                      return Center(
+                        child: SizedBox.fromSize(
+                          size: size,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: DecoratedBox(
+                              position: DecorationPosition.foreground,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFF7A4B26), width: 5),
+                              ),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onPanStart: (d) => _van.ngam(d.localPosition.dx / k),
+                                onPanUpdate: (d) => _van.ngam(d.localPosition.dx / k),
+                                onPanEnd: (_) {
+                                  if (!_tamDung && !_dangMoHop && !_dangXoa) _van.tha();
+                                },
+                                onTapDown: (d) {
+                                  if (!_dangXoa) _van.ngam(d.localPosition.dx / k);
+                                },
+                                onTapUp: (d) {
+                                  if (_tamDung || _dangMoHop) return;
+                                  if (_dangXoa) {
+                                    unawaited(_chamBang(d.localPosition, k));
+                                  } else {
+                                    _van.ngam(d.localPosition.dx / k);
+                                    _van.tha();
+                                  }
+                                },
+                                child: CustomPaint(
+                                  size: size,
+                                  painter: VeBang(
+                                    van: _van,
+                                    hieuUng: _hieuUng,
+                                    dangXoa: _dangXoa,
+                                    tick: _tick,
+                                    giamChuyenDong: dv.caiDat.giamChuyenDong || MediaQuery.of(context).disableAnimations,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _NutHoTro(
+                        bieuTuong: Icons.water_drop_rounded,
+                        ten: 'Nước Hồ Thủy Liêm',
+                        mo: 'Vật kế tiếp hợp nhất được với mọi vật',
+                        dangDung: _van.vanNangDangCam,
+                        khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
+                      ),
+                      _NutHoTro(
+                        bieuTuong: Icons.air_rounded,
+                        ten: 'Gió Bảy Núi',
+                        mo: 'Đổi vật đang cầm sang vật khác',
+                        khiCham: () => _dungVatPham(_VatPhamHoTro.doi),
+                      ),
+                      _NutHoTro(
+                        bieuTuong: Icons.hardware_rounded,
+                        ten: 'Gậy Tre',
+                        mo: 'Chạm một vật trên bảng để gỡ bỏ',
+                        dangDung: _dangXoa,
+                        khiCham: () => _dungVatPham(_VatPhamHoTro.xoa),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TiepTheo extends StatelessWidget {
+  const _TiepTheo({required this.cap, required this.ten});
+  final int cap;
+  final TextStyle? ten;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Vật kế tiếp: ${dsVatPham[cap].ten}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(width: 34, height: 34, child: CustomPaint(painter: _VeNho(cap))),
+          Text('Kế tiếp', style: ten),
+        ],
+      ),
+    );
+  }
+}
+
+class _VeNho extends CustomPainter {
+  _VeNho(this.cap);
+  final int cap;
+  @override
+  void paint(Canvas canvas, Size size) {
+    veVat(canvas, cap, size.center(Offset.zero), size.width / 2);
+  }
+
+  @override
+  bool shouldRepaint(covariant _VeNho old) => old.cap != cap;
+}
+
+class _NutHoTro extends StatelessWidget {
+  const _NutHoTro({required this.bieuTuong, required this.ten, required this.mo, required this.khiCham, this.dangDung = false});
+  final IconData bieuTuong;
+  final String ten;
+  final String mo;
+  final VoidCallback khiCham;
+  final bool dangDung;
+
+  @override
+  Widget build(BuildContext context) {
+    final mau = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: '$ten, giá $giaVatPham Hoa Núi. $mo',
+      child: Tooltip(
+        message: '$ten · $giaVatPham Hoa\n$mo',
+        child: InkWell(
+          onTap: khiCham,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 96, minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: dangDung ? mau.primaryContainer : mau.surfaceContainerHighest,
+              border: Border.all(color: dangDung ? mau.primary : mau.outlineVariant, width: dangDung ? 2 : 1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(bieuTuong, color: mau.primary),
+                Text('$giaVatPham Hoa', style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
