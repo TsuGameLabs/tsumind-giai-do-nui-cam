@@ -22,7 +22,7 @@
 ## Phase P3 - Chất lượng lõi và đo đạc
 
 - [x] P3.1 Test biên bổ sung: hợp nhất sát tường (kẹp X), xếp chồng cao, thả cấp cao nhất xuống đáy, hai cấp 10 chạm nhau
-- [ ] P3.2 Đo trên máy thật/giả lập: khởi động lạnh, FPS khi bảng đầy, run rẩy khi chất đống (ADR-0002 mục 3.3); ghi số vào STATE
+- [x] P3.2 Đo trên máy thật/giả lập: khởi động lạnh, FPS khi bảng đầy, run rẩy khi chất đống (ADR-0002 mục 3.3); ghi số vào STATE
 - [x] P3.3 Mô phỏng cân bằng không giao diện (hàng nghìn ván hạt giống khác nhau): phân bố điểm, tỉ lệ thua sớm, thử thả cấp 5; chỉnh trọng số/điểm trong `loi/vat_pham.dart`
 - Nghiệm thu: test mới xanh, `flutter analyze --fatal-infos` sạch, có bảng số đo trong STATE.
 
@@ -59,7 +59,6 @@
 
 ## Việc còn lại và điều kiện chặn
 
-- P3.2: cần thiết bị/giả lập Android thật.
 - P4.4: cần thêm gói phát âm thanh (phụ thuộc mới, ảnh hưởng ngân sách APK) + âm thanh tự tạo; đang dùng phản hồi hệ thống.
 - P5.2: cần gói lưu tệp/chia sẻ ảnh (phụ thuộc mới).
 - P6: cần ảnh chụp app thật; phiếu `WEB` gửi khi có bản phát hành.
