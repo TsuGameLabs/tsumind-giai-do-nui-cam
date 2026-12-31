@@ -7,7 +7,7 @@
 ## 1. Định vị
 
 - Giải đố hợp nhất theo vật lý (cùng thể loại Suika), chủ đề **địa phương Núi Cấm, An Giang**: nông sản, đặc sản, hồ, cảnh quan.
-- Ngoại tuyến hoàn toàn (hạng C, dữ liệu D0, không quyền `INTERNET`). Một ván chơi được trong 3-10 phút, một tay, dọc.
+- Chơi ngoại tuyến (hạng C, dữ liệu D0); chỉ dùng mạng để kiểm và tải bản cập nhật. Một ván chơi được trong 3-10 phút, một tay, dọc.
 - Điểm khác biệt: mỗi cấp là một "quả cầu thuỷ tinh" chứa một cảnh Núi Cấm (như bộ ảnh `level-*`), có tên và một dòng giới thiệu ngắn,
   nên chơi là sưu tầm và khám phá địa phương, không chỉ chạy điểm.
 

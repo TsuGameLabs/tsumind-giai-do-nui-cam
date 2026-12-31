@@ -13,8 +13,9 @@ hoặc kênh nêu trong `.standards/SECURITY.md`. Kèm mô tả, bước tái hi
 
 - Hạng C (ngoại tuyến): không máy chủ, không tài khoản, không thu dữ liệu cá nhân. Điểm / lịch sử chỉ lưu trên máy người
   chơi. Mức phân loại dữ liệu cao nhất: D0.
-- App Android (`app/`, ADR-0002 game-kit): KHÔNG khai báo quyền `INTERNET` (CI `android.yml` kiểm), APK phát hành chỉ ký ngoại
-  tuyến bằng khoá của chủ dự án (`docs/PHAT_HANH.md` của game-kit).
+- App Android (`app/`, ADR-0002 game-kit): chỉ có quyền `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, dành riêng cho cổng
+  cập nhật (CI `android.yml` chặn quyền khác). App chỉ tải bản kê ở `tsumind.com` và APK ở `game.tsumind.com`, không gửi dữ liệu người
+  chơi (`network-egress.json`). APK phát hành chỉ ký ngoại tuyến bằng khoá của chủ dự án (`docs/PHAT_HANH.md` của game-kit).
 - Không tải tài nguyên từ máy chủ ngoài (CDN, phông web, analytics); mọi tệp đi kèm repo.
 - Repo còn `web/`: CSP nghiêm trong `web/_headers`. Bản máy tính Tauri (nếu có): CSP ở `src-tauri/tauri.conf.json`. Cả hai: không
   `unsafe-eval`, không nới CSP để chữa lỗi.

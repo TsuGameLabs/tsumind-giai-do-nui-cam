@@ -172,14 +172,15 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   Future<void> _ketThuc() async {
     final dv = DichVuGame.cua(context);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
+    // Ghi kết quả TRƯỚC khi chờ: cổng cập nhật có thể gỡ màn chơi ngay trong 700 ms này.
+    final cho = Future<void>.delayed(const Duration(milliseconds: 700));
     final diem = _van.diem;
     final sao = saoTheoDiem(diem);
     final kq = KetQuaLuot(diem: diem, sao: sao, giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
     await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
     final hoa = await _vi!.thuongCuoiVan(diem);
+    await cho;
     if (!mounted) return;
     setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;

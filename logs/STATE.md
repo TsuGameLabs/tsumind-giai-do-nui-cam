@@ -4,10 +4,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P3**: test biên, đo máy thật, mô phỏng cân bằng (xem `docs/PLAN.md`).
-- [ ] **P4**: giao diện v2, đồ hoạ 10 cấp Núi Cấm, hiệu ứng, âm thanh riêng (`docs/THIET_KE.md`).
-- [ ] **P5**: thành tựu, thẻ ảnh kết quả, cài đặt. **P6**: trang giới thiệu. **P7**: phát hành, APK ký (chủ dự án giữ khoá).
-- 👤 Chờ chủ dự án: 3 quyết định cuối `docs/PLAN.md` (cảnh chùa/tượng, tên thương hiệu "Mạnh Tông", dùng ảnh `level-*`).
+- [ ] **P6**: chờ game-kit xử lý HD-0334, HD-0335 (PR #68 của game-kit): danh mục, trang tải `game.tsumind.com/giai-do-nui-cam/`.
+- [ ] **P7.4**: chờ game-kit sửa LO-0126 (câu "Quyền riêng tư" sai từ gói 0.3.0), rồi chép lại gói.
+- [ ] 👤 **P7.2**: chủ dự án tạo khoá ký APK và khoá updater; agent ghim hai giá trị công khai ở `android.yml`. KHÔNG phát hành khi còn trống.
+- [ ] 👤 **P7.3**: chủ dự án ký và đăng 1.0.0, rồi gửi phiếu `WEB`.
 
 ## Đang thực hiện
 
@@ -16,6 +16,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 31/12/2026 - P7.1: nối cổng cập nhật (gói `tsumind_game_kit` 0.3.0, game-kit `e46c41e`), CI kiểm quyền và test cổng. Rà độc lập (opus) không có mục chặn gộp; đã sửa: ghi kỷ lục và Hoa trước 700 ms chờ cuối ván, test khớp `phienBan` với pubspec. Lỗi thuộc gói chung gửi LO-0126. 27 test game + 31 test cổng đạt. Bật cảnh báo Dependabot. Máy thật (SM-M325FV): khởi động nguội 1,0 s, 86 FPS trước và sau 100 lần thả, PSS 144 MB, APK gzip 8,74 MiB. Chưa thử trên máy thật: mất mạng, màn khoá, cài bản cập nhật (chưa có bản kê cho game này). Dọn build: ~0,5 GB (xoá app/build sau khi gộp).
 - 31/12/2026 - Chuẩn hoá kế hoạch: đọc bộ tài liệu Downloads (tài liệu agent bản web cũ, `level-1..7`, ảnh/video tham khảo); viết `docs/THIET_KE.md` (GDD v2: bố cục, 10 cấp Núi Cấm, hiệu ứng, âm thanh, lỗi vật lý, tính năng không làm); viết lại P3-P7 trong `docs/PLAN.md`. Bản web cũ không dùng lại (ADR-0001). Chưa đổi mã. Dọn build: không có.
 - 31/12/2026 - P3.1, P3.3, P4.2 xong (test biên, mô phỏng cân bằng, ngưỡng sao 2000/5000/9000, Hoa 400 điểm, đổi tên + vẽ lại cấp 5-10, "Nước Suối Núi Cấm"); P4.1 làm dở (thanh sao). P3.2 chờ thiết bị thật (👤). CI GitHub Actions của org đỏ do lỗi thanh toán/hạn mức, nên PR #1 chưa gộp (👤 xử lý billing). Quyết định mặc định đã tự chọn: không dùng chùa/tượng, tên chung "Măng Chua", chỉ vẽ lại ảnh level-*. Dọn build: không có.
 - 31/12/2026 - P4.1, P4.3, P5.1 (bộ sưu tập lưu cục bộ, hiển thị ở màn Lộ trình), P5.3 (tối đa 3 lần vật hỗ trợ mỗi ván) xong. P4.4 (âm thanh riêng) chờ quyết định thêm gói phát âm thanh (cần phụ thuộc mới) - tạm dùng phản hồi hệ thống. Dọn build: không có.
