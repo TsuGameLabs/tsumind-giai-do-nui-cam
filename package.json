@@ -1,10 +1,10 @@
 {
-  "name": "@tsumind/giai-do-nui-cam",
+  "name": "@tsumind/hop-nhat-hinh-tron",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Trò chơi giải đố hợp nhất vật lý lấy cảm hứng từ Núi Cấm: thả, chạm và ghép các vật phẩm cùng cấp để lên cấp cao hơn.",
-  "homepage": "https://game.tsumind.com/giai-do-nui-cam/",
+  "homepage": "https://game.tsumind.com/hop-nhat-hinh-tron/",
   "author": "TsuMIND",
   "license": "UNLICENSED",
   "engines": {

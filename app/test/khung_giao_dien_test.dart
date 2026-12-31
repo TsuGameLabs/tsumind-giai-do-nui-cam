@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/giao_dien/man_choi.dart';
-import 'package:giai_do_nui_cam/giao_dien/ve_bang.dart';
-import 'package:giai_do_nui_cam/loi/vat_pham.dart';
-import 'package:giai_do_nui_cam/main.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/ve_bang.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
+import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 

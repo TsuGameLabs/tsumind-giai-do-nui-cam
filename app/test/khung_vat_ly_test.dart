@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/loi/van_choi.dart';
-import 'package:giai_do_nui_cam/loi/vat_ly.dart';
-import 'package:giai_do_nui_cam/loi/vat_pham.dart';
+import 'package:hop_nhat_hinh_tron/loi/van_choi.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 
 /// Phần vật lòi ra ngoài lòng khung (kể cả góc bo); <= 0 là nằm trọn bên trong.
 double phanLoi(double x, double y, double r) {

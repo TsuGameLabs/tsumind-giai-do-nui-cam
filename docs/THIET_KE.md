@@ -1,4 +1,4 @@
-# THIET_KE.md - Thiết kế trò chơi Giải Đố Núi Cấm (GDD v2)
+# THIET_KE.md - Thiết kế trò chơi Hợp Nhất Hình Tròn (GDD v2)
 
 > Hợp nhất từ: `docs/LUAT_CHOI.md` (luật đang chạy, mã nguồn sự thật `app/lib/loi/`), tài liệu agent bản web cũ (Downloads, 31/12/2026),
 > bộ ảnh `level-1..7` do chủ dự án cung cấp, ảnh/video chụp trò chơi tham khảo. Stack giữ Flutter (ADR-0001); mọi nội dung bản web
@@ -33,7 +33,7 @@ Tham khảo bố cục 3 vùng của trò chơi mẫu, điều chỉnh cho đi�
 
 ```
 ┌──────────────────────────┐
-│ ←  Giải Đố Núi Cấm  ?  ⚙ │  Thanh trên: quay lại, tên, hướng dẫn, cài đặt
+│ ← Hợp Nhất Hình Tròn ? ⚙ │  Thanh trên: quay lại, tên, hướng dẫn, cài đặt
 │ Điểm 12 340   Kỷ lục 18k │  Điểm lớn, kỷ lục, thanh tiến tới sao kế
 │ 🌼 15            [vật kế]│  Ví Hoa Núi; vật kế tiếp (xem trước)
 │ ┌──────────────────────┐ │

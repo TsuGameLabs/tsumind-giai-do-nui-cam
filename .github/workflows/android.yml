@@ -114,6 +114,6 @@ jobs:
       - name: Lưu APK để chơi thử (ký debug, không phải bản phát hành)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: giai-do-nui-cam-apk-thu
+          name: hop-nhat-hinh-tron-apk-thu
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14

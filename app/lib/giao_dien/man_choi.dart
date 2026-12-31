@@ -307,7 +307,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
         },
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Giải Đố Núi Cấm'),
+            title: const Text('Hợp Nhất Hình Tròn'),
             actions: [
               IconButton(
                 tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/loi/van_choi.dart';
-import 'package:giai_do_nui_cam/loi/vat_ly.dart';
-import 'package:giai_do_nui_cam/loi/vat_pham.dart';
+import 'package:hop_nhat_hinh_tron/loi/van_choi.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 
 void chay(VanChoi v, double giay) {
   for (var i = 0; i < giay * 60; i++) {

@@ -1,4 +1,4 @@
-# Luật chơi Giải Đố Núi Cấm
+# Luật chơi Hợp Nhất Hình Tròn
 
 Mã nguồn sự thật: `app/lib/loi/` (Dart thuần). Mọi số dưới đây có test ở `app/test/loi_test.dart`.
 

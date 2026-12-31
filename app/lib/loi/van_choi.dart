@@ -1,4 +1,4 @@
-/// Luật một ván Giải Đố Núi Cấm - Dart thuần (không import Flutter), tất định theo hạt giống.
+/// Luật một ván Hợp Nhất Hình Tròn - Dart thuần (không import Flutter), tất định theo hạt giống.
 library;
 
 import 'dart:math' as math;

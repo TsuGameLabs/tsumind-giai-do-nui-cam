@@ -3,7 +3,7 @@
 // Hai bot: ngẫu nhiên và "khéo" (thả lên vật cùng cấp đang cầm nếu có).
 import 'dart:math' as math;
 
-import 'package:giai_do_nui_cam/loi/van_choi.dart';
+import 'package:hop_nhat_hinh_tron/loi/van_choi.dart';
 
 int chayVan(int hatGiong, bool kheo) {
   final v = VanChoi(hatGiong: hatGiong);

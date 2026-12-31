@@ -5,7 +5,7 @@
 ## Phase P0 - Nền móng
 
 - [x] Repo `TsuGameLabs/tsumind-giai-do-nui-cam` (private) + `-releases` (public), khung chép từ mẫu game (`.standards`, CI, cổng kiểm)
-- [x] `app/` Flutter 3.50.3, `com.tsumind.giaidonuicam`, gói `tsumind_game_kit`, logo và biểu tượng riêng
+- [x] `app/` Flutter 3.50.3, `com.tsumind.hopnhathinhtron`, gói `tsumind_game_kit`, logo và biểu tượng riêng
 - Nghiệm thu: `flutter analyze --fatal-infos` sạch, `flutter test` xanh.
 
 ## Phase P1 - Lõi luật chơi (Dart thuần)
@@ -44,7 +44,7 @@
 
 ## Phase P6 - Trang giới thiệu và danh mục
 
-- [ ] Ảnh chụp app thật; thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng `game.tsumind.com/giai-do-nui-cam/` (phiếu `WEB` tới `tsumind-org/tsumind`)
+- [ ] Ảnh chụp app thật; thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng `game.tsumind.com/hop-nhat-hinh-tron/` (phiếu `WEB` tới `tsumind-org/tsumind`)
 
 ## Phase P7 - Phát hành
 
@@ -52,7 +52,7 @@
   (từ P7.1 app có quyền `INTERNET` chỉ để kiểm và tải bản cập nhật, thay tiêu chí không-INTERNET của P5; vẫn không gửi dữ liệu người chơi)
 - [ ] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
 - [ ] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` (`ky-phat-hanh-apk.sh` của game-kit); sau đó đăng ký mã sản phẩm vào bản kê
-- [ ] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/giai-do-nui-cam/` đã mở (P6)
+- [ ] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [ ] Rà độc lập làn C (opus) trước phát hành; dọn build
 
