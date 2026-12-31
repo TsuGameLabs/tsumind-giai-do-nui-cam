@@ -21,9 +21,9 @@
 
 ## Phase P3 - Chất lượng lõi và đo đạc
 
-- [ ] P3.1 Test biên bổ sung: hợp nhất sát tường (kẹp X), xếp chồng cao, thả cấp cao nhất xuống đáy, hai cấp 10 chạm nhau
+- [x] P3.1 Test biên bổ sung: hợp nhất sát tường (kẹp X), xếp chồng cao, thả cấp cao nhất xuống đáy, hai cấp 10 chạm nhau
 - [ ] P3.2 Đo trên máy thật/giả lập: khởi động lạnh, FPS khi bảng đầy, run rẩy khi chất đống (ADR-0002 mục 3.3); ghi số vào STATE
-- [ ] P3.3 Mô phỏng cân bằng không giao diện (hàng nghìn ván hạt giống khác nhau): phân bố điểm, tỉ lệ thua sớm, thử thả cấp 5; chỉnh trọng số/điểm trong `loi/vat_pham.dart`
+- [x] P3.3 Mô phỏng cân bằng không giao diện (hàng nghìn ván hạt giống khác nhau): phân bố điểm, tỉ lệ thua sớm, thử thả cấp 5; chỉnh trọng số/điểm trong `loi/vat_pham.dart`
 - Nghiệm thu: test mới xanh, `flutter analyze --fatal-infos` sạch, có bảng số đo trong STATE.
 
 ## Phase P4 - Hình ảnh, hiệu ứng, âm thanh (bám `docs/THIET_KE.md` mục 3, 4, 6)

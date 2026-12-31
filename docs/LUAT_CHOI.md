@@ -37,14 +37,14 @@ bước mô phỏng.
 
 ## Hoa Núi và vật hỗ trợ
 
-- Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 200)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
+- Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 400)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
 - **Nước Hồ Thủy Liêm**: vật kế tiếp thả là vạn năng - gộp với mọi vật chạm vào (trừ cấp cuối), kết quả lên một cấp.
 - **Gió Bảy Núi**: đổi vật đang cầm sang vật khác.
 - **Gậy Tre**: chạm một vật trên bảng để gỡ bỏ.
 
 ## Sao
 
-Theo điểm cuối ván: 600 → 1 sao, 1800 → 2 sao, 4000 → 3 sao.
+Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng: bot ngẫu nhiên trung vị ~4300, bot khéo ~5600).
 
 ## Nội dung
 

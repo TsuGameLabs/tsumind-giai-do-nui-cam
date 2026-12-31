@@ -148,7 +148,7 @@ void main() {
   });
 
   test('sao theo điểm', () {
-    expect([saoTheoDiem(0), saoTheoDiem(600), saoTheoDiem(1800), saoTheoDiem(4000)], [0, 1, 2, 3]);
+    expect([saoTheoDiem(0), saoTheoDiem(2000), saoTheoDiem(5000), saoTheoDiem(9000)], [0, 1, 2, 3]);
   });
 
   group('ví Hoa Núi', () {
@@ -158,8 +158,8 @@ void main() {
       expect(vi.hoa, 15);
       expect(await vi.tieu(), isTrue);
       expect(vi.hoa, 10);
-      expect(hoaCuoiVan(199), 0);
-      expect(hoaCuoiVan(450), 2);
+      expect(hoaCuoiVan(399), 0);
+      expect(hoaCuoiVan(850), 2);
       expect(hoaCuoiVan(999999), 20);
       final ngay = DateTime(2026, 12, 31);
       expect(await vi.nhanThuongNgay(ngay), 5);

@@ -26,7 +26,7 @@ class SuKien {
 }
 
 /// Sao theo điểm cuối ván.
-int saoTheoDiem(int diem) => diem >= 4000 ? 3 : (diem >= 1800 ? 2 : (diem >= 600 ? 1 : 0));
+int saoTheoDiem(int diem) => diem >= 9000 ? 3 : (diem >= 5000 ? 2 : (diem >= 2000 ? 1 : 0));
 
 class VanChoi {
   VanChoi({int? hatGiong}) : _rng = math.Random(hatGiong ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff) {

@@ -7,9 +7,9 @@ const int hoaBatDau = 15;
 const int giaVatPham = 5;
 const int hoaThuongNgay = 5;
 const int hoaToiDaMoiVan = 20;
-const int diemMoiHoa = 200;
+const int diemMoiHoa = 400;
 
-/// Hoa Núi nhận cuối ván: floor(điểm / 200), tối đa 20.
+/// Hoa Núi nhận cuối ván: floor(điểm / 400), tối đa 20.
 int hoaCuoiVan(int diem) => (diem ~/ diemMoiHoa).clamp(0, hoaToiDaMoiVan);
 
 String _ngayChuoi(DateTime t) =>
