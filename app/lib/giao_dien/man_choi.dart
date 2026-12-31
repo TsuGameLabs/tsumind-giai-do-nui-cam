@@ -31,6 +31,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   late VanChoi _van = VanChoi(hatGiong: widget.hatGiong);
   late final Ticker _ticker;
   final ValueNotifier<int> _tick = ValueNotifier<int>(0);
+  /// Chỉ đổi khi điểm hoặc vật kế tiếp đổi: ô số liệu và thanh sao khỏi dựng lại mỗi khung.
+  final ValueNotifier<int> _soLieu = ValueNotifier<int>(0);
+  int _diemCu = -1, _capKeCu = -1;
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
   ViHoa? _vi;
@@ -126,8 +129,17 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     for (final h in _hieuUng) {
       h.tuoi += dt;
     }
-    _hieuUng.removeWhere((h) => h.tuoi > 0.7);
+    _hieuUng.removeWhere((h) {
+      final het = h.tuoi > 0.7;
+      if (het) h.vanBan?.dispose();
+      return het;
+    });
     _tick.value++;
+    if (_van.diem != _diemCu || _van.capKe != _capKeCu) {
+      _diemCu = _van.diem;
+      _capKeCu = _van.capKe;
+      _soLieu.value++;
+    }
     if (_van.ketThuc && !_daKetThuc) {
       _daKetThuc = true;
       unawaited(_ketThuc());
@@ -139,6 +151,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _ticker.dispose();
     unawaited(_am?.giaiPhong());
     _tick.dispose();
+    _soLieu.dispose();
     super.dispose();
   }
 
@@ -316,7 +329,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
                   child: ValueListenableBuilder<int>(
-                    valueListenable: _tick,
+                    valueListenable: _soLieu,
                     builder: (context, _, _) => Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -329,7 +342,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                   ),
                 ),
                 ValueListenableBuilder<int>(
-                  valueListenable: _tick,
+                  valueListenable: _soLieu,
                   builder: (context, _, _) => _ThanhSao(diem: _van.diem),
                 ),
                 Expanded(

@@ -15,6 +15,7 @@ class HieuUng {
   final String chu;
   final int cap;
   double tuoi = 0;
+  TextPainter? vanBan;
 }
 
 class VeBang extends CustomPainter {
@@ -41,7 +42,7 @@ class VeBang extends CustomPainter {
     _vach(canvas);
     for (final b in van.bi) {
       final po = giamChuyenDong ? 1.0 : Curves.easeOutBack.transform((b.tuoi / 0.18).clamp(0.0, 1.0));
-      veVat(canvas, b.cap, Offset(b.x, b.y), b.banKinh, vanNang: b.vanNang, tyLe: po.clamp(0.4, 1.12));
+      veVatNhanh(canvas, b.cap, Offset(b.x, b.y), b.banKinh, vanNang: b.vanNang, tyLe: po.clamp(0.4, 1.12));
       if (dangXoa) {
         canvas.drawCircle(Offset(b.x, b.y), b.banKinh, Paint()
           ..style = PaintingStyle.stroke
@@ -72,11 +73,14 @@ class VeBang extends CustomPainter {
         }
       }
       if (h.chu.isNotEmpty) {
-        final tp = TextPainter(
-          text: TextSpan(text: h.chu, style: TextStyle(color: const Color(0xFFFFFFFF).withValues(alpha: 1 - t), fontSize: 26, fontWeight: FontWeight.w800, shadows: const [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
+        final tp = h.vanBan ??= TextPainter(
+          text: TextSpan(text: h.chu, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 26, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
           textDirection: TextDirection.ltr,
         )..layout();
-        tp.paint(canvas, Offset(h.x - tp.width / 2, h.y - 14 - t * 40));
+        final goc = Offset(h.x - tp.width / 2, h.y - 14 - t * 40);
+        canvas.saveLayer(goc & Size(tp.width, tp.height), Paint()..color = Color.fromARGB((255 * (1 - t)).round(), 255, 255, 255));
+        tp.paint(canvas, goc);
+        canvas.restore();
       }
     }
     canvas.restore();
@@ -136,9 +140,7 @@ class VeBang extends CustomPainter {
           ..color = const Color(0x553A2A18),
       );
     }
-    canvas.saveLayer(null, Paint()..color = Color.fromARGB((90 + 165 * sanSang).round(), 255, 255, 255));
-    veVat(canvas, van.capDangCam, Offset(x, yThaVat), r, vanNang: van.vanNangDangCam);
-    canvas.restore();
+    veVatNhanh(canvas, van.capDangCam, Offset(x, yThaVat), r, vanNang: van.vanNangDangCam, doDuc: (90 + 165 * sanSang) / 255);
   }
 
   @override

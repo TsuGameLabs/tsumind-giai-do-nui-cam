@@ -121,10 +121,14 @@ class VanChoi {
   void tien(double dtThuc) {
     if (_ketThuc) return;
     _tichLuy += math.min(dtThuc, 0.05);
-    while (_tichLuy >= buocMoPhong && !_ketThuc) {
+    // Tối đa 3 bước/khung: máy chậm thì trò chơi chậm đi một chút, KHÔNG xoáy ốc (nhiều bước -> khung lâu hơn -> nhiều bước hơn).
+    var soBuoc = 0;
+    while (_tichLuy >= buocMoPhong && !_ketThuc && soBuoc < 3) {
       _tichLuy -= buocMoPhong;
       _motBuoc();
+      soBuoc++;
     }
+    if (_tichLuy >= buocMoPhong) _tichLuy = 0;
   }
 
   void _motBuoc() {

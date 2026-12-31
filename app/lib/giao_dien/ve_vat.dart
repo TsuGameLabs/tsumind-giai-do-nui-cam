@@ -222,3 +222,38 @@ void _veVanNang(Canvas canvas, Offset c, double r) {
     ..quadraticBezierTo(c.dx - r * 0.38, c.dy + r * 0.05, c.dx, c.dy - r * 0.42);
   canvas.drawPath(g, Paint()..color = const Color(0xFF2F77B5));
 }
+
+// ---- Bộ nhớ đệm ảnh vật phẩm ----
+// Vẽ gradient + clipPath cho từng vật mỗi khung là nặng khi bảng đầy (càng nhiều vật càng chậm).
+// Mỗi (cấp, vạn năng) chỉ vẽ MỘT lần ra ảnh, sau đó mỗi khung chỉ drawImageRect.
+
+const double _matDoAnh = 2.6; // điểm ảnh trên một đơn vị bảng
+const double _le = 2; // lề đơn vị bảng quanh vật
+final Map<int, Image> _khoAnh = {};
+
+Image _anhVat(int cap, bool vanNang) {
+  return _khoAnh.putIfAbsent(cap * 2 + (vanNang ? 1 : 0), () {
+    final r = dsVatPham[cap].banKinh;
+    final canh = ((r + _le) * 2 * _matDoAnh).ceil();
+    final rec = PictureRecorder();
+    final cv = Canvas(rec);
+    cv.scale(_matDoAnh);
+    veVat(cv, cap, Offset(r + _le, r + _le), r, vanNang: vanNang);
+    return rec.endRecording().toImageSync(canh, canh);
+  });
+}
+
+final Paint _paintAnh = Paint()..filterQuality = FilterQuality.medium;
+
+/// Giống [veVat] nhưng dùng ảnh đã dựng sẵn. [r] là bán kính hiện tại (có thể khác bán kính gốc của cấp).
+void veVatNhanh(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double tyLe = 1, double doDuc = 1}) {
+  final goc = dsVatPham[cap].banKinh;
+  final anh = _anhVat(cap, vanNang);
+  final nua = (r * tyLe) * (goc + _le) / goc;
+  canvas.drawImageRect(
+    anh,
+    Rect.fromLTWH(0, 0, anh.width.toDouble(), anh.height.toDouble()),
+    Rect.fromCenter(center: c, width: nua * 2, height: nua * 2),
+    doDuc >= 1 ? _paintAnh : (Paint()..filterQuality = FilterQuality.medium..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255)),
+  );
+}
