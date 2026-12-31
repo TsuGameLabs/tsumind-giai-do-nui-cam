@@ -15,6 +15,7 @@ class AmThanhGame {
   late bool _nhac, _hieuUng;
   final Map<String, AudioPlayer> _ho = {};
   AudioPlayer? _nen;
+  bool _muonNen = false; // ý muốn mới nhất: tắt nhạc trong lúc đang nạp thì nạp xong không được phát
   bool _loi = false;
 
   bool get nhac => _nhac;
@@ -62,6 +63,7 @@ class AmThanhGame {
 
   Future<void> batNen({bool choPhep = true}) async {
     if (!_nhac || !choPhep || _loi) return;
+    _muonNen = true;
     try {
       if (_nen == null) {
         final n = AudioPlayer();
@@ -71,19 +73,21 @@ class AmThanhGame {
         await n.setVolume(0.25);
         await n.setSource(AssetSource('am_thanh/nen.wav'));
       }
-      await _nen!.resume();
+      if (_muonNen) await _nen?.resume();
     } catch (_) {
       _loi = true;
     }
   }
 
   Future<void> tatNen() async {
+    _muonNen = false;
     try {
       await _nen?.pause();
     } catch (_) {}
   }
 
   Future<void> giaiPhong() async {
+    _muonNen = false;
     try {
       for (final p in _ho.values) {
         await p.dispose();

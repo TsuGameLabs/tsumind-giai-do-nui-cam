@@ -59,6 +59,6 @@
 
 ## Việc còn lại và điều kiện chặn
 
-- P6: cần ảnh chụp app thật; phiếu `WEB` gửi khi có bản phát hành.
-- P7: APK ký + khoá ký do chủ dự án giữ; rà độc lập làn C trước phát hành.
-- CI: GitHub Actions của org `TsuGameLabs` lỗi thanh toán/hạn mức, PR #1 chưa gộp được.
+- P6: đã có ảnh chụp app thật; chờ `tsumind-game-kit` xử lý phiếu HD-0334 + HD-0335; phiếu `WEB` gửi khi có bản phát hành.
+- P7: `app-integrity.json` đã khai (chưa phát hành). Còn: cổng phiên bản + test (cần chốt cách đọc bản kê khi app không có quyền
+  `INTERNET`), workflow phát hành, APK ký bằng khoá do chủ dự án giữ, rà độc lập làn C trước phát hành.
