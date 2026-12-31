@@ -307,7 +307,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
         },
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Hợp Nhất Hình Tròn'),
+            // Máy hẹp chỉ còn khoảng 128 dp cạnh ba nút: co chữ thay vì cắt thành "…".
+            title: const FittedBox(fit: BoxFit.scaleDown, child: Text('Hợp Nhất Hình Tròn')),
             actions: [
               IconButton(
                 tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',
