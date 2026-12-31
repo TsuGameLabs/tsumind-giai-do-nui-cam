@@ -257,6 +257,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                     ),
                   ),
                 ),
+                ValueListenableBuilder<int>(
+                  valueListenable: _tick,
+                  builder: (context, _, _) => _ThanhSao(diem: _van.diem),
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -415,6 +419,34 @@ class _NutHoTro extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thanh tiến tới mốc sao kế (2000 / 5000 / 9000 điểm).
+class _ThanhSao extends StatelessWidget {
+  const _ThanhSao({required this.diem});
+  final int diem;
+
+  @override
+  Widget build(BuildContext context) {
+    const moc = [0, 2000, 5000, 9000];
+    final sao = saoTheoDiem(diem);
+    final tu = moc[sao], den = sao >= 3 ? moc[3] : moc[sao + 1];
+    final ti = sao >= 3 ? 1.0 : ((diem - tu) / (den - tu)).clamp(0.0, 1.0);
+    final mau = Theme.of(context).colorScheme;
+    return Semantics(
+      label: sao >= 3 ? 'Đã đạt 3 sao' : 'Tiến tới sao ${sao + 1}: $diem trên $den điểm',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: Row(
+          children: [
+            for (var i = 1; i <= 3; i++) Icon(i <= sao ? Icons.star_rounded : Icons.star_border_rounded, size: 18, color: mau.primary),
+            const SizedBox(width: 8),
+            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: ti, minHeight: 6))),
+          ],
         ),
       ),
     );
