@@ -13,8 +13,7 @@ class AmThanhGame {
 
   final KhoLuu _kho;
   late bool _nhac, _hieuUng;
-  final List<AudioPlayer> _ho = [];
-  int _luot = 0;
+  final Map<String, AudioPlayer> _ho = {};
   AudioPlayer? _nen;
   bool _loi = false;
 
@@ -42,10 +41,20 @@ class AmThanhGame {
   Future<void> phat(String ten, {double toc = 1, bool choPhep = true}) async {
     if (!_hieuUng || !choPhep || _loi) return;
     try {
-      if (_ho.length < 4) { final n = AudioPlayer(); await n.setPlayerMode(PlayerMode.lowLatency); _ho.add(n); }
-      final p = _ho[_luot++ % _ho.length];
+      // Mỗi hiệu ứng một player riêng, nạp nguồn MỘT lần rồi tua về đầu để phát lại.
+      // (Chế độ lowLatency/SoundPool nạp lại âm thanh ở mỗi lần phát và không giải phóng: rò rỉ bộ nhớ, càng chơi càng lag.)
+      var p = _ho[ten];
+      if (p == null) {
+        p = AudioPlayer();
+        _ho[ten] = p;
+        await p.setAudioContext(AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none)));
+        await p.setReleaseMode(ReleaseMode.stop);
+        await p.setVolume(0.8);
+        await p.setSource(AssetSource('am_thanh/$ten.wav'));
+      }
       await p.setPlaybackRate(toc);
-      await p.play(AssetSource('am_thanh/$ten.wav'), volume: 0.8);
+      await p.seek(Duration.zero);
+      await p.resume();
     } catch (_) {
       _loi = true; // thiết bị/ môi trường không có âm thanh: tắt hẳn, không ảnh hưởng ván chơi
     }
@@ -54,9 +63,15 @@ class AmThanhGame {
   Future<void> batNen({bool choPhep = true}) async {
     if (!_nhac || !choPhep || _loi) return;
     try {
-      _nen ??= AudioPlayer();
-      await _nen!.setReleaseMode(ReleaseMode.loop);
-      await _nen!.play(AssetSource('am_thanh/nen.wav'), volume: 0.25);
+      if (_nen == null) {
+        final n = AudioPlayer();
+        _nen = n;
+        await n.setAudioContext(AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none)));
+        await n.setReleaseMode(ReleaseMode.loop);
+        await n.setVolume(0.25);
+        await n.setSource(AssetSource('am_thanh/nen.wav'));
+      }
+      await _nen!.resume();
     } catch (_) {
       _loi = true;
     }
@@ -70,7 +85,7 @@ class AmThanhGame {
 
   Future<void> giaiPhong() async {
     try {
-      for (final p in _ho) {
+      for (final p in _ho.values) {
         await p.dispose();
       }
       await _nen?.dispose();
