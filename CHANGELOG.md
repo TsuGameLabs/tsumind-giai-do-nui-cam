@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành]
 
+### Sửa
+- Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi, góc đáy bo tròn để vật lăn vào trong.
+- Vật va chạm, lăn, xoay, nảy và bám theo từng loại; chuyển động nội suy theo tần số màn hình. Hàng điểm không tràn ở màn hẹp.
+
 ### Thêm
 - Cổng cập nhật (gói `tsumind_game_kit` 0.3.0): app kiểm bản kê có chữ ký ở `tsumind.com`, có bản mới thì khoá bản cũ và dẫn sang cập nhật.
   Mất mạng vẫn chơi được. Thêm quyền `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, chỉ dùng cho việc này.

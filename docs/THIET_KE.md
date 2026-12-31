@@ -100,7 +100,8 @@ rõ ràng khi không đủ.
 | Gộp đúp (3 vật chạm cùng lúc sinh 2 vật) | Tập "đang xử lý" + hàng đợi sau bước mô phỏng (đã có) | `loi_test.dart` đồng thời |
 | Vật mới kẹt tường | Kẹp X theo bán kính cấp mới (đã có); thêm đẩy ra tường nếu chồng lấn còn lại | Test biên P3.1 |
 | Xuyên vật ở tốc độ cao | Tốc độ tối đa 1500 px/s, bước 1/120 s, 6 vòng giải (đã có) | Test thả cao nhất, đáy |
-| Run rẩy khi chất đống | Dập rung ở tốc độ nhỏ (đã có); đo thêm trên máy thật | Đo P3.2 |
+| Run rẩy, trôi chậm khi chất đống | Cản lăn 0,10, va chạm chậm không nảy | `khung_vat_ly_test.dart` đo độ dịch trong 1 s |
+| Vật sát thành bị che một phần | Thành vẽ ngoài vùng vật lý; góc bo của hình trùng góc bo vật lý; rung thì rung cả khung | `khung_giao_dien_test.dart`, thử máy thật |
 | Thua oan do vật nảy qua vạch | Ân hạn sau thả/gộp (đã có) | Test ân hạn |
 | Khác biệt giữa máy nhanh/chậm | Bộ tích luỹ thời gian, kẹp 50 ms mỗi khung (đã có) | Tất định cùng hạt giống |
 
