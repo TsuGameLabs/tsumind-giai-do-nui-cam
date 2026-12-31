@@ -18,7 +18,7 @@ class HieuUng {
 }
 
 class VeBang extends CustomPainter {
-  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong})
+  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong, required this.rung})
       : super(repaint: tick);
 
   final VanChoi van;
@@ -27,11 +27,16 @@ class VeBang extends CustomPainter {
   final Listenable tick;
   final bool giamChuyenDong;
 
+  /// Biên độ rung hiện tại (đơn vị bảng), 0 khi không rung.
+  final double Function() rung;
+
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / beRongBang;
     canvas.save();
     canvas.scale(k);
+    final rg = giamChuyenDong ? 0.0 : rung();
+    if (rg > 0) canvas.translate(math.sin(van.thoiGian * 90) * rg, math.cos(van.thoiGian * 77) * rg);
     _nen(canvas);
     _vach(canvas);
     for (final b in van.bi) {
@@ -52,6 +57,20 @@ class VeBang extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4 * (1 - t)
         ..color = const Color(0xFFFFF3C4).withValues(alpha: 1 - t));
+      if (h.chu.isNotEmpty && !giamChuyenDong) {
+        for (var i = 0; i < 8; i++) {
+          final ag = i * math.pi / 4 + h.cap;
+          final d = dsVatPham[h.cap].banKinh * (0.5 + t * 1.3);
+          canvas.save();
+          canvas.translate(h.x + math.cos(ag) * d, h.y + math.sin(ag) * d + t * 14);
+          canvas.rotate(ag + t * 3);
+          canvas.drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 10, height: 5),
+            Paint()..color = const Color(0xFFFFB7C5).withValues(alpha: 1 - t),
+          );
+          canvas.restore();
+        }
+      }
       if (h.chu.isNotEmpty) {
         final tp = TextPainter(
           text: TextSpan(text: h.chu, style: TextStyle(color: const Color(0xFFFFFFFF).withValues(alpha: 1 - t), fontSize: 26, fontWeight: FontWeight.w800, shadows: const [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
@@ -100,6 +119,22 @@ class VeBang extends CustomPainter {
       ..strokeWidth = 2;
     for (var y = yThaVat + r; y < chieuCaoBang; y += 16) {
       canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 7, chieuCaoBang)), p);
+    }
+    // Bóng mờ điểm rơi
+    var yRoi = chieuCaoBang - r;
+    for (final b in van.bi) {
+      final dx = (b.x - x).abs(), tong = b.banKinh + r;
+      if (dx < tong) yRoi = math.min(yRoi, b.y - math.sqrt(tong * tong - dx * dx));
+    }
+    if (yRoi > yThaVat + r) {
+      canvas.drawCircle(
+        Offset(x, yRoi),
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0x553A2A18),
+      );
     }
     canvas.saveLayer(null, Paint()..color = Color.fromARGB((90 + 165 * sanSang).round(), 255, 255, 255));
     veVat(canvas, van.capDangCam, Offset(x, yThaVat), r, vanNang: van.vanNangDangCam);

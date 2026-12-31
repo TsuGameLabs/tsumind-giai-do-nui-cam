@@ -36,6 +36,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   bool _daKetThuc = false;
   int _hoaHienThi = 0;
   int _maxCap = 0;
+  double _rung = 0;
+  double _tCombo = 99;
+  int _combo = 0;
 
   @override
   void initState() {
@@ -83,7 +86,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       switch (s.loai) {
         case LoaiSuKien.gop:
           dv.phanHoi.dung();
-          _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
+          _combo = _tCombo < 1.2 ? _combo + 1 : 1;
+          _tCombo = 0;
+          _hieuUng.add(HieuUng(s.x, s.y, _combo >= 2 ? '+${s.diem} x$_combo' : '+${s.diem}', s.cap));
+          if (s.cap >= 6) _rung = 0.3;
           if (s.cap > _maxCap) _maxCap = s.cap;
         case LoaiSuKien.haiCapCuoi:
           dv.phanHoi.thang();
@@ -94,6 +100,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
           dv.phanHoi.sai();
       }
     }
+    _tCombo += dt;
+    _rung = (_rung - dt).clamp(0.0, 1.0);
     for (final h in _hieuUng) {
       h.tuoi += dt;
     }
@@ -120,6 +128,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _dangXoa = false;
       _daKetThuc = false;
       _maxCap = 0;
+      _rung = 0;
+      _combo = 0;
+      _tCombo = 99;
     });
   }
 
@@ -304,6 +315,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                                     hieuUng: _hieuUng,
                                     dangXoa: _dangXoa,
                                     tick: _tick,
+                                    rung: () => _rung * 12,
                                     giamChuyenDong: dv.caiDat.giamChuyenDong || MediaQuery.of(context).disableAnimations,
                                   ),
                                 ),
