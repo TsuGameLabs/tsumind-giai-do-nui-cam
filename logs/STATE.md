@@ -4,8 +4,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P3**: chơi thử máy thật/giả lập, đo hiệu năng, âm thanh riêng, ảnh chụp app, đăng ký game vào `tsumind-game-kit`.
-- [ ] **P4**: cổng phát hành + APK ký (chủ dự án giữ khoá).
+- [ ] **P3**: test biên, đo máy thật, mô phỏng cân bằng (xem `docs/PLAN.md`).
+- [ ] **P4**: giao diện v2, đồ hoạ 10 cấp Núi Cấm, hiệu ứng, âm thanh riêng (`docs/THIET_KE.md`).
+- [ ] **P5**: thành tựu, thẻ ảnh kết quả, cài đặt. **P6**: trang giới thiệu. **P7**: phát hành, APK ký (chủ dự án giữ khoá).
+- 👤 Chờ chủ dự án: 3 quyết định cuối `docs/PLAN.md` (cảnh chùa/tượng, tên thương hiệu "Mạnh Tông", dùng ảnh `level-*`).
 
 ## Đang thực hiện
 
@@ -13,6 +15,13 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 31/12/2026 - Chuẩn hoá kế hoạch: đọc bộ tài liệu Downloads (tài liệu agent bản web cũ, `level-1..7`, ảnh/video tham khảo); viết `docs/THIET_KE.md` (GDD v2: bố cục, 10 cấp Núi Cấm, hiệu ứng, âm thanh, lỗi vật lý, tính năng không làm); viết lại P3-P7 trong `docs/PLAN.md`. Bản web cũ không dùng lại (ADR-0001). Chưa đổi mã. Dọn build: không có.
+- 31/12/2026 - P3.1, P3.3, P4.2 xong (test biên, mô phỏng cân bằng, ngưỡng sao 2000/5000/9000, Hoa 400 điểm, đổi tên + vẽ lại cấp 5-10, "Nước Suối Núi Cấm"); P4.1 làm dở (thanh sao). P3.2 chờ thiết bị thật (👤). CI GitHub Actions của org đỏ do lỗi thanh toán/hạn mức, nên PR #1 chưa gộp (👤 xử lý billing). Quyết định mặc định đã tự chọn: không dùng chùa/tượng, tên chung "Măng Chua", chỉ vẽ lại ảnh level-*. Dọn build: không có.
+- 31/12/2026 - P4.1, P4.3, P5.1 (bộ sưu tập lưu cục bộ, hiển thị ở màn Lộ trình), P5.3 (tối đa 3 lần vật hỗ trợ mỗi ván) xong. P4.4 (âm thanh riêng) chờ quyết định thêm gói phát âm thanh (cần phụ thuộc mới) - tạm dùng phản hồi hệ thống. Dọn build: không có.
+- 31/12/2026 - P4.4 (âm thanh tự tổng hợp 0,6 MiB, nút nhạc/hiệu ứng riêng, audioplayers) và P5.2 (thẻ kết quả PNG, chia sẻ qua hệ thống, share_plus + path_provider) xong. APK arm64 release 18,3 MB thô, gzip 8,89 MB (trần 10 MiB), không quyền INTERNET. Dọn build: đã xoá app/build (~1 GB).
+- 31/12/2026 - P3.2 đo trên Samsung SM-M325FV (1080x2400, arm64, bản release): khởi động nguội 1,3 s (trần 2 s); khi chơi ~73 khung hình/giây trung bình, 4 khoảng nghỉ >25 ms trong ~126 khung; bảng đầy vật không thấy rung. Chụp màn hình lưu ở docs/anh-chup/. Chạy thử trên máy thật: vẽ 10 cấp đúng, bóng điểm rơi, cánh hoa, combo, thanh sao hoạt động. Dọn build: sẽ xoá app/build.
+- 31/12/2026 - Rà độc lập làn C (opus) không có mục chặn; đã sửa: Gậy Tre (chống chạm đúp, chỉ trừ Hoa khi gỡ được vật), Gió không huỷ Nước, ghi bộ sưu tập ngay khi đạt cấp mới, tắt nhạc khi xuống nền, tên "Nước Suối Núi Cấm", `allowBackup=false`, `network-egress.json`; bỏ `cham.wav` và `tools/serve.mjs` dư. Còn lại: P6 (phiếu HD-0334), P7 (APK ký do chủ dự án giữ khoá).
 
 - 31/12/2026 - Dựng thử APK release tách ABI (JDK 21 ở ~/tools/jdk-21): arm64 17,5 MB thô, armeabi-v7a 15,1 MB thô (trần 20 MiB đạt); nén gzip arm64 8218881 byte; không quyền INTERNET. Dọn build: đã xoá app/build (~0,5 GB).
 - 31/12/2026 - P0-P2 xong: khung repo, lõi Dart thuần (13 test), giao diện (3 test), logo riêng. Chuyển từ nguyên mẫu web sang Flutter (ADR-0001).

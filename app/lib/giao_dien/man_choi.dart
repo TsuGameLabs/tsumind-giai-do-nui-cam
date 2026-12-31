@@ -1,10 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show HapticFeedback;
+
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_choi.dart';
+import 'ket_qua.dart';
+import '../am_thanh/dich_vu_am_thanh.dart';
+import '../loi/bo_suu_tap.dart';
 import '../loi/vat_pham.dart';
 import '../loi/vi_hoa.dart';
 import 've_bang.dart';
@@ -29,6 +34,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
   ViHoa? _vi;
+  AmThanhGame? _am;
   bool _daKhoiTao = false;
   bool _tamDung = false;
   bool _dangMoHop = false;
@@ -36,6 +42,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   bool _daKetThuc = false;
   int _hoaHienThi = 0;
   int _maxCap = 0;
+  bool _dangXoaDo = false;
+  double _rung = 0;
+  int _daDungVatPham = 0;
+  double _tCombo = 99;
+  int _combo = 0;
 
   @override
   void initState() {
@@ -50,6 +61,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _daKhoiTao = true;
     final dv = DichVuGame.cua(context);
     _vi = ViHoa(dv.noi);
+    _am = AmThanhGame(dv.noi);
+    unawaited(_am!.batNen(choPhep: dv.caiDat.amThanh));
     _hoaHienThi = _vi!.hoa;
     if (_vi!.thuongNgayConKhong(DateTime.now())) {
       unawaited(_vi!.nhanThuongNgay(DateTime.now()).then((n) {
@@ -71,6 +84,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (mounted) _tamDung = false;
   }
 
+  void _rungNhe(DichVuGame dv, Future<void> Function() f) {
+    if (dv.caiDat.rung) unawaited(f());
+  }
+
   void _moiKhung(Duration t) {
     final dt = (t - _truoc).inMicroseconds / 1e6;
     _truoc = t;
@@ -82,18 +99,30 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     for (final s in _van.laySuKien()) {
       switch (s.loai) {
         case LoaiSuKien.gop:
-          dv.phanHoi.dung();
-          _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
-          if (s.cap > _maxCap) _maxCap = s.cap;
+          _combo = _tCombo < 1.2 ? _combo + 1 : 1;
+          _tCombo = 0;
+          _rungNhe(dv, HapticFeedback.lightImpact);
+          unawaited(_am?.phat(_combo >= 2 ? 'combo' : 'gop', toc: 1 + 0.05 * s.cap, choPhep: dv.caiDat.amThanh));
+          _hieuUng.add(HieuUng(s.x, s.y, _combo >= 2 ? '+${s.diem} x$_combo' : '+${s.diem}', s.cap));
+          if (s.cap >= 6) _rung = 0.3;
+          if (s.cap > _maxCap) {
+            _maxCap = s.cap;
+            unawaited(BoSuuTap(dv.noi).ghiNhan(s.cap));
+          }
         case LoaiSuKien.haiCapCuoi:
-          dv.phanHoi.thang();
+          _rungNhe(dv, HapticFeedback.heavyImpact);
+          unawaited(_am?.phat('thang', choPhep: dv.caiDat.amThanh));
           _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
         case LoaiSuKien.tha:
-          dv.phanHoi.cham();
+          _rungNhe(dv, HapticFeedback.selectionClick);
+          unawaited(_am?.phat('tha', choPhep: dv.caiDat.amThanh));
         case LoaiSuKien.thua:
-          dv.phanHoi.sai();
+          _rungNhe(dv, HapticFeedback.mediumImpact);
+          unawaited(_am?.phat('thua', choPhep: dv.caiDat.amThanh));
       }
     }
+    _tCombo += dt;
+    _rung = (_rung - dt).clamp(0.0, 1.0);
     for (final h in _hieuUng) {
       h.tuoi += dt;
     }
@@ -108,6 +137,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _ticker.dispose();
+    unawaited(_am?.giaiPhong());
     _tick.dispose();
     super.dispose();
   }
@@ -120,6 +150,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _dangXoa = false;
       _daKetThuc = false;
       _maxCap = 0;
+      _rung = 0;
+      _daDungVatPham = 0;
+      _combo = 0;
+      _tCombo = 99;
     });
   }
 
@@ -131,14 +165,17 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final sao = saoTheoDiem(diem);
     final kq = KetQuaLuot(diem: diem, sao: sao, giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
+    await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
     final hoa = await _vi!.thuongCuoiVan(diem);
     if (!mounted) return;
     setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;
-    final chon = await moKetQua(
+    final chon = await moKetQuaGiaiDo(
       context,
-      tieuDe: 'Hết chỗ rồi!',
+      diem: diem,
       sao: sao,
+      capCaoNhat: _van.capCaoNhat,
+      soLanGop: _van.soLanGop,
       kyLucMoi: moi,
       soLieu: [
         ('Điểm', '$diem'),
@@ -161,9 +198,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (_dangMoHop || _van.ketThuc) return;
     setState(() => _tamDung = true);
     _dangMoHop = true;
+    unawaited(_am?.tatNen());
     final chon = await moTamDung(context);
     _dangMoHop = false;
     if (!mounted) return;
+    unawaited(_am?.batNen(choPhep: DichVuGame.cua(context).caiDat.amThanh));
     switch (chon) {
       case LuaChonTamDung.tiepTuc:
         setState(() => _tamDung = false);
@@ -177,6 +216,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Future<void> _dungVatPham(_VatPhamHoTro loai) async {
     if (_van.ketThuc || _tamDung || _dangMoHop) return;
     final vi = _vi!;
+    if (_daDungVatPham >= gioiHanVatPhamMoiVan && !_dangXoa) return _hetLuot();
     if (loai == _VatPhamHoTro.xoa) {
       if (_dangXoa) {
         setState(() => _dangXoa = false);
@@ -190,24 +230,38 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (vi.hoa < giaVatPham) return _thieuHoa();
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
-    await vi.tieu();
+    if (!await vi.tieu()) return _thieuHoa();
+    _daDungVatPham++;
     if (mounted) setState(() => _hoaHienThi = vi.hoa);
+  }
+
+  void _hetLuot() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Đã dùng hết $gioiHanVatPhamMoiVan lần vật hỗ trợ của ván này.')));
   }
 
   void _thieuHoa() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Không đủ Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
+      ..showSnackBar(const SnackBar(content: Text('Hết Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
   }
 
   Future<void> _chamBang(Offset viTri, double k) async {
     final x = viTri.dx / k, y = viTri.dy / k;
     if (_dangXoa) {
       final b = _van.timTai(x, y);
-      if (b == null) return;
+      if (b == null || _dangXoaDo || _daDungVatPham >= gioiHanVatPhamMoiVan) return;
+      _dangXoaDo = true;
       final vi = _vi!;
-      if (!await vi.tieu()) return _thieuHoa();
-      _van.xoaBi(b.id);
+      if (!_van.xoaBi(b.id)) {
+        _dangXoaDo = false;
+        return;
+      }
+      final traDuoc = await vi.tieu();
+      _dangXoaDo = false;
+      if (!traDuoc) return _thieuHoa();
+      _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
       if (mounted) {
         setState(() {
@@ -225,6 +279,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final kl = dv.kyLuc.tot(0);
     return TuTamDung(
       khiAn: () {
+        unawaited(_am?.tatNen());
         if (!_van.ketThuc && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
       },
       child: PopScope(
@@ -236,6 +291,22 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
           appBar: AppBar(
             title: const Text('Giải Đố Núi Cấm'),
             actions: [
+              IconButton(
+                tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',
+                onPressed: () async {
+                  await _am?.datNhac(!(_am?.nhac ?? true), choPhep: dv.caiDat.amThanh);
+                  if (mounted) setState(() {});
+                },
+                icon: Icon(_am?.nhac ?? true ? Icons.music_note_rounded : Icons.music_off_rounded),
+              ),
+              IconButton(
+                tooltip: _am?.hieuUng ?? true ? 'Tắt âm hiệu ứng' : 'Bật âm hiệu ứng',
+                onPressed: () async {
+                  await _am?.datHieuUng(!(_am?.hieuUng ?? true));
+                  if (mounted) setState(() {});
+                },
+                icon: Icon(_am?.hieuUng ?? true ? Icons.volume_up_rounded : Icons.volume_off_rounded),
+              ),
               IconButton(tooltip: 'Tạm dừng', onPressed: _van.ketThuc ? null : _moTamDung, icon: const Icon(Icons.pause_rounded)),
             ],
           ),
@@ -256,6 +327,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                       ],
                     ),
                   ),
+                ),
+                ValueListenableBuilder<int>(
+                  valueListenable: _tick,
+                  builder: (context, _, _) => _ThanhSao(diem: _van.diem),
                 ),
                 Expanded(
                   child: Padding(
@@ -300,6 +375,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                                     hieuUng: _hieuUng,
                                     dangXoa: _dangXoa,
                                     tick: _tick,
+                                    rung: () => _rung * 12,
                                     giamChuyenDong: dv.caiDat.giamChuyenDong || MediaQuery.of(context).disableAnimations,
                                   ),
                                 ),
@@ -318,7 +394,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                     children: [
                       _NutHoTro(
                         bieuTuong: Icons.water_drop_rounded,
-                        ten: 'Nước Hồ Thủy Liêm',
+                        ten: 'Nước Suối Núi Cấm',
                         mo: 'Vật kế tiếp hợp nhất được với mọi vật',
                         dangDung: _van.vanNangDangCam,
                         khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
@@ -415,6 +491,34 @@ class _NutHoTro extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thanh tiến tới mốc sao kế (2000 / 5000 / 9000 điểm).
+class _ThanhSao extends StatelessWidget {
+  const _ThanhSao({required this.diem});
+  final int diem;
+
+  @override
+  Widget build(BuildContext context) {
+    const moc = [0, 2000, 5000, 9000];
+    final sao = saoTheoDiem(diem);
+    final tu = moc[sao], den = sao >= 3 ? moc[3] : moc[sao + 1];
+    final ti = sao >= 3 ? 1.0 : ((diem - tu) / (den - tu)).clamp(0.0, 1.0);
+    final mau = Theme.of(context).colorScheme;
+    return Semantics(
+      label: sao >= 3 ? 'Đã đạt 3 sao' : 'Tiến tới sao ${sao + 1}: $diem trên $den điểm',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: Row(
+          children: [
+            for (var i = 1; i <= 3; i++) Icon(i <= sao ? Icons.star_rounded : Icons.star_border_rounded, size: 18, color: mau.primary),
+            const SizedBox(width: 8),
+            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: ti, minHeight: 6))),
+          ],
         ),
       ),
     );

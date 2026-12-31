@@ -74,49 +74,123 @@ void _hoaTiet(Canvas canvas, int cap, Offset c, double r, Color toi) {
           }
         }
       }
-    case 4: // Trái bơ: hạt
-      canvas.drawCircle(c.translate(0, r * 0.15), r * 0.38, Paint()..color = const Color(0xFF7A4B26));
-      canvas.drawCircle(c.translate(-r * 0.1, r * 0.05), r * 0.1, Paint()..color = const Color(0x55FFFFFF));
-    case 5: // Thốt nốt: ba múi
-      for (var i = 0; i < 3; i++) {
-        final a = -math.pi / 2 + i * 2 * math.pi / 3;
-        canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * r, Paint()
-          ..strokeWidth = r * 0.06
-          ..color = toiPaint.color);
-      }
-      canvas.drawCircle(c, r * 0.12, toiPaint);
-    case 6: // Mít rừng: gai nhỏ
-      for (var i = 0; i < 26; i++) {
-        final a = i * 2.399, d = r * math.sqrt((i + 0.5) / 26) * 0.9;
-        canvas.drawCircle(c + Offset(math.cos(a), math.sin(a)) * d, r * 0.06, toiPaint);
-      }
-    case 7: // Sầu riêng: gai nhọn
-      for (var i = 0; i < 18; i++) {
-        final a = i * 2.399, d = r * math.sqrt((i + 0.5) / 18) * 0.85;
-        final o = c + Offset(math.cos(a), math.sin(a)) * d;
-        canvas.drawPath(Path()
-          ..moveTo(o.dx - r * 0.09, o.dy + r * 0.07)
-          ..lineTo(o.dx, o.dy - r * 0.14)
-          ..lineTo(o.dx + r * 0.09, o.dy + r * 0.07)
-          ..close(), toiPaint);
-      }
-    case 8: // Bánh xèo: gập đôi + rau
-      canvas.drawLine(c.translate(-r * 0.85, r * 0.05), c.translate(r * 0.85, r * 0.05), Paint()
-        ..strokeWidth = r * 0.07
-        ..color = toiPaint.color);
+    case 4: // Lúa Núi Cấm: các bông lúa chín
       for (var i = -2; i <= 2; i++) {
-        _la(canvas, c.translate(i * r * 0.3, -r * 0.05), r * 0.38, -0.4 + i * 0.25, la);
+        final goc = c.translate(i * r * 0.3, r * 0.85);
+        canvas.save();
+        canvas.translate(goc.dx, goc.dy);
+        canvas.rotate(i * 0.12);
+        canvas.drawLine(
+          Offset.zero,
+          Offset(0, -r * 1.2),
+          Paint()
+            ..strokeWidth = r * 0.04
+            ..color = toi.withValues(alpha: 0.8),
+        );
+        for (var h = 0; h < 6; h++) {
+          final y = -r * (0.65 + h * 0.1);
+          canvas.drawOval(Rect.fromCenter(center: Offset(-r * 0.06, y), width: r * 0.11, height: r * 0.07), Paint()..color = const Color(0xFFFFE08A));
+          canvas.drawOval(Rect.fromCenter(center: Offset(r * 0.06, y - r * 0.04), width: r * 0.11, height: r * 0.07), Paint()..color = const Color(0xFFFFE08A));
+        }
+        canvas.restore();
       }
-    case 9: // Nóc nhà miền Tây: núi, mặt trời, nước
+    case 5: // Rượu Cà Na: chùm trái cà na
+      for (var i = 0; i < 9; i++) {
+        final ag = i * 2.399, d = r * math.sqrt((i + 0.5) / 9) * 0.72;
+        final o = c + Offset(math.cos(ag), math.sin(ag)) * d;
+        final oval = Rect.fromCenter(center: o, width: r * 0.38, height: r * 0.5);
+        canvas.drawOval(oval, Paint()..color = const Color(0xFFD7D86A));
+        canvas.drawOval(
+          oval,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.03
+            ..color = toiPaint.color,
+        );
+        canvas.drawCircle(o.translate(-r * 0.06, -r * 0.1), r * 0.05, Paint()..color = const Color(0x88FFFFFF));
+      }
+    case 6: // Măng Chua: mầm măng nhiều đốt
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx, c.dy - r * 0.7)
+          ..lineTo(c.dx + r * 0.38, c.dy + r * 0.55)
+          ..lineTo(c.dx - r * 0.38, c.dy + r * 0.55)
+          ..close(),
+        Paint()..color = const Color(0xFFF4E6B8),
+      );
+      for (var i = 1; i <= 4; i++) {
+        final y = c.dy - r * 0.7 + i * r * 0.25;
+        final w = r * 0.38 * (y - (c.dy - r * 0.7)) / (r * 1.25);
+        canvas.drawLine(
+          Offset(c.dx - w, y),
+          Offset(c.dx + w, y),
+          Paint()
+            ..strokeWidth = r * 0.04
+            ..color = const Color(0xFF9C7B3A),
+        );
+      }
+      _la(canvas, c.translate(-r * 0.45, r * 0.6), r * 0.5, -0.9, la);
+      _la(canvas, c.translate(r * 0.45, r * 0.6), r * 0.5, 0.9, la);
+    case 7: // Hồ Thanh Long: đồi xanh, hồ, cáp treo
+      canvas.drawLine(
+        c.translate(-r, -r * 0.6),
+        c.translate(r, -r * 0.2),
+        Paint()
+          ..strokeWidth = r * 0.025
+          ..color = const Color(0xFF3A3A3A),
+      );
+      canvas.drawRect(Rect.fromCenter(center: c.translate(r * 0.1, -r * 0.34), width: r * 0.22, height: r * 0.17), Paint()..color = const Color(0xFFD33A3A));
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - r, c.dy + r * 0.05)
+          ..quadraticBezierTo(c.dx - r * 0.5, c.dy - r * 0.35, c.dx - r * 0.1, c.dy + r * 0.05)
+          ..close(),
+        Paint()..color = const Color(0xFF3E8E41),
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx + r, c.dy + r * 0.05)
+          ..quadraticBezierTo(c.dx + r * 0.5, c.dy - r * 0.3, c.dx + r * 0.1, c.dy + r * 0.05)
+          ..close(),
+        Paint()..color = const Color(0xFF2F7A3A),
+      );
+      canvas.drawRect(Rect.fromLTRB(c.dx - r, c.dy + r * 0.05, c.dx + r, c.dy + r), Paint()..color = const Color(0xFF3C97B8));
+    case 8: // Hồ Thủy Liêm: mặt hồ và cá koi
+      canvas.drawRect(Rect.fromLTRB(c.dx - r, c.dy - r * 0.1, c.dx + r, c.dy + r), Paint()..color = const Color(0xFF2F78B8));
+      for (var i = 0; i < 4; i++) {
+        final o = c.translate((i - 1.5) * r * 0.42, r * (0.25 + (i.isOdd ? 0.25 : 0.0)));
+        canvas.save();
+        canvas.translate(o.dx, o.dy);
+        canvas.rotate(i.isOdd ? 0.35 : -0.3);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: r * 0.34, height: r * 0.15),
+          Paint()..color = i == 2 ? const Color(0xFFF7F0E0) : const Color(0xFFF28A2E),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(r * 0.16, 0)
+            ..lineTo(r * 0.27, -r * 0.08)
+            ..lineTo(r * 0.27, r * 0.08)
+            ..close(),
+          Paint()..color = const Color(0xFFF28A2E),
+        );
+        canvas.restore();
+      }
+      canvas.drawCircle(c.translate(r * 0.4, -r * 0.45), r * 0.14, Paint()..color = const Color(0xFFFFE08A));
+    case 9: // Đỉnh Núi Cấm: núi, mặt trời, mây, đồi
       canvas.drawCircle(c.translate(r * 0.35, -r * 0.4), r * 0.18, Paint()..color = const Color(0xFFFFE08A));
-      canvas.drawPath(Path()
-        ..moveTo(c.dx - r, c.dy + r * 0.3)
-        ..lineTo(c.dx - r * 0.3, c.dy - r * 0.35)
-        ..lineTo(c.dx + r * 0.1, c.dy + r * 0.1)
-        ..lineTo(c.dx + r * 0.45, c.dy - r * 0.1)
-        ..lineTo(c.dx + r, c.dy + r * 0.3)
-        ..close(), Paint()..color = const Color(0xFF2E6B4F));
-      canvas.drawRect(Rect.fromLTRB(c.dx - r, c.dy + r * 0.3, c.dx + r, c.dy + r), Paint()..color = const Color(0xFF5FB4D1));
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - r, c.dy + r * 0.3)
+          ..lineTo(c.dx - r * 0.3, c.dy - r * 0.35)
+          ..lineTo(c.dx + r * 0.1, c.dy + r * 0.1)
+          ..lineTo(c.dx + r * 0.45, c.dy - r * 0.1)
+          ..lineTo(c.dx + r, c.dy + r * 0.3)
+          ..close(),
+        Paint()..color = const Color(0xFF2E6B4F),
+      );
+      canvas.drawOval(Rect.fromCenter(center: c.translate(-r * 0.35, r * 0.28), width: r * 0.7, height: r * 0.22), Paint()..color = const Color(0xCCFFFFFF));
+      canvas.drawRect(Rect.fromLTRB(c.dx - r, c.dy + r * 0.45, c.dx + r, c.dy + r), Paint()..color = const Color(0xFF3E8E41));
   }
 }
 

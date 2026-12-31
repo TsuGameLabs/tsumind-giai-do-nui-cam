@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "product": "giai-do-nui-cam",
+  "update_hosts": ["tsumind.com"],
+  "store": ["play"],
+  "local_network": false,
+  "allow_open_in_browser": [],
+  "exceptions": [],
+  "os_components": [],
+  "scan_exclude": []
+}

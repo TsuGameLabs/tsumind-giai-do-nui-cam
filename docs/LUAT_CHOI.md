@@ -16,12 +16,12 @@ Mã nguồn sự thật: `app/lib/loi/` (Dart thuần). Mọi số dưới đây
 | 2 | Trái Trâm | 25 | 2 |
 | 3 | Trái Dâu | 31 | 4 |
 | 4 | Mãng Cầu | 38 | 8 |
-| 5 | Trái Bơ | 46 | 16 |
-| 6 | Trái Thốt Nốt | 55 | 32 |
-| 7 | Mít Rừng | 65 | 64 |
-| 8 | Sầu Riêng | 76 | 128 |
-| 9 | Bánh Xèo Rau Rừng | 88 | 256 |
-| 10 | Nóc Nhà Miền Tây | 100 | 512 |
+| 5 | Lúa Núi Cấm | 46 | 16 |
+| 6 | Rượu Cà Na | 55 | 32 |
+| 7 | Măng Chua | 65 | 64 |
+| 8 | Hồ Thanh Long | 76 | 128 |
+| 9 | Hồ Thủy Liêm | 88 | 256 |
+| 10 | Đỉnh Núi Cấm | 100 | 512 |
 
 Hai vật cấp 10 chạm nhau: cả hai biến mất, +1024 điểm. Vật thả ngẫu nhiên cấp 1-4 với trọng số 40/30/20/10 (RNG theo hạt giống).
 
@@ -37,14 +37,15 @@ bước mô phỏng.
 
 ## Hoa Núi và vật hỗ trợ
 
-- Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 200)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
-- **Nước Hồ Thủy Liêm**: vật kế tiếp thả là vạn năng - gộp với mọi vật chạm vào (trừ cấp cuối), kết quả lên một cấp.
+- Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 400)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
+- Mỗi ván dùng tối đa 3 lần vật hỗ trợ (cả ba loại cộng lại).
+- **Nước Suối Núi Cấm**: vật kế tiếp thả là vạn năng - gộp với mọi vật chạm vào (trừ cấp cuối), kết quả lên một cấp.
 - **Gió Bảy Núi**: đổi vật đang cầm sang vật khác.
 - **Gậy Tre**: chạm một vật trên bảng để gỡ bỏ.
 
 ## Sao
 
-Theo điểm cuối ván: 600 → 1 sao, 1800 → 2 sao, 4000 → 3 sao.
+Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng: bot ngẫu nhiên trung vị ~4300, bot khéo ~5600).
 
 ## Nội dung
 

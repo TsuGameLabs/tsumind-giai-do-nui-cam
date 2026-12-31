@@ -26,7 +26,7 @@ class SuKien {
 }
 
 /// Sao theo điểm cuối ván.
-int saoTheoDiem(int diem) => diem >= 4000 ? 3 : (diem >= 1800 ? 2 : (diem >= 600 ? 1 : 0));
+int saoTheoDiem(int diem) => diem >= 9000 ? 3 : (diem >= 5000 ? 2 : (diem >= 2000 ? 1 : 0));
 
 class VanChoi {
   VanChoi({int? hatGiong}) : _rng = math.Random(hatGiong ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff) {
@@ -209,7 +209,7 @@ class VanChoi {
 
   // ---- Vật phẩm hỗ trợ (giá trừ ở tầng ví; ở đây chỉ áp tác dụng) ----
 
-  /// Nước Hồ Thủy Liêm: vật kế tiếp thả xuống là vạn năng.
+  /// Nước Suối Núi Cấm: vật kế tiếp thả xuống là vạn năng.
   bool datVanNang() {
     if (_ketThuc || _vanNangDangCam) return false;
     _vanNangDangCam = true;
@@ -219,10 +219,7 @@ class VanChoi {
 
   /// Gió Bảy Núi: đổi vật đang cầm sang vật khác (khác cấp hiện tại nếu được).
   bool doiVat() {
-    if (_ketThuc) return false;
-    if (_vanNangDangCam) {
-      _vanNangDangCam = false;
-    }
+    if (_ketThuc || _vanNangDangCam) return false;
     final cu = _capDangCam;
     var moi = _boc();
     for (var i = 0; i < 8 && moi == cu; i++) {
