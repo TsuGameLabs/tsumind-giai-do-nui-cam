@@ -65,5 +65,6 @@
 ## Việc còn lại và điều kiện chặn
 
 - P6: đã có ảnh chụp app thật; chờ `tsumind-game-kit` xử lý phiếu HD-0334 + HD-0335; phiếu `WEB` gửi khi có bản phát hành.
+- Vật lý viền khung (yêu cầu chủ dự án 31/12/2026): xong 01/01/2027, chi tiết ở `logs/STATE.md`.
 - P7: cổng cập nhật đã nối (chủ dự án cho phép quyền mạng 30/12/2026, ADR-0002 game-kit). Chờ khoá do chủ dự án tạo. KHÔNG phát hành khi
   `TSU_APK_CERT_SHA256` còn trống: app sẽ không tự nhận ra bản bị ký lại.

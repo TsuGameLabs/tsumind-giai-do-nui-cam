@@ -62,6 +62,9 @@ class VanChoi {
   bool get vanNangDangCam => _vanNangDangCam;
   double get xNham => _xNham;
   double get thoiGian => _thoiGian;
+
+  /// Phần bước chưa mô phỏng (0..1): tầng vẽ nội suy giữa hai bước để mượt ở 60/90/120 Hz.
+  double get phanBuoc => (_tichLuy / buocMoPhong).clamp(0.0, 1.0);
   bool get ketThuc => _ketThuc;
 
   /// Tỉ lệ thời gian nằm trên vạch (0..1) - UI dùng để cảnh báo.
@@ -162,20 +165,25 @@ class VanChoi {
     }
     final goc = a.vanNang ? b : (b.vanNang ? a : null);
     final capMoi = (goc?.cap ?? a.cap) + 1;
-    final double x, y, vx, vy;
+    final double x, y, vx, vy, goc0, vGoc;
     if (goc != null) {
       x = goc.x;
       y = goc.y;
       vx = goc.vx;
       vy = goc.vy;
+      goc0 = goc.goc;
+      vGoc = goc.vGoc;
     } else {
       final ma = a.khoiLuong, mb = b.khoiLuong, t = ma + mb;
       x = (a.x * ma + b.x * mb) / t;
       y = (a.y * ma + b.y * mb) / t;
       vx = (a.vx * ma + b.vx * mb) / t;
       vy = (a.vy * ma + b.vy * mb) / t;
+      goc0 = a.y > b.y ? a.goc : b.goc;
+      vGoc = (a.vGoc * ma + b.vGoc * mb) / t;
     }
-    final r = dsVatPham[capMoi].banKinh;
+    // Vật mới bắt đầu bằng cỡ vật cũ rồi lớn dần, nên chỉ cần kẹp theo cỡ hiện tại; khung sẽ đẩy nó vào khi lớn lên.
+    final r = (goc ?? a).banKinh;
     final moi = Bi(
       id: _idKe++,
       cap: capMoi,
@@ -183,6 +191,9 @@ class VanChoi {
       y: y.clamp(r, chieuCaoBang - r).toDouble(),
       vx: vx,
       vy: vy,
+      goc: goc0,
+      vGoc: vGoc,
+      tuBanKinh: r,
       anHan: _anHanSauGop,
     );
     _the.danhSach.add(moi);

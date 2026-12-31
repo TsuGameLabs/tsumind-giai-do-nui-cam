@@ -6,9 +6,14 @@ import 'package:flutter/painting.dart' show Alignment, RadialGradient;
 import '../loi/vat_pham.dart';
 
 /// Vẽ một vật phẩm Núi Cấm bằng nét vẽ thuần (không ảnh, không phông) tại [c] với bán kính [r].
-void veVat(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double tyLe = 1}) {
+void veVat(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false}) {
+  _veThan(canvas, cap, c, r, vanNang);
+  _veAnhSang(canvas, c, r);
+}
+
+/// Phần xoay theo vật: màu nền, họa tiết, viền. Không vẽ ra ngoài bán kính [rr] (vật chạm thành khung là chạm đúng mép).
+void _veThan(Canvas canvas, int cap, Offset c, double rr, bool vanNang) {
   final vp = dsVatPham[cap];
-  final rr = r * tyLe;
   if (vanNang) {
     _veVanNang(canvas, c, rr);
     return;
@@ -16,21 +21,33 @@ void veVat(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, do
   final mau = Color(vp.mau), toi = Color(vp.mauToi);
   final nen = Paint()
     ..shader = RadialGradient(
-      center: const Alignment(-0.35, -0.4),
-      radius: 1.05,
-      colors: [Color.lerp(mau, const Color(0xFFFFFFFF), 0.35)!, mau, toi],
-      stops: const [0, 0.55, 1],
+      center: Alignment.center,
+      radius: 0.5,
+      colors: [Color.lerp(mau, const Color(0xFFFFFFFF), 0.2)!, mau, Color.lerp(mau, toi, 0.6)!],
+      stops: const [0, 0.6, 1],
     ).createShader(Rect.fromCircle(center: c, radius: rr));
   canvas.save();
   canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: rr)));
   canvas.drawCircle(c, rr, nen);
   _hoaTiet(canvas, cap, c, rr, toi);
   canvas.restore();
-  canvas.drawCircle(c, rr - 0.8, Paint()
+  final net = math.max(1.4, rr * 0.05);
+  canvas.drawCircle(c, rr - net / 2, Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = math.max(1.4, rr * 0.05)
+    ..strokeWidth = net
     ..color = toi.withValues(alpha: 0.85));
-  // Vệt sáng
+}
+
+/// Phần đứng yên khi vật xoay: bóng khối và vệt sáng, vì nguồn sáng không quay theo vật.
+void _veAnhSang(Canvas canvas, Offset c, double rr) {
+  final khung = Rect.fromCircle(center: c, radius: rr);
+  canvas.drawCircle(c, rr, Paint()
+    ..shader = const RadialGradient(
+      center: Alignment(-0.35, -0.4),
+      radius: 0.9,
+      colors: [Color(0x40FFFFFF), Color(0x00FFFFFF), Color(0x00000000), Color(0x40000000)],
+      stops: [0, 0.45, 0.6, 1],
+    ).createShader(khung));
   final sang = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.5);
   canvas.save();
   canvas.translate(c.dx - rr * 0.38, c.dy - rr * 0.42);
@@ -238,22 +255,41 @@ Image _anhVat(int cap, bool vanNang) {
     final rec = PictureRecorder();
     final cv = Canvas(rec);
     cv.scale(_matDoAnh);
-    veVat(cv, cap, Offset(r + _le, r + _le), r, vanNang: vanNang);
+    _veThan(cv, cap, Offset(r + _le, r + _le), r, vanNang);
     return rec.endRecording().toImageSync(canh, canh);
   });
 }
 
+/// Một ảnh ánh sáng dùng chung cho mọi vật (co giãn theo bán kính).
+const double _rAnhSang = 100;
+Image? _khoAnhSang;
+
+Image _anhAnhSang() => _khoAnhSang ??= () {
+      final canh = ((_rAnhSang + _le) * 2 * _matDoAnh).ceil();
+      final rec = PictureRecorder();
+      final cv = Canvas(rec)..scale(_matDoAnh);
+      _veAnhSang(cv, const Offset(_rAnhSang + _le, _rAnhSang + _le), _rAnhSang);
+      return rec.endRecording().toImageSync(canh, canh);
+    }();
+
 final Paint _paintAnh = Paint()..filterQuality = FilterQuality.medium;
 
-/// Giống [veVat] nhưng dùng ảnh đã dựng sẵn. [r] là bán kính hiện tại (có thể khác bán kính gốc của cấp).
-void veVatNhanh(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double tyLe = 1, double doDuc = 1}) {
-  final goc = dsVatPham[cap].banKinh;
-  final anh = _anhVat(cap, vanNang);
-  final nua = (r * tyLe) * (goc + _le) / goc;
-  canvas.drawImageRect(
-    anh,
-    Rect.fromLTWH(0, 0, anh.width.toDouble(), anh.height.toDouble()),
-    Rect.fromCenter(center: c, width: nua * 2, height: nua * 2),
-    doDuc >= 1 ? _paintAnh : (Paint()..filterQuality = FilterQuality.medium..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255)),
-  );
+/// Giống [veVat] nhưng dùng ảnh đã dựng sẵn. [r] là bán kính hiện tại (vật đang lớn dần thì nhỏ hơn bán kính gốc của cấp),
+/// [goc] là góc xoay (radian). Mỗi vật chỉ tốn hai lần vẽ ảnh.
+void veVatNhanh(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double goc = 0, double doDuc = 1}) {
+  final anh = _anhVat(cap, vanNang), sang = _anhAnhSang();
+  final banKinhGoc = dsVatPham[cap].banKinh;
+  final p = doDuc >= 1 ? _paintAnh : (Paint()..filterQuality = FilterQuality.medium..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255));
+  // Cạnh ảnh đã làm tròn lên, nên quy đổi theo số điểm ảnh thật để tâm và bán kính không lệch.
+  final tam = (banKinhGoc + _le) * _matDoAnh, k = r / (banKinhGoc * _matDoAnh);
+  canvas.save();
+  canvas.translate(c.dx, c.dy);
+  if (goc != 0) canvas.rotate(goc);
+  canvas.drawImageRect(anh, _tronAnh(anh), Rect.fromLTWH(-tam * k, -tam * k, anh.width * k, anh.height * k), p);
+  canvas.restore();
+  const tamSang = (_rAnhSang + _le) * _matDoAnh;
+  final ks = r / (_rAnhSang * _matDoAnh);
+  canvas.drawImageRect(sang, _tronAnh(sang), Rect.fromLTWH(c.dx - tamSang * ks, c.dy - tamSang * ks, sang.width * ks, sang.height * ks), p);
 }
+
+Rect _tronAnh(Image a) => Rect.fromLTWH(0, 0, a.width.toDouble(), a.height.toDouble());

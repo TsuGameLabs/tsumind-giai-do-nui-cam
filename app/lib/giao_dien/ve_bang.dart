@@ -1,10 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
-import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart' show Listenable;
 
 import '../loi/van_choi.dart';
+import '../loi/vat_ly.dart' show yDayKhung;
 import '../loi/vat_pham.dart';
 import 've_vat.dart';
 
@@ -19,7 +20,7 @@ class HieuUng {
 }
 
 class VeBang extends CustomPainter {
-  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong, required this.rung})
+  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong})
       : super(repaint: tick);
 
   final VanChoi van;
@@ -28,23 +29,20 @@ class VeBang extends CustomPainter {
   final Listenable tick;
   final bool giamChuyenDong;
 
-  /// Biên độ rung hiện tại (đơn vị bảng), 0 khi không rung.
-  final double Function() rung;
-
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / beRongBang;
     canvas.save();
     canvas.scale(k);
-    final rg = giamChuyenDong ? 0.0 : rung();
-    if (rg > 0) canvas.translate(math.sin(van.thoiGian * 90) * rg, math.cos(van.thoiGian * 77) * rg);
-    _nen(canvas);
+    canvas.drawImageRect(_anhNen(), const Rect.fromLTWH(0, 0, beRongBang * _matDoNen, chieuCaoBang * _matDoNen), _khung, _paintNen);
     _vach(canvas);
+    // Nội suy giữa hai bước vật lý: màn 90 Hz không chia hết cho 120 bước/giây, vẽ thẳng vị trí mới sẽ giật nhẹ.
+    final f = van.phanBuoc;
     for (final b in van.bi) {
-      final po = giamChuyenDong ? 1.0 : Curves.easeOutBack.transform((b.tuoi / 0.18).clamp(0.0, 1.0));
-      veVatNhanh(canvas, b.cap, Offset(b.x, b.y), b.banKinh, vanNang: b.vanNang, tyLe: po.clamp(0.4, 1.12));
+      final tam = Offset(b.xTruoc + (b.x - b.xTruoc) * f, b.yTruoc + (b.y - b.yTruoc) * f);
+      veVatNhanh(canvas, b.cap, tam, b.banKinh, vanNang: b.vanNang, goc: giamChuyenDong ? 0 : b.gocTruoc + (b.goc - b.gocTruoc) * f);
       if (dangXoa) {
-        canvas.drawCircle(Offset(b.x, b.y), b.banKinh, Paint()
+        canvas.drawCircle(tam, b.banKinh - 1, Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
           ..color = const Color(0xAAFFFFFF));
@@ -86,11 +84,22 @@ class VeBang extends CustomPainter {
     canvas.restore();
   }
 
-  void _nen(Canvas canvas) {
-    const khung = Rect.fromLTWH(0, 0, beRongBang, chieuCaoBang);
-    canvas.drawRect(khung, Paint()
+  static const Rect _khung = Rect.fromLTWH(0, 0, beRongBang, chieuCaoBang);
+  static const double _matDoNen = 2;
+  static final Paint _paintNen = Paint()..filterQuality = FilterQuality.medium;
+  static ui.Image? _khoNen;
+
+  /// Nền không đổi (gradient và gần 60 nét đan tre) chỉ vẽ một lần ra ảnh.
+  static ui.Image _anhNen() => _khoNen ??= () {
+        final rec = ui.PictureRecorder();
+        _nen(Canvas(rec)..scale(_matDoNen));
+        return rec.endRecording().toImageSync((beRongBang * _matDoNen).round(), (chieuCaoBang * _matDoNen).round());
+      }();
+
+  static void _nen(Canvas canvas) {
+    canvas.drawRect(_khung, Paint()
       ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFF3D6), Color(0xFFE9C98A)])
-          .createShader(khung));
+          .createShader(_khung));
     // Họa tiết đan tre nhẹ
     final l = Paint()
       ..color = const Color(0x22A8743B)
@@ -117,15 +126,16 @@ class VeBang extends CustomPainter {
     final x = van.xNham;
     final r = van.banKinhDangCam;
     final sanSang = van.sanSang;
+    // Bóng mờ điểm rơi
+    final yRoiDay = yDayKhung(x, r);
+    var yRoi = yRoiDay;
     // Đường dóng thẳng xuống
     final p = Paint()
       ..color = const Color(0x553A2A18)
       ..strokeWidth = 2;
-    for (var y = yThaVat + r; y < chieuCaoBang; y += 16) {
-      canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 7, chieuCaoBang)), p);
+    for (var y = yThaVat + r; y < yRoiDay + r; y += 16) {
+      canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 7, yRoiDay + r)), p);
     }
-    // Bóng mờ điểm rơi
-    var yRoi = chieuCaoBang - r;
     for (final b in van.bi) {
       final dx = (b.x - x).abs(), tong = b.banKinh + r;
       if (dx < tong) yRoi = math.min(yRoi, b.y - math.sqrt(tong * tong - dx * dx));

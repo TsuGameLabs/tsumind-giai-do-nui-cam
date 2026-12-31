@@ -39,6 +39,6 @@ void main(List<String> args) {
     int sao(int s) => d.where((e) => e >= s).length * 100 ~/ n;
     print('${kheo ? "khéo    " : "ngẫu nhiên"}: n=$n tb=${tb.round()} '
         'trung vị=${d[n ~/ 2]} p10=${d[n ~/ 10]} p90=${d[n * 9 ~/ 10]} '
-        '>=600:${sao(600)}% >=1800:${sao(1800)}% >=4000:${sao(4000)}%');
+        '>=2000:${sao(2000)}% >=5000:${sao(5000)}% >=9000:${sao(9000)}%');
   }
 }

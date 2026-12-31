@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -26,6 +27,9 @@ class ManChoi extends StatefulWidget {
 }
 
 enum _VatPhamHoTro { vanNang, doi, xoa }
+
+/// Bề dày thành khung tre. Thành nằm NGOÀI lòng bảng để không bao giờ che vật chạm mép.
+const double beDayKhung = 7;
 
 class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   late VanChoi _van = VanChoi(hatGiong: widget.hatGiong);
@@ -331,14 +335,23 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                   padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
                   child: ValueListenableBuilder<int>(
                     valueListenable: _soLieu,
-                    builder: (context, _, _) => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
-                        OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
-                        OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
-                        _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
-                      ],
+                    // Đủ chỗ thì dàn đều; điểm dài hoặc màn hẹp thì co cả hàng thay vì tràn ngang.
+                    builder: (context, _, _) => LayoutBuilder(
+                      builder: (context, c) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minWidth: c.maxWidth),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                              OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
+                              OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
+                              _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -350,47 +363,56 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: LayoutBuilder(builder: (context, c) {
-                      final k = (c.maxWidth / beRongBang).clamp(0.0, c.maxHeight / chieuCaoBang);
+                      final k = math.max(0.0, math.min((c.maxWidth - 2 * beDayKhung) / beRongBang, (c.maxHeight - 2 * beDayKhung) / chieuCaoBang));
                       final size = Size(beRongBang * k, chieuCaoBang * k);
+                      double xBang(Offset o) => (o.dx - beDayKhung) / k;
+                      final giam = dv.caiDat.giamChuyenDong || MediaQuery.of(context).disableAnimations;
                       return Center(
-                        child: SizedBox.fromSize(
-                          size: size,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onPanStart: (d) => _van.ngam(xBang(d.localPosition)),
+                          onPanUpdate: (d) => _van.ngam(xBang(d.localPosition)),
+                          onPanEnd: (_) {
+                            if (!_tamDung && !_dangMoHop && !_dangXoa) _van.tha();
+                          },
+                          onTapDown: (d) {
+                            if (!_dangXoa) _van.ngam(xBang(d.localPosition));
+                          },
+                          onTapUp: (d) {
+                            if (_tamDung || _dangMoHop) return;
+                            if (_dangXoa) {
+                              unawaited(_chamBang(d.localPosition - const Offset(beDayKhung, beDayKhung), k));
+                            } else {
+                              _van.ngam(xBang(d.localPosition));
+                              _van.tha();
+                            }
+                          },
+                          // Rung cả khung lẫn vật: nếu chỉ dịch phần vẽ bên trong thì vật sát thành bị cắt mất mép.
+                          child: AnimatedBuilder(
+                            animation: _tick,
+                            builder: (_, con) {
+                              final bien = giam ? 0.0 : _rung * 12 * k;
+                              return Transform.translate(
+                                offset: bien == 0 ? Offset.zero : Offset(math.sin(_van.thoiGian * 90), math.cos(_van.thoiGian * 77)) * bien,
+                                child: con,
+                              );
+                            },
                             child: DecoratedBox(
-                              position: DecorationPosition.foreground,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF7A4B26), width: 5),
+                                color: const Color(0xFF7A4B26),
+                                borderRadius: BorderRadius.vertical(
+                                  top: const Radius.circular(12),
+                                  bottom: Radius.circular(boGocDay * k + beDayKhung),
+                                ),
                               ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onPanStart: (d) => _van.ngam(d.localPosition.dx / k),
-                                onPanUpdate: (d) => _van.ngam(d.localPosition.dx / k),
-                                onPanEnd: (_) {
-                                  if (!_tamDung && !_dangMoHop && !_dangXoa) _van.tha();
-                                },
-                                onTapDown: (d) {
-                                  if (!_dangXoa) _van.ngam(d.localPosition.dx / k);
-                                },
-                                onTapUp: (d) {
-                                  if (_tamDung || _dangMoHop) return;
-                                  if (_dangXoa) {
-                                    unawaited(_chamBang(d.localPosition, k));
-                                  } else {
-                                    _van.ngam(d.localPosition.dx / k);
-                                    _van.tha();
-                                  }
-                                },
-                                child: CustomPaint(
-                                  size: size,
-                                  painter: VeBang(
-                                    van: _van,
-                                    hieuUng: _hieuUng,
-                                    dangXoa: _dangXoa,
-                                    tick: _tick,
-                                    rung: () => _rung * 12,
-                                    giamChuyenDong: dv.caiDat.giamChuyenDong || MediaQuery.of(context).disableAnimations,
+                              child: Padding(
+                                padding: const EdgeInsets.all(beDayKhung),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.vertical(top: const Radius.circular(5), bottom: Radius.circular(boGocDay * k)),
+                                  child: CustomPaint(
+                                    key: const ValueKey('long-khung'),
+                                    size: size,
+                                    painter: VeBang(van: _van, hieuUng: _hieuUng, dangXoa: _dangXoa, tick: _tick, giamChuyenDong: giam),
                                   ),
                                 ),
                               ),
