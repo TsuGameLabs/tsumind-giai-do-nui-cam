@@ -36,12 +36,12 @@ const List<VatPham> dsVatPham = [
   VatPham(ten: 'Trái Trâm', banKinh: 25, diem: 2, mau: 0xFF7B4FA0, mauToi: 0xFF4A2670),
   VatPham(ten: 'Trái Dâu', banKinh: 31, diem: 4, mau: 0xFFE5484D, mauToi: 0xFF9E1F2A),
   VatPham(ten: 'Mãng Cầu', banKinh: 38, diem: 8, mau: 0xFF8DBE5A, mauToi: 0xFF4F7F2E),
-  VatPham(ten: 'Trái Bơ', banKinh: 46, diem: 16, mau: 0xFF5E9B45, mauToi: 0xFF2F5E27),
-  VatPham(ten: 'Trái Thốt Nốt', banKinh: 55, diem: 32, mau: 0xFFB98A5B, mauToi: 0xFF6E4A2B),
-  VatPham(ten: 'Mít Rừng', banKinh: 65, diem: 64, mau: 0xFFE8C44A, mauToi: 0xFFA87E1B),
-  VatPham(ten: 'Sầu Riêng', banKinh: 76, diem: 128, mau: 0xFFA9B33F, mauToi: 0xFF6B7420),
-  VatPham(ten: 'Bánh Xèo Rau Rừng', banKinh: 88, diem: 256, mau: 0xFFF2B53D, mauToi: 0xFFB5731A),
-  VatPham(ten: 'Nóc Nhà Miền Tây', banKinh: 100, diem: 512, mau: 0xFF6FB8E8, mauToi: 0xFF2F77B5),
+  VatPham(ten: 'Lúa Núi Cấm', banKinh: 46, diem: 16, mau: 0xFFE8B93A, mauToi: 0xFF9A6A12),
+  VatPham(ten: 'Rượu Cà Na', banKinh: 55, diem: 32, mau: 0xFFB5B845, mauToi: 0xFF6B6F1E),
+  VatPham(ten: 'Măng Chua', banKinh: 65, diem: 64, mau: 0xFF7CC47A, mauToi: 0xFF2F7A3A),
+  VatPham(ten: 'Hồ Thanh Long', banKinh: 76, diem: 128, mau: 0xFF8FD0E0, mauToi: 0xFF2E7B93),
+  VatPham(ten: 'Hồ Thủy Liêm', banKinh: 88, diem: 256, mau: 0xFF6CB6E8, mauToi: 0xFF245F9A),
+  VatPham(ten: 'Đỉnh Núi Cấm', banKinh: 100, diem: 512, mau: 0xFF9FD3F2, mauToi: 0xFF2F77B5),
 ];
 
 const int soCap = 10;

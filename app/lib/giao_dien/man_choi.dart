@@ -318,7 +318,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                     children: [
                       _NutHoTro(
                         bieuTuong: Icons.water_drop_rounded,
-                        ten: 'Nước Hồ Thủy Liêm',
+                        ten: 'Nước Suối Núi Cấm',
                         mo: 'Vật kế tiếp hợp nhất được với mọi vật',
                         dangDung: _van.vanNangDangCam,
                         khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),

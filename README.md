@@ -3,7 +3,7 @@
 # Giải Đố Núi Cấm
 
 Trò chơi giải đố hợp nhất theo vật lý lấy cảm hứng từ vùng Núi Cấm: thả vật phẩm, ghép hai vật giống nhau thành vật lớn hơn -
-từ Giọt Sương đến Nóc Nhà Miền Tây - và đừng để chồng vật chạm vạch đỏ.
+từ Giọt Sương đến Đỉnh Núi Cấm - và đừng để chồng vật chạm vạch đỏ.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com) (thương hiệu trò chơi: TsuGameLabs).
 
