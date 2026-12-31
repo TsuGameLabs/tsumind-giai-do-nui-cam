@@ -9,4 +9,5 @@
   sau bước; sự kiện (gộp, thả, thua) được UI lấy ra để phát phản hồi/hiệu ứng.
 - **Tại sao không dùng Flame/Matter.js**: ADR-0002 chọn `Ticker` + `CustomPainter`; vật lý tròn-tròn đủ cho game, giữ APK nhỏ và
   mô phỏng tất định để test.
-- **Ngân sách** (ADR-0002 mục 3.3): APK tách ABI <= 10 MiB tải, khởi động lạnh <= 2 s, 60 FPS. Chưa đo trên máy thật (xem PLAN P5).
+- **Ngân sách** (ADR-0002 mục 3.3): APK tách ABI <= 10 MiB tải, khởi động lạnh <= 2 s, 60 FPS. Đo trên SM-M325FV 31/12/2026: khởi động nguội 1,3 s, 82-85 FPS
+  sau 100 lần thả, PSS ~140 MB ổn định.

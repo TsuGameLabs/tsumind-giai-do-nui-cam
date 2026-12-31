@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "product": "giai-do-nui-cam",
+  "channels": [
+    "github"
+  ],
+  "platforms": [
+    "android"
+  ],
+  "ghi_chu": "Chưa phát hành bản cài nào. PHẢI có cổng phiên bản + test (APP_INTEGRITY.md mục 2, 6) trước APK đầu tiên.",
+  "update_gate": {},
+  "legacy_mechanism": null,
+  "install_scope": "sandbox",
+  "silent_update": {
+    "na": "Chưa phát hành bản cài nào; chọn luồng cập nhật khi làm APK phát hành đầu tiên"
+  },
+  "version_raise": {
+    "na": "Chưa phát hành bản cài nào; chưa có phiên bản để nâng trong bản kê"
+  }
+}

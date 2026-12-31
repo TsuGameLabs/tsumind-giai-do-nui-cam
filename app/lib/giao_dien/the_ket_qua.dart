@@ -44,6 +44,7 @@ Future<ui.Image> veTheKetQua({required int diem, required int sao, required int 
 Future<void> chiaSeTheKetQua({required int diem, required int sao, required int capCaoNhat, required int soLanGop}) async {
   final img = await veTheKetQua(diem: diem, sao: sao, capCaoNhat: capCaoNhat, soLanGop: soLanGop);
   final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+  img.dispose();
   if (bytes == null) return;
   final dir = await getTemporaryDirectory();
   final f = File('${dir.path}/the-ket-qua.png');
