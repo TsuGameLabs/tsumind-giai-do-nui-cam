@@ -14,7 +14,7 @@ const thongTinGame = ThongTinGame(
   cachChoi: [
     ('Thả vật phẩm', 'Kéo ngang để ngắm, nhả tay để thả. Mỗi lần thả cách nhau một nhịp ngắn.', Icons.touch_app_rounded),
     ('Hai vật giống nhau hợp nhất', 'Hai vật cùng loại chạm nhau sẽ nhập thành vật lớn hơn và được điểm. Có 10 cấp từ Giọt Sương đến Đỉnh Núi Cấm.', Icons.join_inner_rounded),
-    ('Đừng chạm vạch đỏ', 'Vật nằm trên vạch đỏ quá 2,5 giây là thua. Dùng Hoa Núi mua vật hỗ trợ: Nước Hồ Thủy Liêm, Gió Bảy Núi, Gậy Tre.', Icons.warning_amber_rounded),
+    ('Đừng chạm vạch đỏ', 'Vật nằm trên vạch đỏ quá 2,5 giây là thua. Dùng Hoa Núi mua vật hỗ trợ: Nước Suối Núi Cấm, Gió Bảy Núi, Gậy Tre.', Icons.warning_amber_rounded),
   ],
 );
 

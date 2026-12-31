@@ -42,6 +42,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   bool _daKetThuc = false;
   int _hoaHienThi = 0;
   int _maxCap = 0;
+  bool _dangXoaDo = false;
   double _rung = 0;
   int _daDungVatPham = 0;
   double _tCombo = 99;
@@ -104,7 +105,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
           unawaited(_am?.phat(_combo >= 2 ? 'combo' : 'gop', toc: 1 + 0.05 * s.cap, choPhep: dv.caiDat.amThanh));
           _hieuUng.add(HieuUng(s.x, s.y, _combo >= 2 ? '+${s.diem} x$_combo' : '+${s.diem}', s.cap));
           if (s.cap >= 6) _rung = 0.3;
-          if (s.cap > _maxCap) _maxCap = s.cap;
+          if (s.cap > _maxCap) {
+            _maxCap = s.cap;
+            unawaited(BoSuuTap(dv.noi).ghiNhan(s.cap));
+          }
         case LoaiSuKien.haiCapCuoi:
           _rungNhe(dv, HapticFeedback.heavyImpact);
           unawaited(_am?.phat('thang', choPhep: dv.caiDat.amThanh));
@@ -226,7 +230,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (vi.hoa < giaVatPham) return _thieuHoa();
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
-    await vi.tieu();
+    if (!await vi.tieu()) return _thieuHoa();
     _daDungVatPham++;
     if (mounted) setState(() => _hoaHienThi = vi.hoa);
   }
@@ -247,10 +251,16 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final x = viTri.dx / k, y = viTri.dy / k;
     if (_dangXoa) {
       final b = _van.timTai(x, y);
-      if (b == null) return;
+      if (b == null || _dangXoaDo || _daDungVatPham >= gioiHanVatPhamMoiVan) return;
+      _dangXoaDo = true;
       final vi = _vi!;
-      if (!await vi.tieu()) return _thieuHoa();
-      _van.xoaBi(b.id);
+      if (!_van.xoaBi(b.id)) {
+        _dangXoaDo = false;
+        return;
+      }
+      final traDuoc = await vi.tieu();
+      _dangXoaDo = false;
+      if (!traDuoc) return _thieuHoa();
       _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
       if (mounted) {
@@ -269,6 +279,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final kl = dv.kyLuc.tot(0);
     return TuTamDung(
       khiAn: () {
+        unawaited(_am?.tatNen());
         if (!_van.ketThuc && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
       },
       child: PopScope(

@@ -14,7 +14,7 @@
 ## 2. Cơ chế (giữ nguyên, đã có test)
 
 Bảng 480x680, bước cố định 1/120 s, hợp nhất qua hàng đợi chống gộp đúp, vạch nguy hiểm 90 với 2,5 s và ân hạn (thả 1 s, gộp 0,5 s),
-ví Hoa Núi, 3 vật hỗ trợ, sao 600/1800/4000. Chi tiết số: `docs/LUAT_CHOI.md`.
+ví Hoa Núi, 3 vật hỗ trợ, sao 2000/5000/9000. Chi tiết số: `docs/LUAT_CHOI.md`.
 
 Đối chiếu tài liệu tham khảo và quyết định:
 
@@ -65,7 +65,7 @@ Bộ ảnh `level-1..7` của chủ dự án cho thấy hướng nghệ thuật:
 | 7 | Mít Rừng | **Măng chua** (`level-3`) | Ảnh gốc in thương hiệu "Mạnh Tông": chỉ dùng tên chung "Măng chua Núi Cấm", cần chủ dự án xác nhận quyền dùng nếu muốn giữ tên thương hiệu |
 | 8 | Sầu Riêng | **Hồ Thanh Long** (`level-4`) | Hồ, cáp treo |
 | 9 | Bánh Xèo Rau Rừng | **Hồ Thủy Liêm** (`level-5`) | Cá koi, hồ; trùng tên vật hỗ trợ hiện tại (xem dưới) |
-| 10 | Nóc Nhà Miền Tây | **Núi Cấm** (cảnh đỉnh núi, vẽ mới) | Cấp cuối, hai vật chạm nhau biến mất +1024 |
+| 10 | Đỉnh Núi Cấm | **Núi Cấm** (cảnh đỉnh núi, vẽ mới) | Cấp cuối, hai vật chạm nhau biến mất +1024 |
 
 **Chưa dùng, chờ chủ dự án quyết (không tự quyết)**: `level-6` (Chùa Phật Lớn) và `level-7` (tượng Phật Di Lặc). Quy tắc hiện hành
 của repo (`docs/LUAT_CHOI.md`, mục Nội dung) cấm dùng tượng, chùa, vật thờ làm vật để ghép hoặc gỡ bỏ, vì người chơi sẽ bị va chạm,

@@ -99,6 +99,10 @@ void main() {
     expect(v.bi.single.vanNang, isTrue);
     chay(v, 0.7);
     expect(v.doiVat(), isTrue);
+    final w = VanChoi(hatGiong: 3);
+    expect(w.datVanNang(), isTrue);
+    expect(w.doiVat(), isFalse);
+    expect(w.vanNangDangCam, isTrue);
     final id = v.bi.single.id;
     expect(v.xoaBi(id), isTrue);
     expect(v.bi, isEmpty);
