@@ -39,7 +39,7 @@
 - [x] P5.1 Thành tựu cục bộ (sưu tầm đủ 10 cấp; mốc điểm là 1-3 sao), "bộ sưu tập" xem tên + giới thiệu ngắn từng cấp
 - [ ] P5.2 Thẻ ảnh kết quả lưu vào máy (không mạng, không quyền thừa)
 - [x] P5.3 Giới hạn lần dùng vật hỗ trợ theo ván (nếu mô phỏng P3.3 cho thấy phá thế chơi), nhãn "Hết Hoa" rõ ràng
-- [ ] P5.4 Hướng dẫn tương tác lần đầu rút gọn, màn cài đặt (nhạc, hiệu ứng, rung, giảm chuyển động, sáng/tối)
+- [x] P5.4 Hướng dẫn tương tác lần đầu rút gọn, màn cài đặt (nhạc, hiệu ứng, rung, giảm chuyển động, sáng/tối) (đã có sẵn trong gói game-kit: hướng dẫn lần đầu + ManCaiDat)
 - Nghiệm thu: test cho từng tính năng, vẫn không có quyền `INTERNET`, dữ liệu chỉ ở bộ nhớ máy (D0).
 
 ## Phase P6 - Trang giới thiệu và danh mục
@@ -51,8 +51,17 @@
 - [ ] Cổng phát hành ADR-0002 mục 3.4, `app-integrity.json`, APK ký (chỉ chủ dự án giữ khoá), phát hành ở repo `-releases`
 - [ ] Rà độc lập làn C (opus) trước phát hành; dọn build
 
-## Quyết định đang chờ chủ dự án
+## Quyết định đã tự chọn (chủ dự án ủy quyền 31/12/2026, có thể đảo lại)
 
-1. Hai cảnh `level-6` (Chùa Phật Lớn) và `level-7` (tượng Phật Di Lặc): giữ quy tắc "không dùng vật thờ làm vật ghép/gỡ" (mặc định) hay đổi. Xem `THIET_KE.md` mục 4.
-2. Tên "Mạnh Tông" in trên ảnh `level-3`: có quyền dùng thương hiệu không (mặc định: dùng tên chung "Măng chua Núi Cấm").
-3. Ảnh `level-*` dùng làm nghệ thuật phát hành (cần bỏ dấu sao nguồn sinh ảnh, kiểm giấy phép) hay chỉ làm tham chiếu để vẽ lại (mặc định).
+1. `level-6`/`level-7` (chùa, tượng Phật): KHÔNG dùng làm vật ghép/gỡ.
+2. Tên thương hiệu trên `level-3`: dùng tên chung "Măng Chua".
+3. Ảnh `level-*`: chỉ tham chiếu, đã vẽ lại bằng mã.
+
+## Việc còn lại và điều kiện chặn
+
+- P3.2: cần thiết bị/giả lập Android thật.
+- P4.4: cần thêm gói phát âm thanh (phụ thuộc mới, ảnh hưởng ngân sách APK) + âm thanh tự tạo; đang dùng phản hồi hệ thống.
+- P5.2: cần gói lưu tệp/chia sẻ ảnh (phụ thuộc mới).
+- P6: cần ảnh chụp app thật; phiếu `WEB` gửi khi có bản phát hành.
+- P7: APK ký + khoá ký do chủ dự án giữ; rà độc lập làn C trước phát hành.
+- CI: GitHub Actions của org `TsuGameLabs` lỗi thanh toán/hạn mức, PR #1 chưa gộp được.
