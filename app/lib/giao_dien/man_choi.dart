@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_choi.dart';
+import '../loi/bo_suu_tap.dart';
 import '../loi/vat_pham.dart';
 import '../loi/vi_hoa.dart';
 import 've_bang.dart';
@@ -37,6 +38,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   int _hoaHienThi = 0;
   int _maxCap = 0;
   double _rung = 0;
+  int _daDungVatPham = 0;
   double _tCombo = 99;
   int _combo = 0;
 
@@ -129,6 +131,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _daKetThuc = false;
       _maxCap = 0;
       _rung = 0;
+      _daDungVatPham = 0;
       _combo = 0;
       _tCombo = 99;
     });
@@ -142,6 +145,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final sao = saoTheoDiem(diem);
     final kq = KetQuaLuot(diem: diem, sao: sao, giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
+    await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
     final hoa = await _vi!.thuongCuoiVan(diem);
     if (!mounted) return;
     setState(() => _hoaHienThi = _vi!.hoa);
@@ -188,6 +192,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Future<void> _dungVatPham(_VatPhamHoTro loai) async {
     if (_van.ketThuc || _tamDung || _dangMoHop) return;
     final vi = _vi!;
+    if (_daDungVatPham >= gioiHanVatPhamMoiVan && !_dangXoa) return _hetLuot();
     if (loai == _VatPhamHoTro.xoa) {
       if (_dangXoa) {
         setState(() => _dangXoa = false);
@@ -202,13 +207,20 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
     await vi.tieu();
+    _daDungVatPham++;
     if (mounted) setState(() => _hoaHienThi = vi.hoa);
+  }
+
+  void _hetLuot() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Đã dùng hết $gioiHanVatPhamMoiVan lần vật hỗ trợ của ván này.')));
   }
 
   void _thieuHoa() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Không đủ Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
+      ..showSnackBar(const SnackBar(content: Text('Hết Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
   }
 
   Future<void> _chamBang(Offset viTri, double k) async {
@@ -219,6 +231,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       final vi = _vi!;
       if (!await vi.tieu()) return _thieuHoa();
       _van.xoaBi(b.id);
+      _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
       if (mounted) {
         setState(() {

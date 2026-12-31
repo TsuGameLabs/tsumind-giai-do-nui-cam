@@ -18,6 +18,7 @@
 
 - 31/12/2026 - Chuẩn hoá kế hoạch: đọc bộ tài liệu Downloads (tài liệu agent bản web cũ, `level-1..7`, ảnh/video tham khảo); viết `docs/THIET_KE.md` (GDD v2: bố cục, 10 cấp Núi Cấm, hiệu ứng, âm thanh, lỗi vật lý, tính năng không làm); viết lại P3-P7 trong `docs/PLAN.md`. Bản web cũ không dùng lại (ADR-0001). Chưa đổi mã. Dọn build: không có.
 - 31/12/2026 - P3.1, P3.3, P4.2 xong (test biên, mô phỏng cân bằng, ngưỡng sao 2000/5000/9000, Hoa 400 điểm, đổi tên + vẽ lại cấp 5-10, "Nước Suối Núi Cấm"); P4.1 làm dở (thanh sao). P3.2 chờ thiết bị thật (👤). CI GitHub Actions của org đỏ do lỗi thanh toán/hạn mức, nên PR #1 chưa gộp (👤 xử lý billing). Quyết định mặc định đã tự chọn: không dùng chùa/tượng, tên chung "Măng Chua", chỉ vẽ lại ảnh level-*. Dọn build: không có.
+- 31/12/2026 - P4.1, P4.3, P5.1 (bộ sưu tập lưu cục bộ, hiển thị ở màn Lộ trình), P5.3 (tối đa 3 lần vật hỗ trợ mỗi ván) xong. P4.4 (âm thanh riêng) chờ quyết định thêm gói phát âm thanh (cần phụ thuộc mới) - tạm dùng phản hồi hệ thống. Dọn build: không có.
 
 - 31/12/2026 - Dựng thử APK release tách ABI (JDK 21 ở ~/tools/jdk-21): arm64 17,5 MB thô, armeabi-v7a 15,1 MB thô (trần 20 MiB đạt); nén gzip arm64 8218881 byte; không quyền INTERNET. Dọn build: đã xoá app/build (~0,5 GB).
 - 31/12/2026 - P0-P2 xong: khung repo, lõi Dart thuần (13 test), giao diện (3 test), logo riêng. Chuyển từ nguyên mẫu web sang Flutter (ADR-0001).

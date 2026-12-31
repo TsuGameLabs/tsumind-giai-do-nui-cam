@@ -9,6 +9,9 @@ const int hoaThuongNgay = 5;
 const int hoaToiDaMoiVan = 20;
 const int diemMoiHoa = 400;
 
+/// Số lần dùng vật hỗ trợ tối đa mỗi ván.
+const int gioiHanVatPhamMoiVan = 3;
+
 /// Hoa Núi nhận cuối ván: floor(điểm / 400), tối đa 20.
 int hoaCuoiVan(int diem) => (diem ~/ diemMoiHoa).clamp(0, hoaToiDaMoiVan);
 

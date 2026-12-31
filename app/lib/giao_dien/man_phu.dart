@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
+import '../loi/bo_suu_tap.dart';
 import '../loi/vat_pham.dart';
 import 'man_choi.dart';
 import 've_vat.dart';
@@ -40,6 +41,7 @@ class ManLoTrinh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final bst = BoSuuTap(DichVuGame.cua(context).noi);
     return Scaffold(
       appBar: AppBar(title: const Text('Lộ trình hợp thành')),
       body: SafeArea(
@@ -52,8 +54,13 @@ class ManLoTrinh extends StatelessWidget {
             return ListTile(
               leading: SizedBox(width: 44, height: 44, child: CustomPaint(painter: _VeBieuTuong(i))),
               title: Text('${i + 1}. ${v.ten}'),
-              subtitle: Text(i == dsVatPham.length - 1 ? 'Hai vật cuối chạm nhau: +$diemHaiCapCuoi điểm' : 'Điểm khi tạo ra: ${v.diem}', style: tt.bodySmall),
-              trailing: i < dsVatPham.length - 1 ? const Icon(Icons.arrow_downward_rounded, size: 18) : null,
+              subtitle: Text(
+                '${bst.daMo(i) ? '${gioiThieuCap[i]}\n' : 'Chưa sưu tầm - tạo ra vật này để mở giới thiệu.\n'}'
+                '${i == dsVatPham.length - 1 ? 'Hai vật cuối chạm nhau: +$diemHaiCapCuoi điểm' : 'Điểm khi tạo ra: ${v.diem}'}',
+                style: tt.bodySmall,
+              ),
+              isThreeLine: true,
+              trailing: Icon(bst.daMo(i) ? Icons.check_circle_rounded : Icons.lock_outline_rounded, size: 20, semanticLabel: bst.daMo(i) ? 'Đã sưu tầm' : 'Chưa sưu tầm'),
             );
           },
         ),

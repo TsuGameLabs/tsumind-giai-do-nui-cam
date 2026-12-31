@@ -36,9 +36,9 @@
 
 ## Phase P5 - Tính năng và công cụ hoàn thiện
 
-- [ ] P5.1 Thành tựu cục bộ (sưu tầm đủ 10 cấp, mốc điểm), "bộ sưu tập" xem tên + giới thiệu ngắn từng cấp
+- [x] P5.1 Thành tựu cục bộ (sưu tầm đủ 10 cấp; mốc điểm là 1-3 sao), "bộ sưu tập" xem tên + giới thiệu ngắn từng cấp
 - [ ] P5.2 Thẻ ảnh kết quả lưu vào máy (không mạng, không quyền thừa)
-- [ ] P5.3 Giới hạn lần dùng vật hỗ trợ theo ván (nếu mô phỏng P3.3 cho thấy phá thế chơi), nhãn "Hết Hoa" rõ ràng
+- [x] P5.3 Giới hạn lần dùng vật hỗ trợ theo ván (nếu mô phỏng P3.3 cho thấy phá thế chơi), nhãn "Hết Hoa" rõ ràng
 - [ ] P5.4 Hướng dẫn tương tác lần đầu rút gọn, màn cài đặt (nhạc, hiệu ứng, rung, giảm chuyển động, sáng/tối)
 - Nghiệm thu: test cho từng tính năng, vẫn không có quyền `INTERNET`, dữ liệu chỉ ở bộ nhớ máy (D0).
 

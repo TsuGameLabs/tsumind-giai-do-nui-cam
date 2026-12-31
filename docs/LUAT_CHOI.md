@@ -38,6 +38,7 @@ bước mô phỏng.
 ## Hoa Núi và vật hỗ trợ
 
 - Bắt đầu 15 Hoa. Cuối ván nhận `floor(điểm / 400)`, tối đa 20. Quà hằng ngày +5. Mỗi vật hỗ trợ giá 5 Hoa.
+- Mỗi ván dùng tối đa 3 lần vật hỗ trợ (cả ba loại cộng lại).
 - **Nước Suối Núi Cấm**: vật kế tiếp thả là vạn năng - gộp với mọi vật chạm vào (trừ cấp cuối), kết quả lên một cấp.
 - **Gió Bảy Núi**: đổi vật đang cầm sang vật khác.
 - **Gậy Tre**: chạm một vật trên bảng để gỡ bỏ.
