@@ -19,12 +19,40 @@
 - [x] Màn chơi (ngắm, thả, hiệu ứng, HUD), vật phẩm vẽ bằng mã, 3 nút hỗ trợ, tạm dừng, kết quả + kỷ lục, lộ trình hợp thành
 - Nghiệm thu: 3 test giao diện.
 
-## Phase P3 - Hoàn thiện
+## Phase P3 - Chất lượng lõi và đo đạc
 
-- [ ] Chơi thử trên máy thật/giả lập, đo khởi động lạnh và khung hình (ADR-0002 mục 3.3), chỉnh cảm giác vật lý/cân bằng điểm
-- [ ] Âm thanh riêng (hiện dùng phản hồi hệ thống), ảnh chụp app thật cho trang giới thiệu
-- [ ] Thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng trang `game.tsumind.com/giai-do-nui-cam/`
+- [ ] P3.1 Test biên bổ sung: hợp nhất sát tường (kẹp X), xếp chồng cao, thả cấp cao nhất xuống đáy, hai cấp 10 chạm nhau
+- [ ] P3.2 Đo trên máy thật/giả lập: khởi động lạnh, FPS khi bảng đầy, run rẩy khi chất đống (ADR-0002 mục 3.3); ghi số vào STATE
+- [ ] P3.3 Mô phỏng cân bằng không giao diện (hàng nghìn ván hạt giống khác nhau): phân bố điểm, tỉ lệ thua sớm, thử thả cấp 5; chỉnh trọng số/điểm trong `loi/vat_pham.dart`
+- Nghiệm thu: test mới xanh, `flutter analyze --fatal-infos` sạch, có bảng số đo trong STATE.
 
-## Phase P4 - Phát hành
+## Phase P4 - Hình ảnh, hiệu ứng, âm thanh (bám `docs/THIET_KE.md` mục 3, 4, 6)
+
+- [ ] P4.1 Bố cục giao diện v2: thanh điểm + thanh tiến tới sao, xem trước vật kế, khung tre/đan nong, đường ngắm chấm bi + bóng mờ điểm rơi, lộ trình hợp thành thu gọn
+- [ ] P4.2 Đồ hoạ 10 cấp theo mục 4 (quả cầu thuỷ tinh chứa cảnh Núi Cấm, vẽ bằng mã/vector tự tạo); cấp 5-10 đổi tên; đổi tên vật hỗ trợ trùng tên cấp (chờ chủ dự án chốt mục 4 của THIET_KE)
+- [ ] P4.3 Hiệu ứng: cánh hoa khi hợp nhất, rung màn hình cấp >= 7, viền vạch nhấp nháy cảnh báo, chữ combo; tôn trọng "giảm chuyển động" và giới hạn nhấp nháy
+- [ ] P4.4 Âm thanh riêng (thả, va chạm, hợp nhất theo cấp, combo tăng cao độ, thua, nhạc nền), nút tắt nhạc/hiệu ứng riêng, tổng <= 1,5 MiB, ghi nguồn vào `NOTICE.md`
+- Nghiệm thu: ảnh chụp từng màn, 60 FPS khi bảng đầy trên máy tầm thấp, tương phản AA, test giao diện cập nhật.
+
+## Phase P5 - Tính năng và công cụ hoàn thiện
+
+- [ ] P5.1 Thành tựu cục bộ (sưu tầm đủ 10 cấp, mốc điểm), "bộ sưu tập" xem tên + giới thiệu ngắn từng cấp
+- [ ] P5.2 Thẻ ảnh kết quả lưu vào máy (không mạng, không quyền thừa)
+- [ ] P5.3 Giới hạn lần dùng vật hỗ trợ theo ván (nếu mô phỏng P3.3 cho thấy phá thế chơi), nhãn "Hết Hoa" rõ ràng
+- [ ] P5.4 Hướng dẫn tương tác lần đầu rút gọn, màn cài đặt (nhạc, hiệu ứng, rung, giảm chuyển động, sáng/tối)
+- Nghiệm thu: test cho từng tính năng, vẫn không có quyền `INTERNET`, dữ liệu chỉ ở bộ nhớ máy (D0).
+
+## Phase P6 - Trang giới thiệu và danh mục
+
+- [ ] Ảnh chụp app thật; thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng `game.tsumind.com/giai-do-nui-cam/` (phiếu `WEB` tới `tsumind-org/tsumind`)
+
+## Phase P7 - Phát hành
 
 - [ ] Cổng phát hành ADR-0002 mục 3.4, `app-integrity.json`, APK ký (chỉ chủ dự án giữ khoá), phát hành ở repo `-releases`
+- [ ] Rà độc lập làn C (opus) trước phát hành; dọn build
+
+## Quyết định đang chờ chủ dự án
+
+1. Hai cảnh `level-6` (Chùa Phật Lớn) và `level-7` (tượng Phật Di Lặc): giữ quy tắc "không dùng vật thờ làm vật ghép/gỡ" (mặc định) hay đổi. Xem `THIET_KE.md` mục 4.
+2. Tên "Mạnh Tông" in trên ảnh `level-3`: có quyền dùng thương hiệu không (mặc định: dùng tên chung "Măng chua Núi Cấm").
+3. Ảnh `level-*` dùng làm nghệ thuật phát hành (cần bỏ dấu sao nguồn sinh ảnh, kiểm giấy phép) hay chỉ làm tham chiếu để vẽ lại (mặc định).
