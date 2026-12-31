@@ -5,8 +5,8 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 👤 **Đổi tên repo** (ADR-0002): chủ dự án hoặc phiên điều phối đổi hai repo sang `tsumind-hop-nhat-hinh-tron` và `-releases`; sau đó agent sửa liên kết, remote, thư mục.
-- [ ] **P6**: chờ game-kit xử lý HD-0334, HD-0335 (PR #68 của game-kit): danh mục, trang tải `game.tsumind.com/hop-nhat-hinh-tron/`.
-- [ ] **P7.4**: chờ game-kit sửa LO-0126 (câu "Quyền riêng tư" sai từ gói 0.3.0), rồi chép lại gói.
+- [x] **P6**: game đã có trong danh mục game-kit (PR #72), trang `game.tsumind.com/hop-nhat-hinh-tron/` đã mở ở trạng thái sắp ra mắt.
+- [x] **P7.4**: đã chép gói `tsumind_game_kit` 0.4.0 (câu "Quyền riêng tư" đã sửa) và khung mới nhất của game-kit.
 - [ ] 👤 **P7.2**: chủ dự án tạo khoá ký APK và khoá updater theo mã MỚI `hop-nhat-hinh-tron`; agent ghim hai giá trị công khai ở `android.yml`. KHÔNG phát hành khi còn trống.
 - [ ] 👤 **P7.3**: chủ dự án ký và đăng 1.0.0, rồi gửi phiếu `WEB`.
 

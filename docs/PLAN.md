@@ -44,7 +44,7 @@
 
 ## Phase P6 - Trang giới thiệu và danh mục
 
-- [ ] Ảnh chụp app thật; thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng `game.tsumind.com/hop-nhat-hinh-tron/` (phiếu `WEB` tới `tsumind-org/tsumind`)
+- [x] Ảnh dựng từ app (`app/tool/chup_anh_test.dart`); thêm game vào `tsumind-game-kit` (`danh-muc.json`) để dựng `game.tsumind.com/hop-nhat-hinh-tron/` (phiếu `WEB` tới `tsumind-org/tsumind`)
 
 ## Phase P7 - Phát hành
 
@@ -52,7 +52,7 @@
   (từ P7.1 app có quyền `INTERNET` chỉ để kiểm và tải bản cập nhật, thay tiêu chí không-INTERNET của P5; vẫn không gửi dữ liệu người chơi)
 - [ ] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
 - [ ] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` (`ky-phat-hanh-apk.sh` của game-kit); sau đó đăng ký mã sản phẩm vào bản kê
-- [ ] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
+- [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [ ] Rà độc lập làn C (opus) trước phát hành; dọn build
 
@@ -64,7 +64,7 @@
 
 ## Việc còn lại và điều kiện chặn
 
-- P6: đã có ảnh chụp app thật; chờ `tsumind-game-kit` xử lý phiếu HD-0334 + HD-0335; phiếu `WEB` gửi khi có bản phát hành.
+- P6: xong 01/01/2027; phiếu `WEB` gửi khi có bản phát hành.
 - Vật lý viền khung (yêu cầu chủ dự án 31/12/2026): xong 01/01/2027, chi tiết ở `logs/STATE.md`.
 - P7: cổng cập nhật đã nối (chủ dự án cho phép quyền mạng 30/12/2026, ADR-0002 game-kit). Chờ khoá do chủ dự án tạo. KHÔNG phát hành khi
   `TSU_APK_CERT_SHA256` còn trống: app sẽ không tự nhận ra bản bị ký lại.
