@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show HapticFeedback;
+
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_choi.dart';
+import 'ket_qua.dart';
+import '../am_thanh/dich_vu_am_thanh.dart';
 import '../loi/bo_suu_tap.dart';
 import '../loi/vat_pham.dart';
 import '../loi/vi_hoa.dart';
@@ -30,6 +34,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
   ViHoa? _vi;
+  AmThanhGame? _am;
   bool _daKhoiTao = false;
   bool _tamDung = false;
   bool _dangMoHop = false;
@@ -55,6 +60,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _daKhoiTao = true;
     final dv = DichVuGame.cua(context);
     _vi = ViHoa(dv.noi);
+    _am = AmThanhGame(dv.noi);
+    unawaited(_am!.batNen(choPhep: dv.caiDat.amThanh));
     _hoaHienThi = _vi!.hoa;
     if (_vi!.thuongNgayConKhong(DateTime.now())) {
       unawaited(_vi!.nhanThuongNgay(DateTime.now()).then((n) {
@@ -76,6 +83,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (mounted) _tamDung = false;
   }
 
+  void _rungNhe(DichVuGame dv, Future<void> Function() f) {
+    if (dv.caiDat.rung) unawaited(f());
+  }
+
   void _moiKhung(Duration t) {
     final dt = (t - _truoc).inMicroseconds / 1e6;
     _truoc = t;
@@ -87,19 +98,23 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     for (final s in _van.laySuKien()) {
       switch (s.loai) {
         case LoaiSuKien.gop:
-          dv.phanHoi.dung();
           _combo = _tCombo < 1.2 ? _combo + 1 : 1;
           _tCombo = 0;
+          _rungNhe(dv, HapticFeedback.lightImpact);
+          unawaited(_am?.phat(_combo >= 2 ? 'combo' : 'gop', toc: 1 + 0.05 * s.cap, choPhep: dv.caiDat.amThanh));
           _hieuUng.add(HieuUng(s.x, s.y, _combo >= 2 ? '+${s.diem} x$_combo' : '+${s.diem}', s.cap));
           if (s.cap >= 6) _rung = 0.3;
           if (s.cap > _maxCap) _maxCap = s.cap;
         case LoaiSuKien.haiCapCuoi:
-          dv.phanHoi.thang();
+          _rungNhe(dv, HapticFeedback.heavyImpact);
+          unawaited(_am?.phat('thang', choPhep: dv.caiDat.amThanh));
           _hieuUng.add(HieuUng(s.x, s.y, '+${s.diem}', s.cap));
         case LoaiSuKien.tha:
-          dv.phanHoi.cham();
+          _rungNhe(dv, HapticFeedback.selectionClick);
+          unawaited(_am?.phat('tha', choPhep: dv.caiDat.amThanh));
         case LoaiSuKien.thua:
-          dv.phanHoi.sai();
+          _rungNhe(dv, HapticFeedback.mediumImpact);
+          unawaited(_am?.phat('thua', choPhep: dv.caiDat.amThanh));
       }
     }
     _tCombo += dt;
@@ -118,6 +133,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _ticker.dispose();
+    unawaited(_am?.giaiPhong());
     _tick.dispose();
     super.dispose();
   }
@@ -150,10 +166,12 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (!mounted) return;
     setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;
-    final chon = await moKetQua(
+    final chon = await moKetQuaGiaiDo(
       context,
-      tieuDe: 'Hết chỗ rồi!',
+      diem: diem,
       sao: sao,
+      capCaoNhat: _van.capCaoNhat,
+      soLanGop: _van.soLanGop,
       kyLucMoi: moi,
       soLieu: [
         ('Điểm', '$diem'),
@@ -176,9 +194,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (_dangMoHop || _van.ketThuc) return;
     setState(() => _tamDung = true);
     _dangMoHop = true;
+    unawaited(_am?.tatNen());
     final chon = await moTamDung(context);
     _dangMoHop = false;
     if (!mounted) return;
+    unawaited(_am?.batNen(choPhep: DichVuGame.cua(context).caiDat.amThanh));
     switch (chon) {
       case LuaChonTamDung.tiepTuc:
         setState(() => _tamDung = false);
@@ -260,6 +280,22 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
           appBar: AppBar(
             title: const Text('Giải Đố Núi Cấm'),
             actions: [
+              IconButton(
+                tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',
+                onPressed: () async {
+                  await _am?.datNhac(!(_am?.nhac ?? true), choPhep: dv.caiDat.amThanh);
+                  if (mounted) setState(() {});
+                },
+                icon: Icon(_am?.nhac ?? true ? Icons.music_note_rounded : Icons.music_off_rounded),
+              ),
+              IconButton(
+                tooltip: _am?.hieuUng ?? true ? 'Tắt âm hiệu ứng' : 'Bật âm hiệu ứng',
+                onPressed: () async {
+                  await _am?.datHieuUng(!(_am?.hieuUng ?? true));
+                  if (mounted) setState(() {});
+                },
+                icon: Icon(_am?.hieuUng ?? true ? Icons.volume_up_rounded : Icons.volume_off_rounded),
+              ),
               IconButton(tooltip: 'Tạm dừng', onPressed: _van.ketThuc ? null : _moTamDung, icon: const Icon(Icons.pause_rounded)),
             ],
           ),

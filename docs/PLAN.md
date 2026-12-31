@@ -31,13 +31,13 @@
 - [x] P4.1 (thanh sao, xem trước vật kế, bóng điểm rơi; khung tre đã có viền nâu + nền đan tre) Bố cục giao diện v2: thanh điểm + thanh tiến tới sao, xem trước vật kế, khung tre/đan nong, đường ngắm chấm bi + bóng mờ điểm rơi, lộ trình hợp thành thu gọn
 - [x] P4.2 Đồ hoạ 10 cấp theo mục 4 (quả cầu thuỷ tinh chứa cảnh Núi Cấm, vẽ bằng mã/vector tự tạo); cấp 5-10 đổi tên; đổi tên vật hỗ trợ trùng tên cấp (đã làm theo mặc định THIET_KE mục 4: không dùng chùa/tượng, tên chung "Măng Chua", chỉ vẽ lại)
 - [x] P4.3 Hiệu ứng: cánh hoa khi hợp nhất, rung màn hình cấp >= 7, viền vạch nhấp nháy cảnh báo, chữ combo; tôn trọng "giảm chuyển động" và giới hạn nhấp nháy
-- [ ] P4.4 Âm thanh riêng (thả, va chạm, hợp nhất theo cấp, combo tăng cao độ, thua, nhạc nền), nút tắt nhạc/hiệu ứng riêng, tổng <= 1,5 MiB, ghi nguồn vào `NOTICE.md`
+- [x] P4.4 Âm thanh riêng (thả, va chạm, hợp nhất theo cấp, combo tăng cao độ, thua, nhạc nền), nút tắt nhạc/hiệu ứng riêng, tổng <= 1,5 MiB, ghi nguồn vào `NOTICE.md`
 - Nghiệm thu: ảnh chụp từng màn, 60 FPS khi bảng đầy trên máy tầm thấp, tương phản AA, test giao diện cập nhật.
 
 ## Phase P5 - Tính năng và công cụ hoàn thiện
 
 - [x] P5.1 Thành tựu cục bộ (sưu tầm đủ 10 cấp; mốc điểm là 1-3 sao), "bộ sưu tập" xem tên + giới thiệu ngắn từng cấp
-- [ ] P5.2 Thẻ ảnh kết quả lưu vào máy (không mạng, không quyền thừa)
+- [x] P5.2 Thẻ ảnh kết quả lưu vào máy (không mạng, không quyền thừa)
 - [x] P5.3 Giới hạn lần dùng vật hỗ trợ theo ván (nếu mô phỏng P3.3 cho thấy phá thế chơi), nhãn "Hết Hoa" rõ ràng
 - [x] P5.4 Hướng dẫn tương tác lần đầu rút gọn, màn cài đặt (nhạc, hiệu ứng, rung, giảm chuyển động, sáng/tối) (đã có sẵn trong gói game-kit: hướng dẫn lần đầu + ManCaiDat)
 - Nghiệm thu: test cho từng tính năng, vẫn không có quyền `INTERNET`, dữ liệu chỉ ở bộ nhớ máy (D0).
