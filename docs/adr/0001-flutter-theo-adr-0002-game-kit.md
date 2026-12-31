@@ -1,4 +1,6 @@
-# ADR-0001 - Giải Đố Núi Cấm là app Flutter, không phải web
+# ADR-0001 - Hợp Nhất Hình Tròn là app Flutter, không phải web
+
+> Lúc ra quyết định trò chơi tên là Giải Đố Núi Cấm; đổi tên ngày 01/01/2027.
 
 - **Trạng thái**: Chấp nhận (31/12/2026)
 - **Bối cảnh**: bản nguyên mẫu đầu tiên là web (TypeScript, Vite, Matter.js). ADR-0002 của `tsumind-game-kit` quy định mọi game

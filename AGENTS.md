@@ -1,4 +1,4 @@
-# AGENTS.md - tsumind-giai-do-nui-cam
+# AGENTS.md - tsumind-hop-nhat-hinh-tron
 
 > **ĐỌC FILE NÀY ĐẦU TIÊN trong mọi phiên làm việc mới.**
 
@@ -31,7 +31,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ### B.1. Repo này là gì
 
-- **Loại**: app Android (ADR-0002 game-kit); trang giới thiệu ở `game.tsumind.com/giai-do-nui-cam/` do game-kit dựng (ADR-0003)
+- **Loại**: app Android (ADR-0002 game-kit); trang giới thiệu ở `game.tsumind.com/hop-nhat-hinh-tron/` do game-kit dựng (ADR-0003)
 - **Stack**: Flutter 3.50.3 / Dart (`app/`); không có bản chơi trên trình duyệt (ADR-0002 game-kit)
 - **Hạng sản phẩm**: C - ngoại tuyến. **Mức phân loại dữ liệu cao nhất**: D0 (không dữ liệu cá nhân; điểm và Hoa Núi chỉ ở bộ nhớ máy)
 - **Hình trạng thư mục**: A - ứng dụng đơn, mã ở `app/` (xem B.4)

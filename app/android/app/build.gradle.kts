@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tsumind.giaidonuicam"
+    namespace = "com.tsumind.hopnhathinhtron"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // Định danh chốt theo NAMING_CONVENTION.md (com.tsumind.<slug không gạch>); không đổi sau khi phát hành.
-        applicationId = "com.tsumind.giaidonuicam"
+        applicationId = "com.tsumind.hopnhathinhtron"
         // ADR-0002 game-kit mục 3.3: Android 7.0 trở lên.
         minSdk = 24
         targetSdk = flutter.targetSdkVersion

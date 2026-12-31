@@ -4,8 +4,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P6**: chờ game-kit xử lý HD-0334, HD-0335 (PR #68 của game-kit): danh mục, trang tải `game.tsumind.com/giai-do-nui-cam/`.
+- [ ] **P6**: chờ game-kit xử lý HD-0334, HD-0335 (PR #68 của game-kit): danh mục, trang tải `game.tsumind.com/hop-nhat-hinh-tron/`.
 - [ ] **P7.4**: chờ game-kit sửa LO-0126 (câu "Quyền riêng tư" sai từ gói 0.3.0), rồi chép lại gói.
+- [ ] 👤 **P6b**: chủ dự án đổi tên hai repo GitHub sang `tsumind-hop-nhat-hinh-tron` và `tsumind-hop-nhat-hinh-tron-releases`, trước khi ký.
 - [ ] 👤 **P7.2**: chủ dự án tạo khoá ký APK và khoá updater; agent ghim hai giá trị công khai ở `android.yml`. KHÔNG phát hành khi còn trống.
 - [ ] 👤 **P7.3**: chủ dự án ký và đăng 1.0.0, rồi gửi phiếu `WEB`.
 
@@ -16,6 +17,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/01/2027 - Đổi tên trò chơi Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn (chủ dự án): mã sản phẩm, `applicationId`, gói Dart, tài liệu. Repo và thư mục còn tên cũ, chờ chủ dự án đổi.
 - 01/01/2027 - Vật sát rìa bị che: viền 5 px vẽ đè lên vùng chơi, góc bo cắt góc, rung và hoạt ảnh phồng đẩy vật ra ngoài. Sửa: thành nằm ngoài vùng vật lý, góc đáy bo dùng chung với vật lý, đĩa đặc có xoay/ma sát/cản lăn, độ nảy và bám theo cấp, vật gộp lớn dần, nội suy khung. Mô phỏng 60 ván: trung vị ngẫu nhiên 4248, khéo 5540 (giữ ngưỡng sao). SM-M325FV: thả sát hai thành thấy trọn; sau khoảng 200 lần thả 87,4 FPS, PSS đứng ở 151-154 MB, không lỗi logcat. Test 35 + 31 cổng. Dọn build: ~0,5 GB (xoá sau khi gộp).
 - 31/12/2026 - P7.1: nối cổng cập nhật (gói `tsumind_game_kit` 0.3.0, game-kit `e46c41e`), CI kiểm quyền và test cổng. Rà độc lập (opus) không có mục chặn gộp; đã sửa: ghi kỷ lục và Hoa trước 700 ms chờ cuối ván, test khớp `phienBan` với pubspec. Lỗi thuộc gói chung gửi LO-0126. 27 test game + 31 test cổng đạt. Bật cảnh báo Dependabot. Máy thật (SM-M325FV): khởi động nguội 1,0 s, 86 FPS trước và sau 100 lần thả, PSS 144 MB, APK gzip 8,74 MiB. Chưa thử trên máy thật: mất mạng, màn khoá, cài bản cập nhật (chưa có bản kê cho game này). Dọn build: ~0,5 GB (xoá app/build sau khi gộp).
 - 31/12/2026 - Chuẩn hoá kế hoạch: đọc bộ tài liệu Downloads (tài liệu agent bản web cũ, `level-1..7`, ảnh/video tham khảo); viết `docs/THIET_KE.md` (GDD v2: bố cục, 10 cấp Núi Cấm, hiệu ứng, âm thanh, lỗi vật lý, tính năng không làm); viết lại P3-P7 trong `docs/PLAN.md`. Bản web cũ không dùng lại (ADR-0001). Chưa đổi mã. Dọn build: không có.

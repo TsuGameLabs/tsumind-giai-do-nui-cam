@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/giao_dien/man_choi.dart';
-import 'package:giai_do_nui_cam/main.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
+import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 void main() {

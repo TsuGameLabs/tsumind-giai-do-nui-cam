@@ -18,7 +18,7 @@ const List<String> gioiThieuCap = [
 ];
 
 class BoSuuTap {
-  BoSuuTap(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'giai-do-nui-cam.suu-tap', phienBan: 1) {
+  BoSuuTap(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'hop-nhat-hinh-tron.suu-tap', phienBan: 1) {
     final c = _kho.doc()['cap_cao_nhat'];
     _cap = c is int && c >= 0 && c < gioiThieuCap.length ? c : -1;
   }

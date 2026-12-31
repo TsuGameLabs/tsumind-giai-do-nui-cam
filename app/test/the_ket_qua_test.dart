@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/giao_dien/the_ket_qua.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/the_ket_qua.dart';
 
 void main() {
   testWidgets('vẽ được thẻ kết quả 1080x1350', (t) async {

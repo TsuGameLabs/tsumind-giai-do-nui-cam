@@ -1,4 +1,4 @@
-package com.tsumind.giaidonuicam
+package com.tsumind.hopnhathinhtron
 
 import io.flutter.embedding.android.FlutterActivity
 
