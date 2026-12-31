@@ -1,6 +1,8 @@
 # ARCHITECTURE.md - tsumind-giai-do-nui-cam
 
-- **Loại**: app Android Flutter 3.50.3 (ADR-0002 game-kit). Hạng C, dữ liệu D0, không quyền `INTERNET`.
+- **Loại**: app Android Flutter 3.50.3 (ADR-0002 game-kit). Hạng C, dữ liệu D0; chỉ dùng mạng để kiểm và tải bản cập nhật.
+- **Cổng cập nhật**: gói `tsumind_game_kit` 0.3.0 (`lib/src/cap_nhat/`), `chayGame` tự bật. Mất mạng vẫn chơi; bản kê báo có bản mới thì khoá bản
+  cũ. Quyền và máy chủ được phép: `network-egress.json`, `app-integrity.json`, CI `android.yml`.
 - **Lõi** `app/lib/loi/` (Dart thuần, không import Flutter): `vat_pham` (bảng 10 cấp), `vat_ly` (vật lý tròn bước cố định),
   `van_choi` (ván: thả, hợp nhất, vạch, vật hỗ trợ), `vi_hoa` (ví lưu qua `KhoLuu` của khung).
 - **Giao diện** `app/lib/giao_dien/`: `man_choi` (Ticker + bộ tích luỹ thời gian trong lõi), `ve_bang`/`ve_vat` (`CustomPainter`),

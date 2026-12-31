@@ -118,6 +118,7 @@ Future<void> moHuongDan(BuildContext context) {
   final dv = DichVuGame.cua(context);
   return showModalBottomSheet<void>(
     context: context,
+    barrierLabel: 'Đóng hướng dẫn', // bản tiếng Việt của Flutter để nguyên chữ "Scrim", trình đọc màn hình sẽ đọc ra
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _HuongDan(thongTin: dv.thongTin),
@@ -155,13 +156,16 @@ class _HuongDanState extends State<_HuongDan> {
           children: [
             Text('Cách chơi', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             SizedBox(
-              height: 240,
+              // Chữ hệ thống lớn: cao thêm theo cỡ chữ (tối đa nửa màn), phần dư cuộn được.
+              height: (MediaQuery.textScalerOf(context).scale(240)).clamp(240, MediaQuery.sizeOf(context).height * 0.5).toDouble(),
               child: PageView(
                 controller: _trang,
                 onPageChanged: (i) => setState(() => _i = i),
                 children: [
                   for (final (tieuDe, noiDung, bieuTuong) in buoc)
-                    Column(
+                    Center(
+                      child: SingleChildScrollView(
+                        child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(bieuTuong, size: 64, color: Theme.of(context).colorScheme.primary),
@@ -170,6 +174,8 @@ class _HuongDanState extends State<_HuongDan> {
                         const SizedBox(height: 8),
                         Text(noiDung, style: tt.bodyLarge, textAlign: TextAlign.center),
                       ],
+                    ),
+                      ),
                     ),
                 ],
               ),
@@ -408,15 +414,18 @@ class OSoLieu extends StatelessWidget {
 /// Hộp thoại tạm dừng: Tiếp tục / Chơi lại / Về màn chính. Trả về lựa chọn.
 enum LuaChonTamDung { tiepTuc, choiLai, veManChinh }
 
-Future<LuaChonTamDung> moTamDung(BuildContext context) async {
+/// [ghiChu]: một dòng trên các nút, vd. "Ván này được giữ lại khi về màn chính".
+Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
   final r = await showDialog<LuaChonTamDung>(
     context: context,
     barrierDismissible: false,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Tạm dừng', textAlign: TextAlign.center),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (ghiChu != null) ...[Text(ghiChu, textAlign: TextAlign.center), const SizedBox(height: 16)],
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -450,13 +459,13 @@ Future<LuaChonTamDung> moTamDung(BuildContext context) async {
   return r ?? LuaChonTamDung.tiepTuc;
 }
 
-/// Kết quả một lượt: sao, số liệu, kỷ lục mới; nút Chơi lại / Cấp tiếp (nếu có) / Về.
+/// Kết quả một lượt: sao, số liệu, kỷ lục mới; nút Chơi lại / Cấp tiếp (nếu có) / Về. [sao] null: lượt không chấm sao.
 enum LuaChonKetQua { choiLai, capTiep, veManChinh }
 
 Future<LuaChonKetQua> moKetQua(
   BuildContext context, {
   required String tieuDe,
-  required int sao,
+  required int? sao,
   required List<(String, String)> soLieu,
   bool kyLucMoi = false,
   bool coCapTiep = false,
@@ -467,11 +476,12 @@ Future<LuaChonKetQua> moKetQua(
     builder: (c) {
       final tt = Theme.of(c).textTheme;
       return AlertDialog(
+        scrollable: true,
         title: Text(tieuDe, textAlign: TextAlign.center),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HangSao(sao: sao, co: 44),
+            if (sao != null) HangSao(sao: sao, co: 44),
             if (kyLucMoi) ...[
               const SizedBox(height: 8),
               Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
@@ -480,7 +490,11 @@ Future<LuaChonKetQua> moKetQua(
             for (final (nhan, gt) in soLieu)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(children: [Text(nhan, style: tt.bodyLarge), const Spacer(), Text(gt, style: tt.titleMedium)]),
+                child: Row(children: [
+                  Expanded(child: Text(nhan, style: tt.bodyLarge)),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text(gt, style: tt.titleMedium, textAlign: TextAlign.end)),
+                ]),
               ),
             const SizedBox(height: 20),
             if (coCapTiep)
