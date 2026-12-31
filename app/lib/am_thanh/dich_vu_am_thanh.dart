@@ -5,7 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 class AmThanhGame {
-  AmThanhGame(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'giai-do-nui-cam.am-thanh', phienBan: 1) {
+  AmThanhGame(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'hop-nhat-hinh-tron.am-thanh', phienBan: 1) {
     final d = _kho.doc();
     _nhac = d['nhac'] as bool? ?? true;
     _hieuUng = d['hieu_ung'] as bool? ?? true;

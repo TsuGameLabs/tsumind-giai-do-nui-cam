@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_print
-import 'package:giai_do_nui_cam/loi/vat_ly.dart';
-import 'package:giai_do_nui_cam/loi/vat_pham.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 
 /// Đo thời gian một bước mô phỏng theo số vật: dart run tool/do_vat_ly.dart
 void main() {

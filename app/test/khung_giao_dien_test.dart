@@ -1,8 +1,9 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/giao_dien/man_choi.dart';
-import 'package:giai_do_nui_cam/giao_dien/ve_bang.dart';
-import 'package:giai_do_nui_cam/loi/vat_pham.dart';
-import 'package:giai_do_nui_cam/main.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/ve_bang.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
+import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
@@ -36,6 +37,21 @@ void main() {
     }
     await t.tapAt(Offset(ngoai.left + 1, r.top + 300));
     expect(van.bi.last.x, van.bi.last.banKinhDu);
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('máy hẹp 320 dp: tên trò chơi hiện trọn trên thanh tiêu đề', (t) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final n = NoiLuuBoNho();
+    CaiDat(n, thongTinGame.id).daXemHuongDan = true;
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(hatGiong: 4)));
+    await t.pump(const Duration(milliseconds: 300));
+    final ten = find.descendant(of: find.byType(AppBar), matching: find.text(thongTinGame.ten));
+    final chu = t.renderObject<RenderParagraph>(find.descendant(of: ten, matching: find.byType(RichText)));
+    expect(chu.size.width, greaterThanOrEqualTo(chu.getMaxIntrinsicWidth(double.infinity)));
+    expect(t.getRect(ten).right, lessThanOrEqualTo(t.getRect(find.byTooltip('Tắt nhạc nền')).left));
     await t.pump(const Duration(seconds: 1));
   });
 }

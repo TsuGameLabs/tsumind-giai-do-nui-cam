@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giai_do_nui_cam/giao_dien/man_choi.dart';
-import 'package:giai_do_nui_cam/giao_dien/man_phu.dart';
-import 'package:giai_do_nui_cam/main.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
+import 'package:hop_nhat_hinh_tron/giao_dien/man_phu.dart';
+import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 NoiLuuBoNho noiDaXemHuongDan() {
@@ -14,7 +14,7 @@ void main() {
   testWidgets('màn chính hiện tên game và các nút', (t) async {
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noiDaXemHuongDan(), manDau: (_) => const ManChinh()));
     await t.pumpAndSettle();
-    expect(find.text('Giải Đố Núi Cấm'), findsOneWidget);
+    expect(find.text('Hợp Nhất Hình Tròn'), findsOneWidget);
     expect(find.text('Chơi ngay'), findsOneWidget);
     expect(find.text('Lộ trình hợp thành'), findsOneWidget);
     expect(find.text('Kỷ lục'), findsOneWidget);

@@ -30,7 +30,7 @@ Future<ui.Image> veTheKetQua({required int diem, required int sao, required int 
     tp.paint(c, Offset((w - tp.width) / 2, y));
   }
 
-  chu('Giải Đố Núi Cấm', 90, 76, d: FontWeight.w900);
+  chu('Hợp Nhất Hình Tròn', 90, 76, d: FontWeight.w900);
   veVat(c, capCaoNhat.clamp(0, dsVatPham.length - 1), const Offset(w / 2, 470), 220);
   chu(dsVatPham[capCaoNhat.clamp(0, dsVatPham.length - 1)].ten, 710, 56);
   chu('$diem điểm', 810, 120, d: FontWeight.w900, mau: const Color(0xFF9A3412));
@@ -49,5 +49,5 @@ Future<void> chiaSeTheKetQua({required int diem, required int sao, required int 
   final dir = await getTemporaryDirectory();
   final f = File('${dir.path}/the-ket-qua.png');
   await f.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: 'Giải Đố Núi Cấm: $diem điểm'));
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: 'Hợp Nhất Hình Tròn: $diem điểm'));
 }

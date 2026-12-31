@@ -1,6 +1,6 @@
-<img src="app/assets/logo.png" alt="Giải Đố Núi Cấm" width="48" height="48" />
+<img src="app/assets/logo.png" alt="Hợp Nhất Hình Tròn" width="48" height="48" />
 
-# Giải Đố Núi Cấm
+# Hợp Nhất Hình Tròn
 
 Trò chơi giải đố hợp nhất theo vật lý lấy cảm hứng từ vùng Núi Cấm: thả vật phẩm, ghép hai vật giống nhau thành vật lớn hơn -
 từ Giọt Sương đến Đỉnh Núi Cấm - và đừng để chồng vật chạm vạch đỏ.
@@ -9,9 +9,9 @@ Một sản phẩm của [TsuMIND](https://tsumind.com) (thương hiệu trò ch
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, chỉ dùng mạng để kiểm và tải bản cập nhật.
 - **Thể loại**: Trò chơi giải đố
-- **Trang giới thiệu**: https://game.tsumind.com/giai-do-nui-cam/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003)
+- **Trang giới thiệu**: https://game.tsumind.com/hop-nhat-hinh-tron/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003)
 - **Tải app**: https://github.com/TsuGameLabs/tsumind-giai-do-nui-cam-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
-- **Repo**: `TsuGameLabs/tsumind-giai-do-nui-cam` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
+- **Repo**: `TsuGameLabs/tsumind-giai-do-nui-cam` (Public) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## App Android (ADR-0002 game-kit)
 

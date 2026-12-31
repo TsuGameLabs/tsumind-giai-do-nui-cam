@@ -1,5 +1,5 @@
-name: giai_do_nui_cam
-description: "Giải Đố Núi Cấm - trò chơi giải đố hợp nhất vật lý (TsuMIND, TsuGameLabs)."
+name: hop_nhat_hinh_tron
+description: "Hợp Nhất Hình Tròn - trò chơi giải đố hợp nhất vật lý (TsuMIND, TsuGameLabs)."
 publish_to: 'none'
 
 version: 1.0.0+1

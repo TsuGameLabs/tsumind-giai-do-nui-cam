@@ -19,7 +19,7 @@ String _ngayChuoi(DateTime t) =>
     '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
 
 class ViHoa {
-  ViHoa(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'giai-do-nui-cam.hoa', phienBan: 1) {
+  ViHoa(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'hop-nhat-hinh-tron.hoa', phienBan: 1) {
     final d = _kho.doc();
     final h = d['hoa'];
     _hoa = h is int && h >= 0 ? h : hoaBatDau;
