@@ -1,4 +1,4 @@
-# ARCHITECTURE.md - tsumind-giai-do-nui-cam
+# ARCHITECTURE.md - tsumind-hop-nhat-hinh-tron
 
 - **Loại**: app Android Flutter 3.50.3 (ADR-0002 game-kit). Hạng C, dữ liệu D0; chỉ dùng mạng để kiểm và tải bản cập nhật.
 - **Cổng cập nhật**: gói `tsumind_game_kit` 0.3.0 (`lib/src/cap_nhat/`), `chayGame` tự bật. Mất mạng vẫn chơi; bản kê báo có bản mới thì khoá bản
