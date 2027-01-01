@@ -54,7 +54,8 @@
 - [ ] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` (`ky-phat-hanh-apk.sh` của game-kit); sau đó đăng ký mã sản phẩm vào bản kê
 - [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
-- [ ] Rà độc lập làn C (opus) trước phát hành; dọn build
+- [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
+- [ ] Thử bản đã sửa trên máy thật; dọn build
 
 ## Quyết định đã tự chọn (chủ dự án ủy quyền 31/12/2026, có thể đảo lại)
 

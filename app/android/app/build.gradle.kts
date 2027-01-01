@@ -30,8 +30,8 @@ android {
 
     buildTypes {
         release {
-            // Ký debug để `flutter run --release` chạy được trên máy phát triển. Bản phát hành được ký LẠI bằng khoá thật
-            // trong Environment do chủ dự án duyệt tay (ADR-0022 2.2.1 bộ quy ước); agent không giữ khoá ký.
+            // Ký debug để `flutter run --release` chạy được trên máy phát triển. Bản phát hành được ký LẠI ngoại tuyến bằng khoá
+            // thật trên máy chủ dự án (`ky-phat-hanh-apk.sh` của game-kit, ADR-0003 mục 2.4); agent không giữ khoá ký.
             signingConfig = signingConfigs.getByName("debug")
 
             // Ngân sách APK <= 15 MB mỗi ABI (ADR-0002 mục 3.3): cắt mã và tài nguyên không dùng tới.

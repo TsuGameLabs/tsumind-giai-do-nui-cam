@@ -4,10 +4,15 @@
 
 ## [Chưa phát hành]
 
+## [1.0.0] - chờ ký và đăng
+
 ### Đổi
 - Trò chơi đổi tên từ Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn, gồm cả mã sản phẩm và `applicationId` (ADR-0002).
 
 ### Sửa
+- Bấm Quay lại giữa ván luôn mở hộp Tạm dừng; trước đây có thể thoát thẳng và mất ván.
+- Nhạc nền phát lại khi chơi tiếp sau lúc rời app ở hộp kết quả hoặc hướng dẫn.
+- Nút Nước Suối Núi Cấm tắt sáng ngay khi đã thả vật vạn năng; hộp kết quả không tràn ngang ở màn hẹp hoặc chữ lớn.
 - Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi, góc đáy bo tròn để vật lăn vào trong.
 - Vật va chạm, lăn, xoay, nảy và bám theo từng loại; chuyển động nội suy theo tần số màn hình. Hàng điểm không tràn ở màn hẹp.
 

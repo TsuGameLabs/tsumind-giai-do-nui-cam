@@ -33,7 +33,16 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
               for (final (nhan, gt) in soLieu)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(children: [Text(nhan, style: tt.bodyLarge), const Spacer(), Text(gt, style: tt.titleMedium)]),
+                  // Màn hẹp hoặc chữ lớn: giá trị xuống dòng thay vì tràn ngang.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      children: [Text(nhan, style: tt.bodyLarge), Text(gt, style: tt.titleMedium)],
+                    ),
+                  ),
                 ),
               const SizedBox(height: 20),
               SizedBox(
