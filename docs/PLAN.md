@@ -57,8 +57,8 @@
 - [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
 - [x] Khung chơi vuông góc (hình và vật lý), hình vật phẩm dựng 3D, ba bài nhạc nền CC0 (chủ dự án yêu cầu 01/01/2027)
 - [x] Thử bản đã sửa trên máy thật 01/01/2027 (số đo ở `logs/STATE.md`)
-- [x] Cổng "không khung > 32 ms trong 60 giây" (TESTING_QUALITY 8.1): CHƯA đạt, chấp nhận ngoại lệ cho 1.0.0 (agent chọn theo ủy quyền của chủ dự án 01/01/2027);
-  số đo ở `logs/STATE.md`, ngưỡng cho màn 90 Hz chờ bộ quy ước (phiếu KN-0122)
+- [x] Cổng khung hình (TESTING_QUALITY 8.1, ngưỡng cho màn 90 Hz từ phiếu KN-0122: không khung > 51 ms, tối đa 0,1% khung > 32 ms): ba lượt cuối đạt,
+  nhưng trước đó 2 trong 7 lượt trượt (một khung 57 ms; một lượt 0,12%); chấp nhận cho 1.0.0 (agent chọn theo ủy quyền của chủ dự án 01/01/2027), số đo ở `logs/STATE.md`
 - [x] Gói chung 0.6.0: có bản mới giữa ván thì chờ hết ván mới khoá, tối đa 10 phút (ADR-0006 game-kit)
 - [ ] Dọn `app/build` và `app/.dart_tool` sau khi không cần dựng nữa
 

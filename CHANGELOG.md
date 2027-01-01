@@ -23,6 +23,7 @@
 - Chơi lâu không còn khựng khi hợp nhất: mọi vật vẽ bằng một lệnh từ một tấm ảnh chung, chữ điểm dựng một lần, nhạc nền không hỏi vị trí
   phát ở mỗi khung hình.
 - Mọi vật đã nằm yên thì trò chơi thôi vẽ cho tới lần chạm kế tiếp: máy đỡ nóng và đỡ tốn pin.
+- Kéo ngắm khi bảng đang yên mượt hơn: trò chơi vẽ liền mạch trong lúc kéo.
 - Vật bị kẹp giữa chồng không còn tự xoay mãi tại chỗ.
 - Vật va chạm, lăn, xoay, nảy và bám theo từng loại; chuyển động nội suy theo tần số màn hình. Hàng điểm không tràn ở màn hẹp.
 

@@ -137,8 +137,12 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (tinhGio) _dongHoNghi.start();
   }
 
+  /// Đang kéo ngắm trên bảng đã yên thì chưa nghỉ vẽ: nghỉ rồi thức lại ở từng nấc kéo làm hụt tới hai nhịp quét của màn hình.
+  double _choNghi = 0;
+
   void _ngam(double x) {
     _van.ngam(x);
+    _choNghi = 0.3;
     _thuc();
   }
 
@@ -181,6 +185,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     }
     _tCombo += dt;
     _rung = (_rung - dt).clamp(0.0, 1.0);
+    _choNghi = math.max(0, _choNghi - dt);
     for (final h in _hieuUng) {
       h.tuoi += dt;
     }
@@ -196,7 +201,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _daKetThuc = true;
       unawaited(_ketThuc());
     }
-    if (_hieuUng.isEmpty && _rung == 0 && (_van.ketThuc || _van.dungYen)) _nghi(tinhGio: !_van.ketThuc);
+    if (_hieuUng.isEmpty && _rung == 0 && _choNghi == 0 && (_van.ketThuc || _van.dungYen)) _nghi(tinhGio: !_van.ketThuc);
   }
 
   @override
