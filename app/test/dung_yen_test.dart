@@ -15,6 +15,8 @@ void main() {
     for (var j = 0; j < 20 * 120; j++) {
       v.tien(buocMoPhong);
     }
+    expect(v.ketThuc, isFalse, reason: 'ván thua thì vật bất động, phép thử mất nghĩa');
+    expect(v.bi.length, greaterThan(5));
     final truoc = {for (final b in v.bi) b.id: (b.x, b.y, b.goc)};
     for (var j = 0; j < 120; j++) {
       v.tien(buocMoPhong);
@@ -25,6 +27,14 @@ void main() {
       // Lăn thì mép xoay đi đôi với quãng dời; xoay mà không dời là lỗi.
       expect((b.goc - goc).abs() * b.banKinh, lessThan(0.3 + 3 * doi), reason: 'vật ${b.id} cấp ${b.cap}');
     }
+  });
+
+  test('vật trở về đúng chỗ cũ nhưng còn đà thì chưa phải đứng yên', () {
+    final b = Bi(id: 1, cap: 3, x: 100, y: 500);
+    expect(b.yenTuMoc(), isFalse, reason: 'vật mới chưa có mốc');
+    expect(b.yenTuMoc(), isTrue);
+    b.xTruoc = b.x - 0.2;
+    expect(b.yenTuMoc(), isFalse, reason: 'đang lăn 24 đơn vị/giây');
   });
 
   test('đứng yên chỉ bật khi mọi vật đã lắng, và tắt ngay khi bảng đổi', () {

@@ -1,11 +1,73 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/ve_bang.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
+import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 void main() {
+  testWidgets('bảng nghỉ: gỡ vật dưới thì vật trên rơi; kéo ngắm vẫn tính giờ, tạm dừng thì không', (t) async {
+    final n = NoiLuuBoNho();
+    CaiDat(n, thongTinGame.id).daXemHuongDan = true;
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(hatGiong: 4)));
+    final bang = find.byKey(const ValueKey('long-khung'));
+    final van = (t.widget<CustomPaint>(bang).painter! as VeBang).van;
+    Future<void> chay(double giay) async {
+      for (var i = 0; i < giay * 60; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    // Đồng hồ nghỉ đo giờ thật, nên phải chờ thật.
+    void choThat() => sleep(const Duration(milliseconds: 100));
+
+    // Hai vật khác cấp chồng lên nhau.
+    final day = Bi(id: 901, cap: 4, x: 200, y: 600), tren = Bi(id: 902, cap: 2, x: 200, y: 480);
+    van.bi.addAll([day, tren]);
+    await chay(8);
+    expect(t.binding.hasScheduledFrame, isFalse);
+    expect(tren.y, lessThan(day.y - 20), reason: 'vật mồi phải nằm trên vật kia');
+
+    final yTren = tren.y;
+    await t.tap(find.byIcon(Icons.hardware_rounded));
+    await t.pump();
+    final k = t.getSize(bang).width / beRongBang;
+    await t.tapAt(t.getTopLeft(bang) + Offset(day.x * k, day.y * k));
+    await chay(1);
+    expect(van.bi, [tren]);
+    expect(tren.y, greaterThan(yTren + 20), reason: 'vòng lặp phải chạy lại để vật trên rơi');
+    await chay(7);
+    expect(t.binding.hasScheduledFrame, isFalse);
+
+    final truoc = van.thoiGian;
+    final tay = await t.startGesture(t.getCenter(bang));
+    for (var i = 0; i < 10; i++) {
+      await tay.moveBy(Offset(i.isEven ? 30 : -30, 0));
+      choThat();
+      await t.pump();
+    }
+    expect(van.thoiGian - truoc, greaterThan(0.9), reason: 'giờ kéo ngắm không được mất');
+    await tay.cancel();
+    await chay(1);
+
+    await t.tap(find.byTooltip('Tạm dừng'));
+    final luc = van.thoiGian;
+    await chay(1);
+    for (var i = 0; i < 5; i++) {
+      choThat();
+    }
+    expect(van.thoiGian, luc, reason: 'tạm dừng không tính giờ');
+    await t.tap(find.text('Tiếp tục'));
+    await chay(8);
+    expect(t.binding.hasScheduledFrame, isFalse);
+
+    await chay(1);
+  });
+
   testWidgets('mọi vật nằm yên thì thôi vẽ; chạm, ngắm, tạm dừng rồi chơi tiếp đều chạy lại', (t) async {
     final n = NoiLuuBoNho();
     CaiDat(n, thongTinGame.id).daXemHuongDan = true;

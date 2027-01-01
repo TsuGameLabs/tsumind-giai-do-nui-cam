@@ -107,16 +107,22 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   /// Cho vòng lặp chạy lại: gọi ở mọi chỗ làm bảng đổi (ngắm, thả, vật hỗ trợ, đóng hộp, ván mới).
+  /// Đồng hồ nghỉ chạy tới khung đầu tiên sau đó ([_chotNghi]), để quãng từ lúc chạm tới lúc vẽ không bị mất.
   void _thuc() {
-    if (_ticker.isActive) return;
+    if (!mounted || _ticker.isActive) return;
+    _truoc = Duration.zero;
+    unawaited(_ticker.start());
+  }
+
+  /// Cộng thời gian đã nghỉ vào ván.
+  void _chotNghi() {
+    if (!_dongHoNghi.isRunning) return;
     final nghi = _dongHoNghi.elapsedMicroseconds / 1e6;
     _dongHoNghi
       ..stop()
       ..reset();
     _van.nghi(nghi);
     _tCombo += nghi;
-    _truoc = Duration.zero;
-    unawaited(_ticker.start());
   }
 
   /// Không còn gì chuyển động thì thôi vẽ: máy đỡ nóng, đỡ tốn pin, không bị hệ thống giảm tốc vì nhiệt khi chơi lâu.
@@ -138,6 +144,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   void _moiKhung(Duration t) {
     final dt = (t - _truoc).inMicroseconds / 1e6;
     _truoc = t;
+    _chotNghi();
     if (_tamDung || _dangMoHop) return _nghi();
     if (!_van.ketThuc) _van.tien(dt);
     final dv = DichVuGame.cua(context);
@@ -265,7 +272,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   Future<void> _moTamDung() async {
     if (!mounted || !_conMo || _dangMoHop || _van.ketThuc) return;
-    _thuc(); // chốt thời gian nghỉ trước khi dừng, để lúc tạm dừng không bị tính
+    _chotNghi(); // trước khi dừng, để lúc tạm dừng không bị tính
     setState(() => _tamDung = true);
     _dangMoHop = true;
     unawaited(_am?.tatNen());
@@ -302,9 +309,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
     _thuc();
-    if (!await vi.tieu()) return _thieuHoa();
+    final traDuoc = await vi.tieu();
+    if (!mounted) return;
+    if (!traDuoc) return _thieuHoa();
     _daDungVatPham++;
-    if (mounted) setState(() => _hoaHienThi = vi.hoa);
+    setState(() => _hoaHienThi = vi.hoa);
   }
 
   void _hetLuot() {
@@ -332,17 +341,16 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       }
       _thuc();
       final traDuoc = await vi.tieu();
+      if (!mounted) return;
       _dangXoaDo = false;
       if (!traDuoc) return _thieuHoa();
       _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
       _thuc();
-      if (mounted) {
-        setState(() {
-          _hoaHienThi = vi.hoa;
-          _dangXoa = false;
-        });
-      }
+      setState(() {
+        _hoaHienThi = vi.hoa;
+        _dangXoa = false;
+      });
     }
   }
 

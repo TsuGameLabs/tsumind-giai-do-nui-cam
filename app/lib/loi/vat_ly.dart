@@ -36,6 +36,9 @@ const double _xoayTaiCho = 16;
 /// Dời ít hơn mức này (đơn vị, khoảng 1 điểm ảnh) trong cả cửa sổ xét thì mắt không thấy.
 const double _lechYen = 0.5;
 
+/// Quãng dời lớn nhất trong MỘT bước (đơn vị) để coi là yên: vật lăn lên rồi lăn về đúng chỗ cũ trong cửa sổ xét vẫn đang có đà.
+const double _lechBuocYen = 0.05;
+
 class Bi {
   Bi({
     required this.id,
@@ -84,7 +87,9 @@ class Bi {
 
   /// Từ mốc trước tới nay có gần như không dời, không xoay, không lớn không; đồng thời đặt mốc mới.
   bool yenTuMoc() {
-    final yen = tocLon == 0 && anHan <= 0 && (x - _xMoc).abs() < _lechYen && (y - _yMoc).abs() < _lechYen && (goc - _gocMoc).abs() * banKinh < _lechYen;
+    final yen = tocLon == 0 && anHan <= 0 &&
+        (x - _xMoc).abs() < _lechYen && (y - _yMoc).abs() < _lechYen && (goc - _gocMoc).abs() * banKinh < _lechYen &&
+        (x - xTruoc).abs() < _lechBuocYen && (y - yTruoc).abs() < _lechBuocYen;
     _xMoc = x;
     _yMoc = y;
     _gocMoc = goc;
