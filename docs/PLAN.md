@@ -57,7 +57,7 @@
 - [ ] P7.7 Bản 1.0.1: vật lý va chạm theo góc, kích thước và tốc độ (`docs/THIET_KE.md` mục 7)
   - [x] Mã, test va chạm, đo độ yên và cân bằng bằng mô phỏng
   - [x] Rà độc lập: không có mục chặn, đã bổ sung test theo góp ý
-  - [ ] Đo khung hình và xem va chạm trên máy thật
+  - [x] Đo khung hình và xem va chạm trên máy thật
   - [ ] 👤 Chủ dự án ký và đăng 1.0.1 trên máy `lm`, rồi nâng trang và bản kê
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
