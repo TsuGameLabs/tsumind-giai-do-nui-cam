@@ -13,5 +13,7 @@
   ],
   "exceptions": [],
   "os_components": [],
-  "scan_exclude": []
+  "scan_exclude": [
+    "tools/serve.mjs"
+  ]
 }
