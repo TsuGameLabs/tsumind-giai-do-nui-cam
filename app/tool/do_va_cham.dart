@@ -9,10 +9,7 @@ String s(double v) => v.toStringAsFixed(0).padLeft(6);
 
 double tA = 0, tA2 = 0, tB = 0, tW = 0;
 
-void main(List<String> a) {
-  if (a.isNotEmpty) {
-    pCanLan = double.parse(a[0]); pCham = double.parse(a[1]); pBam = double.parse(a[2]); pNay = double.parse(a[3]); pMu = double.parse(a[4]); pLap = int.parse(a[5]); pGiu = int.parse(a[6]); pBamDap = double.parse(a[7]);
-  }
+void main() {
   print('Thả vật A rơi trúng vật B nằm ở đáy, lệch tâm = f x (rA + rB). Tốc độ: đơn vị/giây.');
   print(' A  B    f | trước |  A ngay sau: ngang  dọc  mép xoay | B ngang | sau 0,5 s: A ngang  B ngang | quãng lăn A   B');
   for (final (ca, cb) in [(0, 4), (3, 4), (3, 7), (6, 4), (6, 7), (8, 2), (2, 9)]) {
@@ -45,7 +42,7 @@ void main(List<String> a) {
         db = math.max(db, (b.x - xb).abs());
       }
       tA += vx.abs() / 21; tA2 += vx2.abs() / 21; tB += bx.abs() / 21; tW += w.abs() / 21;
-      print('${ca + 1}'.padLeft(2) + '${cb + 1}'.padLeft(3) + '  ${f.toStringAsFixed(1)} |${s(truoc)} |${' ' * 14}${s(vx)}${s(vy)}${s(w)}    |${s(bx)}  |${' ' * 9}${s(vx2)} ${s(bx2)}       |${s(da)}${s(db)}');
+      print('${'${ca + 1}'.padLeft(2)}${'${cb + 1}'.padLeft(3)}  ${f.toStringAsFixed(1)} |${s(truoc)} |${' ' * 14}${s(vx)}${s(vy)}${s(w)}    |${s(bx)}  |${' ' * 9}${s(vx2)} ${s(bx2)}       |${s(da)}${s(db)}');
     }
   }
   print('TB: A ngang ${s(tA)}, sau 0,5 s ${s(tA2)}, mép xoay ${s(tW)}, B ngang ${s(tB)}');

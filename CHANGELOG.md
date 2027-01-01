@@ -4,6 +4,14 @@
 
 ## [Chưa phát hành]
 
+## [1.0.1] - 02/01/2027
+
+### Đổi
+- Va chạm chân thực hơn: vật rơi trúng vật khác sẽ văng, lăn và trượt theo góc va chạm, kích thước và tốc độ của hai vật. Vật nhỏ bị vật
+  lớn rơi trúng văng xa; trúng mép thì lướt qua và lăn tiếp.
+- Vật nằm trên sườn thoải của vật lớn tự lăn xuống, không còn đứng kẹt.
+- Tính toán va chạm nhanh hơn khi khung có nhiều vật.
+
 ## [1.0.0] - 02/01/2027
 
 ### Đổi

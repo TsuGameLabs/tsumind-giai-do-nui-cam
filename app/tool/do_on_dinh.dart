@@ -1,5 +1,5 @@
 // ignore_for_file: avoid_print
-// Đo độ yên của chồng vật: `dart run tool/do_on_dinh.dart`. Thế chồng giống `khung_vat_ly_test.dart`, thêm ván thả thật.
+// Đo độ yên của chồng vật: `dart run tool/do_on_dinh.dart`. Thế chồng giống `khung_vat_ly_test.dart`, thêm ván thả thật. Tham số: nhóm hạt giống (0, 1, 2...).
 import 'dart:math' as math;
 
 import 'package:hop_nhat_hinh_tron/loi/van_choi.dart';
@@ -7,10 +7,7 @@ import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
 import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 
 void main(List<String> a) {
-  if (a.isNotEmpty) {
-    pCanLan = double.parse(a[0]); pCham = double.parse(a[1]); pBam = double.parse(a[2]); pNay = double.parse(a[3]); pMu = double.parse(a[4]); pLap = int.parse(a[5]); pGiu = int.parse(a[6]); pBamDap = double.parse(a[7]);
-  }
-  final dau = a.length > 8 ? int.parse(a[8]) : 0;
+  final dau = a.isEmpty ? 0 : int.parse(a[0]);
   var rung = 0, troi = 0;
   var maxRung = 0.0, maxTroi = 0.0, lan = 0.0;
   for (var hat = dau * 120; hat < dau * 120 + 120; hat++) {

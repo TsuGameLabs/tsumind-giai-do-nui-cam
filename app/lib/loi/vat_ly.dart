@@ -1,8 +1,8 @@
 /// Vật lý hình tròn bước cố định - Dart thuần, tất định theo thứ tự xử lý.
 ///
-/// Mỗi vật là một đĩa đặc: có góc xoay, vận tốc góc và mô-men quán tính ½mr². Va chạm giải bằng xung lực: nảy theo chất liệu,
-/// ma sát Coulomb tại điểm chạm (sinh ra chuyển động lăn) và cản lăn. Lòng khung là hình chữ nhật
-/// góc vuông.
+/// Mỗi vật lăn như một quả cầu đặc: có góc xoay, vận tốc góc và mô-men quán tính ⅖mr², khối lượng theo diện tích mặt tròn. Va chạm
+/// giải bằng xung lực tại đúng góc lúc vừa chạm: nảy theo chất liệu, ma sát Coulomb tại điểm chạm (sinh ra chuyển động lăn), và cản
+/// lăn khi vật đã tì lên nhau. Lòng khung là hình chữ nhật góc vuông.
 library;
 
 import 'dart:math' as math;
@@ -15,19 +15,29 @@ const double buocMoPhong = 1 / 120;
 const double _trongLuc = 1900;
 const double _vanTocToiDa = 1500;
 
-
 /// Va chạm chậm hơn mức này (đơn vị/giây) thì không nảy, để chồng vật nằm yên.
 const double _nguongNay = 120;
 
 /// Độ bám của thành và đáy khung tre.
 const double _bamKhung = 0.45;
 
-/// Hệ số cản lăn: vật lăn chậm dần rồi dừng thay vì trôi mãi.
-double pCanLan = 0.05;
-double get _canLan => pCanLan;
-double pCham = 8, pBam = 0.6, pNay = 1.3, pMu = 2;
-int pLap = 8, pGiu = 12;
-double pBamDap = 0.5;
+/// Hệ số cản lăn: vật lăn chậm dần rồi dừng thay vì trôi mãi. Chỉ tính khi hai vật tì lên nhau, không tính lúc va mạnh.
+const double _canLan = 0.05;
+
+/// Hệ số nhân độ nảy chất liệu và độ bám giữa hai vật. Lúc va mạnh bề mặt trượt lên nhau nên độ bám chỉ còn [_bamLucVa] phần.
+const double _heSoNay = 1.3, _heSoBam = 0.6, _bamLucVa = 0.5;
+
+/// Quán tính quay của quả cầu đặc là 2/5·mr²: nghịch đảo là 2,5, khối lượng hiệu dụng theo tiếp tuyến là 1/3,5.
+const double _nghichQuanTinh = 2.5, _tiepTuyen = 3.5;
+
+/// Vật chậm hơn mức này (đơn vị/giây) thì bị dập dần để chồng vật nằm yên.
+const double _vanTocDap = 8;
+
+/// Số vòng giải va chạm mỗi bước.
+const int _soLanLap = 8;
+
+/// Giữ nguyên chỗ liền ngần này bước thì mới dừng xoay: vật vừa bắt đầu lăn trên dốc thoải còn kịp tích đà.
+const int _soBuocGiu = 12;
 
 /// Thời gian vật mới hợp nhất lớn dần tới đủ cỡ (giây); vật xung quanh bị đẩy ra từ từ, không giật.
 const double _giayLon = 0.12;
@@ -38,7 +48,7 @@ const double _dungYen = 1;
 const double _xoayTaiCho = 16;
 
 /// Quãng dời trong một bước (đơn vị) dưới mức này thì giữ nguyên chỗ, như ma sát nghỉ: chồng vật không trôi, không rung vì phần dư
-/// của bộ giải va chạm. Đà vẫn giữ, nên vật trên dốc đủ nghiêng (khoảng 15 độ) tích đà rồi lăn xuống như thường.
+/// của bộ giải va chạm. Đà vẫn giữ, nên vật trên dốc đủ nghiêng (khoảng 8 độ) tích đà rồi lăn xuống như thường.
 const double _giuCho = 0.07;
 
 /// Khe hở (đơn vị) vẫn coi là gần: lớn hơn quãng các vòng giải đẩy vật trong một bước.
@@ -67,7 +77,7 @@ class Bi {
         banKinh = tuBanKinh ?? dsVatPham[cap].banKinh,
         nay = dsVatPham[cap].nay,
         bam = dsVatPham[cap].bam,
-        nghichKhoi = 1 / math.pow(dsVatPham[cap].banKinh, pMu).toDouble() {
+        nghichKhoi = 1 / (dsVatPham[cap].banKinh * dsVatPham[cap].banKinh) {
     tocLon = (banKinhDu - banKinh) / _giayLon;
     luuViTriTruoc();
   }
@@ -108,7 +118,7 @@ class Bi {
   }
 
   /// Số bước liền đã giữ nguyên chỗ.
-  int _soBuocGiu = 0;
+  int _buocDaGiu = 0;
 
   /// Vật vạn năng: hợp nhất được với mọi vật chạm vào (trừ cấp cuối).
   final bool vanNang;
@@ -183,7 +193,7 @@ class ThePhysics {
     }
     hangDoiGop.clear();
     _timCapGan();
-    for (var lap = 0; lap < pLap; lap++) {
+    for (var lap = 0; lap < _soLanLap; lap++) {
       for (var i = 0; i < _soCapGan; i += 2) {
         _giaiQuyet(_capGan[i], _capGan[i + 1], lap == 0);
       }
@@ -193,7 +203,7 @@ class ThePhysics {
     }
     for (final b in danhSach) {
       // Dập rung lắc ở vận tốc rất nhỏ để chồng vật nằm yên (không làm kẹt vật đang lăn xuống dốc).
-      if (b.vx * b.vx + b.vy * b.vy < pCham * pCham) {
+      if (b.vx * b.vx + b.vy * b.vy < _vanTocDap * _vanTocDap) {
         b.vx *= 0.94;
         b.vy *= 0.94;
         b.vGoc *= 0.94;
@@ -202,10 +212,10 @@ class ThePhysics {
       if (b.tocLon == 0 && dx * dx + dy * dy < _giuCho * _giuCho) {
         b.x = b.xTruoc;
         b.y = b.yTruoc;
-        if (++b._soBuocGiu >= pGiu) b.vGoc = 0;
+        if (++b._buocDaGiu >= _soBuocGiu) b.vGoc = 0;
         continue;
       }
-      b._soBuocGiu = 0;
+      b._buocDaGiu = 0;
       if (dx * dx + dy * dy < (_dungYen * dt) * (_dungYen * dt) && b.vGoc.abs() * b.banKinh < _xoayTaiCho) b.vGoc = 0;
       b.goc += b.vGoc * dt;
     }
@@ -277,26 +287,26 @@ class ThePhysics {
         if (vn >= 0) return;
       }
     }
-    final e = dap ? pNay * math.max(a.nay, b.nay) : 0.0;
+    final e = dap ? _heSoNay * math.max(a.nay, b.nay) : 0.0;
     final j = -(1 + e) * vn / tongIm;
     a.vx -= j * nx * ima;
     a.vy -= j * ny * ima;
     b.vx += j * nx * imb;
     b.vy += j * ny * imb;
-    // Ma sát tại điểm chạm: kể cả tốc độ bề mặt do xoay. Đĩa đặc nên khối lượng hiệu dụng theo tiếp tuyến là 1/(3·tổng nghịch khối).
+    // Ma sát tại điểm chạm: kể cả tốc độ bề mặt do xoay. Khối lượng hiệu dụng theo tiếp tuyến là 1/(3,5·tổng nghịch khối).
     final tx = -ny, ty = nx;
     final vt = rvx * tx + rvy * ty - a.vGoc * ra - b.vGoc * rb;
-    final gioiHan = (dap ? pBamDap : 1) * pBam * math.sqrt(a.bam * b.bam) * j;
-    final jt = (-vt / (3.5 * tongIm)).clamp(-gioiHan, gioiHan);
+    final gioiHan = (dap ? _bamLucVa : 1) * _heSoBam * math.sqrt(a.bam * b.bam) * j;
+    final jt = (-vt / (_tiepTuyen * tongIm)).clamp(-gioiHan, gioiHan);
     a.vx -= jt * tx * ima;
     a.vy -= jt * ty * ima;
     b.vx += jt * tx * imb;
     b.vy += jt * ty * imb;
-    a.vGoc -= 2.5 * jt * ima / ra;
-    b.vGoc -= 2.5 * jt * imb / rb;
+    a.vGoc -= _nghichQuanTinh * jt * ima / ra;
+    b.vGoc -= _nghichQuanTinh * jt * imb / rb;
     if (dap) return;
     // Cản lăn: mô-men ngược chiều xoay tương đối, tỉ lệ lực ép.
-    final ia = 2.5 * ima / (ra * ra), ib = 2.5 * imb / (rb * rb);
+    final ia = _nghichQuanTinh * ima / (ra * ra), ib = _nghichQuanTinh * imb / (rb * rb);
     final ganLan = _canLan * j * math.min(ra, rb);
     final jl = ((a.vGoc - b.vGoc) / (ia + ib)).clamp(-ganLan, ganLan);
     a.vGoc -= jl * ia;
@@ -326,18 +336,18 @@ class ThePhysics {
     if (vn >= 0) return;
     final r = b.banKinh;
     final dap = vn < -_nguongNay;
-    final j = -(1 + (dap ? pNay * b.nay : 0.0)) * vn;
+    final j = -(1 + (dap ? _heSoNay * b.nay : 0.0)) * vn;
     b.vx += j * nx;
     b.vy += j * ny;
     final tx = -ny, ty = nx;
     final vt = b.vx * tx + b.vy * ty - b.vGoc * r;
-    final gioiHan = (dap ? pBamDap : 1) * math.sqrt(b.bam * _bamKhung) * j;
-    final jt = (-vt / 3.5).clamp(-gioiHan, gioiHan);
+    final gioiHan = (dap ? _bamLucVa : 1) * math.sqrt(b.bam * _bamKhung) * j;
+    final jt = (-vt / _tiepTuyen).clamp(-gioiHan, gioiHan);
     b.vx += jt * tx;
     b.vy += jt * ty;
-    b.vGoc -= 2.5 * jt / r;
+    b.vGoc -= _nghichQuanTinh * jt / r;
     if (dap) return;
-    final ganLan = 2.5 * _canLan * j / r;
+    final ganLan = _nghichQuanTinh * _canLan * j / r;
     b.vGoc -= b.vGoc.clamp(-ganLan, ganLan);
   }
 }
