@@ -17,3 +17,6 @@ Chưa làm:
 
 Trang game: PR game-kit #87 đã gộp, lượt triển khai 53176787634 xanh. Lượt nâng bản kê 53177311070 ĐỎ, phải xem nhật ký rồi chạy lại `kenh-phat-hanh.yml`.
 Sau khi nâng xong mới gửi phiếu `WEB` cho `tsumind-org/tsumind` và báo kênh #71.
+
+LỖI TRÊN TRANG (02/01/2027): nút tải đã hiện nhưng `https://game.tsumind.com/tai/tsumind-hop-nhat-hinh-tron-1.0.0-*.apk` không trả byte nào trong 90 giây.
+Bước nâng bản kê bị từ chối hai lần (409 `download_unverified`, hết giờ gọi trang) cũng vì vậy. Làm việc này TRƯỚC phần vật lý.
