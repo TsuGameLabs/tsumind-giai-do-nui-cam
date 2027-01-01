@@ -5,7 +5,7 @@ Mã nguồn sự thật: `app/lib/loi/` (Dart thuần). Mọi số dưới đây
 ## Bảng chơi
 
 - Bảng logic 480 x 680 (trục Y hướng xuống), tường hai bên và đáy. Vạch nguy hiểm đứt nét đỏ ở y = 90. Vật thả ở y = 46.
-- Hai góc đáy bo tròn bán kính 72: vật thả sát thành tự lăn vào trong. Thành khung vẽ NGOÀI vùng 480 x 680 nên không che vật.
+- Lòng khung là hình chữ nhật góc vuông, không bo góc: vật thả sát thành nằm gọn đúng góc. Thành khung vẽ NGOÀI vùng 480 x 680 nên không che vật.
 - Vật lý hình tròn tự viết, bước cố định 1/120 s (không phụ thuộc tốc độ khung hình), trọng lực 1900 px/s², tốc độ tối đa 1500 px/s,
   6 vòng lặp giải va chạm mỗi bước. Vật là đĩa đặc: ma sát tại điểm chạm sinh ra lăn thật, có cản lăn để chồng vật nằm yên.
 - Mỗi cấp có độ nảy và độ bám riêng: Giọt Sương nảy .34 và trơn .20, giảm dần/tăng dần tới Đỉnh Núi Cấm nảy .08, bám .50. Va chạm chậm
@@ -52,5 +52,5 @@ Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉn
 
 ## Nội dung
 
-Chỉ tham khảo cơ chế thể loại. Đồ họa vẽ bằng mã, không dùng hình/âm thanh/tên của trò chơi khác. Không dùng tượng, chùa hay vật thờ
+Chỉ tham khảo cơ chế thể loại. Hình vật phẩm tự dựng 3D (`tools/vat-pham/`), nhạc nền phạm vi công cộng (`NOTICE.md`); không dùng hình/âm thanh/tên của trò chơi khác. Không dùng tượng, chùa hay vật thờ
 làm vật để ghép hoặc gỡ bỏ.

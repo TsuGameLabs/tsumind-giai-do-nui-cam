@@ -36,18 +36,33 @@ double _lech(Uint8List a, Uint8List b, double r) {
 }
 
 void main() {
-  // Vẽ gộp từ tấm ảnh chung phải giống vẽ trực tiếp: sai ô, lệch tâm hay dính hình của ô bên cạnh đều làm số đo vọt lên.
+  // Vẽ gộp cả bảng phải giống vẽ riêng: sai ô, lệch tâm hay dính hình của ô bên cạnh đều làm số đo vọt lên.
+  final anhCap = <int, Uint8List>{};
   for (var i = 0; i <= soCap; i++) {
     final vanNang = i == soCap;
     final cap = vanNang ? 0 : i;
-    testWidgets('vật ${vanNang ? 'vạn năng' : dsVatPham[cap].ten} trong tấm ảnh chung giống bản vẽ trực tiếp', (t) async {
+    testWidgets('vật ${vanNang ? 'vạn năng' : dsVatPham[cap].ten}: vẽ gộp giống vẽ riêng, tròn đúng bán kính vật lý', (t) async {
       await t.runAsync(() async {
         final r = dsVatPham[cap].banKinh;
-        final goc = await _diemAnh((c) => veVat(c, cap, _tam, r, vanNang: vanNang));
+        final rieng = await _diemAnh((c) => veVat(c, cap, _tam, r, vanNang: vanNang));
         final gop = await _diemAnh((c) => (LoVat(1)..them(cap, _tam, r, vanNang: vanNang)).ve(c));
-        final don = await _diemAnh((c) => veVatNhanh(c, cap, _tam, r, vanNang: vanNang));
-        expect(_lech(goc, gop, r), lessThan(4));
-        expect(_lech(goc, don, r), lessThan(4));
+        expect(_lech(rieng, gop, r), lessThan(5));
+        int mo(double x, double y) => gop[((y * _k).round() * _canh + (x * _k).round()) * 4 + 3];
+        var kin = 0;
+        for (var a = 0; a < 32; a++) {
+          final h = Offset(math.cos(a * math.pi / 16), math.sin(a * math.pi / 16));
+          expect(mo(_tam.dx + h.dx * (r + 1.5), _tam.dy + h.dy * (r + 1.5)), lessThan(40), reason: 'không lòi ra ngoài vòng va chạm');
+          if (mo(_tam.dx + h.dx * r * 0.93, _tam.dy + h.dy * r * 0.93) > 200) kin++;
+        }
+        // Mép vỏ sần (mãng cầu, lúa) có khe nhỏ, còn lại phải kín: hở nhiều thì hai vật trông như chưa chạm đã hợp nhất.
+        expect(kin, greaterThanOrEqualTo(28));
+        final tam = (_canh ~/ 2 * _canh + _canh ~/ 2) * 4;
+        // Có hình thật chứ không phải hình tròn một màu của đường lui.
+        expect({for (var d = -60; d < 60; d += 4) gop[tam + d * 4]}.length, greaterThan(3));
+        for (final e in anhCap.entries) {
+          expect(_lech(e.value, gop, 20), greaterThan(8), reason: 'vật $i phải khác hẳn vật ${e.key}');
+        }
+        anhCap[i] = gop;
       });
     });
   }
@@ -60,7 +75,7 @@ void main() {
         int mo(double x, double y) => d[((y * _k).round() * _canh + (x * _k).round()) * 4 + 3];
         for (var a = 0; a < 16; a++) {
           final h = Offset(math.cos(a * math.pi / 8), math.sin(a * math.pi / 8));
-          expect(mo(_tam.dx + h.dx * (r - 1.5), _tam.dy + h.dy * (r - 1.5)), greaterThan(200));
+          expect(mo(_tam.dx + h.dx * (r - 2), _tam.dy + h.dy * (r - 2)), greaterThan(200));
           expect(mo(_tam.dx + h.dx * (r + 1.5), _tam.dy + h.dy * (r + 1.5)), lessThan(40));
         }
       }

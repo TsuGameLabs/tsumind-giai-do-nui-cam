@@ -43,4 +43,4 @@ npm run kiem-tra && npm run check-standards
 
 ## Bản quyền
 
-Mã nguồn thuộc TsuMIND, không cấp phép sử dụng lại (xem `LICENSE`). Đồ họa, âm thanh, tên gọi là của riêng game.
+Mã nguồn thuộc TsuMIND, không cấp phép sử dụng lại (xem `LICENSE`). Đồ họa, hiệu ứng âm thanh, tên gọi là của riêng game; nhạc nền CC0, nguồn ở `NOTICE.md`.

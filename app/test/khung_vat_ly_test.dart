@@ -5,20 +5,12 @@ import 'package:hop_nhat_hinh_tron/loi/van_choi.dart';
 import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
 import 'package:hop_nhat_hinh_tron/loi/vat_pham.dart';
 
-/// Phần vật lòi ra ngoài lòng khung (kể cả góc bo); <= 0 là nằm trọn bên trong.
-double phanLoi(double x, double y, double r) {
-  var loi = math.max(r - x, math.max(x + r - beRongBang, y + r - chieuCaoBang));
-  if (y > chieuCaoBang - boGocDay && (x < boGocDay || x > beRongBang - boGocDay) && r < boGocDay) {
-    final cx = x < boGocDay ? boGocDay : beRongBang - boGocDay;
-    final dx = x - cx, dy = y - (chieuCaoBang - boGocDay);
-    loi = math.max(loi, math.sqrt(dx * dx + dy * dy) + r - boGocDay);
-  }
-  return loi;
-}
+/// Phần vật lòi ra ngoài lòng khung góc vuông; <= 0 là nằm trọn bên trong.
+double phanLoi(double x, double y, double r) => math.max(r - x, math.max(x + r - beRongBang, y + r - chieuCaoBang));
 
 void main() {
   for (final trai in [true, false]) {
-    test('thả sát thành ${trai ? "trái" : "phải"}: mọi cấp luôn thấy trọn, vật nhỏ lăn vào trong', () {
+    test('thả sát thành ${trai ? "trái" : "phải"}: mọi cấp luôn thấy trọn và nằm gọn đúng góc', () {
       for (var cap = 0; cap < soCap; cap++) {
         final r = dsVatPham[cap].banKinh;
         final the = ThePhysics();
@@ -28,11 +20,9 @@ void main() {
           the.buoc();
           expect(phanLoi(b.x, b.y, b.banKinh), lessThan(1e-6), reason: 'cấp $cap bước $i');
         }
-        final cach = (trai ? b.x : beRongBang - b.x) - r;
-        if (r < boGocDay - 20) {
-          expect(cach, greaterThan(boGocDay - r), reason: 'cấp $cap phải lăn khỏi góc bo');
-          expect(trai ? b.goc : -b.goc, greaterThan(0.5), reason: 'cấp $cap lăn chứ không trượt');
-        }
+        // Góc vuông: thả sát thành thì nằm gọn đúng góc, không bị đẩy vào trong.
+        expect(trai ? b.x : beRongBang - b.x, closeTo(r, 0.5), reason: 'cấp $cap phải nằm sát thành');
+        expect(b.y, closeTo(yDayKhung(r), 0.5), reason: 'cấp $cap phải chạm đáy');
         expect(b.vx.abs() + b.vy.abs(), lessThan(2), reason: 'cấp $cap phải dừng');
       }
     });
@@ -82,32 +72,49 @@ void main() {
     }
   });
 
-  test('chồng vật nằm yên: không rung, không tự xoay', () {
-    final the = ThePhysics();
-    for (var i = 0; i < 24; i++) {
-      // Xen cấp để không có cặp nào gộp ở tầng luật (lớp vật lý không tự gộp).
-      the.danhSach.add(Bi(id: i, cap: i % 5, x: 60.0 + (i * 97) % 360, y: 60.0 + (i ~/ 6) * 110));
-    }
-    for (var i = 0; i < 120 * 12; i++) {
-      the.buoc();
-    }
-    // Đo thứ người chơi nhìn thấy: trong 1 giây kế tiếp vật dịch bao nhiêu, và mỗi bước có rung không.
-    final truoc = [for (final b in the.danhSach) (b.x, b.y)];
-    for (var i = 0; i < 120; i++) {
-      the.buoc();
-      for (final b in the.danhSach) {
-        expect(math.max((b.x - b.xTruoc).abs(), (b.y - b.yTruoc).abs()), lessThan(0.1), reason: 'vật ${b.id} rung');
+  for (var hat = 0; hat < 12; hat++) {
+    test('chồng vật nằm yên: không rung, không trôi (thế chồng $hat)', () {
+      final r = math.Random(hat);
+      final the = ThePhysics();
+      for (var i = 0; i < 24; i++) {
+        // Xen cấp để ít cặp cùng cấp chạm nhau (lớp vật lý không tự gộp).
+        final bk = dsVatPham[i % 5].banKinh;
+        the.danhSach.add(Bi(id: i, cap: i % 5, x: bk + r.nextDouble() * (beRongBang - 2 * bk), y: 60.0 + (i ~/ 5) * 130));
       }
+      for (var i = 0; i < 120 * 12; i++) {
+        the.buoc();
+      }
+      // Đo thứ người chơi nhìn thấy: trong 1 giây kế tiếp vật dịch bao nhiêu, và mỗi bước rung không quá nửa điểm ảnh
+      // (màn hình khoảng 2 điểm ảnh một đơn vị). Vật bị chèn giữa hai vật nặng có thể còn rung dưới mức đó; vòng lặp nghỉ sẽ dừng hẳn nó.
+      final truoc = [for (final b in the.danhSach) (b.x, b.y)];
+      for (var i = 0; i < 120; i++) {
+        the.buoc();
+        for (final b in the.danhSach) {
+          expect(math.max((b.x - b.xTruoc).abs(), (b.y - b.yTruoc).abs()), lessThan(0.25), reason: 'vật ${b.id} rung');
+        }
+      }
+      for (final (i, b) in the.danhSach.indexed) {
+        expect(math.max((b.x - truoc[i].$1).abs(), (b.y - truoc[i].$2).abs()), lessThan(0.5), reason: 'vật ${b.id} trôi');
+        expect(phanLoi(b.x, b.y, b.banKinh), lessThan(1e-6));
+      }
+    });
+  }
+
+  test('vật trên dốc vẫn lăn xuống, không bị giữ lại', () {
+    final the = ThePhysics();
+    const goc = 15 * math.pi / 180;
+    final to = Bi(id: 0, cap: 9, x: 240, y: 580);
+    final nho = Bi(id: 1, cap: 0, x: 240 + 119.9 * math.sin(goc), y: 580 - 119.9 * math.cos(goc));
+    the.danhSach.addAll([to, nho]);
+    for (var i = 0; i < 240; i++) {
+      the.buoc();
     }
-    for (final (i, b) in the.danhSach.indexed) {
-      expect(math.max((b.x - truoc[i].$1).abs(), (b.y - truoc[i].$2).abs()), lessThan(1), reason: 'vật ${b.id} trôi');
-      expect(phanLoi(b.x, b.y, b.banKinh), lessThan(1e-6));
-    }
+    expect(nho.y, greaterThan(560));
   });
 
-  test('yDayKhung khớp chỗ vật thật sự nằm', () {
-    expect(yDayKhung(240, 20), chieuCaoBang - 20);
-    expect(phanLoi(20.5, yDayKhung(20.5, 20), 20), closeTo(0, 1e-6));
-    expect(yDayKhung(100, 100), chieuCaoBang - 100);
+  test('yDayKhung là tâm vật khi nằm trên đáy', () {
+    for (final v in dsVatPham) {
+      expect(phanLoi(240, yDayKhung(v.banKinh), v.banKinh), closeTo(0, 1e-9));
+    }
   });
 }

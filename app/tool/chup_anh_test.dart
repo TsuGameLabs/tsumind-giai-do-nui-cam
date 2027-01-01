@@ -1,6 +1,5 @@
 // Ảnh chụp app cho trang giới thiệu - KHÔNG phải test CI (nằm ngoài test/).
 // Dùng: flutter test --update-goldens tool/chup_anh_test.dart  -> tool/anh/*.png
-import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/man_phu.dart';
@@ -15,8 +14,6 @@ import 'phong_chup.dart';
 void main() {
   setUpAll(() async {
     await napPhong();
-    // Bộ phát âm thanh không có trong môi trường test.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers.global/events'), (_) async => null);
   });
 
   Future<void> moMan(WidgetTester t, Widget man, {bool toi = false, double chu = 1, Size co = const Size(1080, 2340), double dpr = 2.625}) async {

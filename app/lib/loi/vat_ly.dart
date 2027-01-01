@@ -1,8 +1,8 @@
 /// Vật lý hình tròn bước cố định - Dart thuần, tất định theo thứ tự xử lý.
 ///
 /// Mỗi vật là một đĩa đặc: có góc xoay, vận tốc góc và mô-men quán tính ½mr². Va chạm giải bằng xung lực: nảy theo chất liệu,
-/// ma sát Coulomb tại điểm chạm (sinh ra chuyển động lăn) và cản lăn. Lòng khung có hai góc đáy bo tròn nên vật rơi sát thành
-/// trượt theo góc bo rồi lăn ngược vào trong.
+/// ma sát Coulomb tại điểm chạm (sinh ra chuyển động lăn) và cản lăn. Lòng khung là hình chữ nhật
+/// góc vuông.
 library;
 
 import 'dart:math' as math;
@@ -32,6 +32,10 @@ const double _giayLon = 0.12;
 /// Thiếu bước này, phần dư của bộ giải va chạm làm vật bị kẹp giữa chồng tự xoay mãi tại chỗ.
 const double _dungYen = 1;
 const double _xoayTaiCho = 16;
+
+/// Quãng dời trong một bước (đơn vị) dưới mức này thì giữ nguyên chỗ, như ma sát nghỉ: chồng vật không trôi, không rung vì phần dư
+/// của bộ giải va chạm. Đà vẫn giữ, nên vật trên dốc đủ nghiêng (khoảng 15 độ) tích đà rồi lăn xuống như thường.
+const double _giuCho = 0.07;
 
 /// Dời ít hơn mức này (đơn vị, khoảng 1 điểm ảnh) trong cả cửa sổ xét thì mắt không thấy.
 const double _lechYen = 0.5;
@@ -120,14 +124,8 @@ class CapGop {
   final Bi a, b;
 }
 
-/// Tung độ thấp nhất mà tâm vật bán kính [r] tới được ở hoành độ [x] (đáy phẳng hoặc góc bo).
-double yDayKhung(double x, double r) {
-  final trong = boGocDay - r;
-  if (trong <= 0) return chieuCaoBang - r;
-  final lech = x < boGocDay ? boGocDay - x : (x > beRongBang - boGocDay ? x - (beRongBang - boGocDay) : 0.0);
-  if (lech <= 0) return chieuCaoBang - r;
-  return chieuCaoBang - boGocDay + math.sqrt(math.max(0, trong * trong - lech * lech));
-}
+/// Tung độ thấp nhất mà tâm vật bán kính [r] tới được. Lòng khung là hình chữ nhật góc vuông nên không phụ thuộc hoành độ.
+double yDayKhung(double r) => chieuCaoBang - r;
 
 class ThePhysics {
   ThePhysics();
@@ -188,6 +186,12 @@ class ThePhysics {
         b.vGoc *= 0.94;
       }
       final dx = b.x - b.xTruoc, dy = b.y - b.yTruoc;
+      if (b.tocLon == 0 && dx * dx + dy * dy < _giuCho * _giuCho) {
+        b.x = b.xTruoc;
+        b.y = b.yTruoc;
+        b.vGoc = 0;
+        continue;
+      }
       if (dx * dx + dy * dy < (_dungYen * dt) * (_dungYen * dt) && b.vGoc.abs() * b.banKinh < _xoayTaiCho) b.vGoc = 0;
       b.goc += b.vGoc * dt;
     }
@@ -250,24 +254,15 @@ class ThePhysics {
     b.vGoc += jl * ib;
   }
 
-  /// Giữ vật trong lòng khung: hai thành, đáy, hai góc đáy bo tròn và mép trên.
+  /// Giữ vật trong lòng khung: hai thành, đáy và mép trên.
   void _khung(Bi b) {
     final r = b.banKinh;
-    final trong = boGocDay - r;
-    if (trong > 0 && b.y > chieuCaoBang - boGocDay && (b.x < boGocDay || b.x > beRongBang - boGocDay)) {
-      final cx = b.x < boGocDay ? boGocDay : beRongBang - boGocDay;
-      const cy = chieuCaoBang - boGocDay;
-      final dx = cx - b.x, dy = cy - b.y;
-      final d = math.sqrt(dx * dx + dy * dy);
-      if (d > trong) _vaKhung(b, dx / d, dy / d, d - trong);
-      return;
-    }
     if (b.x < r) {
       _vaKhung(b, 1, 0, r - b.x);
     } else if (b.x > beRongBang - r) {
       _vaKhung(b, -1, 0, b.x - (beRongBang - r));
     }
-    if (b.y > chieuCaoBang - r) _vaKhung(b, 0, -1, b.y - (chieuCaoBang - r));
+    if (b.y > yDayKhung(r)) _vaKhung(b, 0, -1, b.y - yDayKhung(r));
     if (b.y < r) {
       b.y = r;
       if (b.vy < 0) b.vy = 0;
