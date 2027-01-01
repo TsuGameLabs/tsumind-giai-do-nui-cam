@@ -56,7 +56,7 @@
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
 - [x] Khung chơi vuông góc (hình và vật lý), hình vật phẩm dựng 3D, ba bài nhạc nền CC0 (chủ dự án yêu cầu 01/01/2027)
-- [ ] Thử bản đã sửa trên máy thật; dọn build
+- [x] Thử bản đã sửa trên máy thật 01/01/2027 (số đo ở `logs/STATE.md`); dọn build
 
 ## Quyết định đã tự chọn (chủ dự án ủy quyền 31/12/2026, có thể đảo lại)
 
