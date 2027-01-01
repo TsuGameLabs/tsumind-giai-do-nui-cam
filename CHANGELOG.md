@@ -10,6 +10,7 @@
 - Trò chơi đổi tên từ Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn, gồm cả mã sản phẩm và `applicationId` (ADR-0002).
 - Khung chơi vuông góc hoàn toàn, không còn bo góc, dễ căn vật vào sát góc.
 - Hình mười vật phẩm và vật vạn năng dựng lại bằng mô hình 3D.
+- Có bản mới khi đang giữa ván thì chờ hết ván mới yêu cầu cập nhật, tối đa 10 phút; hết hạn thì ghi kết quả ván dở rồi mới khoá.
 - Nhạc nền mới: ba bài phát nối nhau, nghỉ giữa bài, thay cho đoạn nhạc ngắn lặp mãi.
 
 ### Sửa
@@ -22,6 +23,7 @@
 - Chơi lâu không còn khựng khi hợp nhất: mọi vật vẽ bằng một lệnh từ một tấm ảnh chung, chữ điểm dựng một lần, nhạc nền không hỏi vị trí
   phát ở mỗi khung hình.
 - Mọi vật đã nằm yên thì trò chơi thôi vẽ cho tới lần chạm kế tiếp: máy đỡ nóng và đỡ tốn pin.
+- Kéo ngắm khi bảng đang yên mượt hơn: trò chơi vẽ liền mạch trong lúc kéo.
 - Vật bị kẹp giữa chồng không còn tự xoay mãi tại chỗ.
 - Vật va chạm, lăn, xoay, nảy và bám theo từng loại; chuyển động nội suy theo tần số màn hình. Hàng điểm không tràn ở màn hẹp.
 
