@@ -84,7 +84,8 @@ jobs:
         run: flutter test
 
       - name: Test chế độ khách, đăng nhập, ghép bản sao lưu (gói chung)
-        run: flutter test goi/tsumind_game_kit/test/tai_khoan_test.dart
+        working-directory: app/goi/tsumind_game_kit
+        run: flutter test test/tai_khoan_test.dart
 
       - name: Test cổng cập nhật (gói chung, APP_INTEGRITY.md 2.2, 2.3, 2.7)
         run: flutter test goi/tsumind_game_kit/test/cap_nhat_test.dart goi/tsumind_game_kit/test/mo_lai_test.dart goi/tsumind_game_kit/test/mo_ta_goi_cong_cu_test.dart
