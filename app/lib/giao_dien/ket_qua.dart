@@ -39,8 +39,8 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      children: [Text(nhan, style: tt.bodyLarge), Text(gt, style: tt.titleMedium)],
+                      // Khoảng cách nằm trong phần tử để hộp tính đủ bề rộng; `spacing` của Wrap không được tính.
+                      children: [Padding(padding: const EdgeInsets.only(right: 12), child: Text(nhan, style: tt.bodyLarge)), Text(gt, style: tt.titleMedium)],
                     ),
                   ),
                 ),

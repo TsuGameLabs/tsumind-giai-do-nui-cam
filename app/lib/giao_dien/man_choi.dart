@@ -185,6 +185,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     });
   }
 
+  /// Đã bấm Quay lại thì màn còn `mounted` tới hết hoạt ảnh thoát: không mở hộp nữa, kẻo hộp đè lên màn chính.
+  bool get _conMo => ModalRoute.of(context)?.isActive ?? false;
+
   Future<void> _ketThuc() async {
     final dv = DichVuGame.cua(context);
     // Ghi kết quả TRƯỚC khi chờ: cổng cập nhật có thể gỡ màn chơi ngay trong 700 ms này.
@@ -196,7 +199,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
     final hoa = await _vi!.thuongCuoiVan(diem);
     await cho;
-    if (!mounted) return;
+    if (!mounted || !_conMo) return;
     setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;
     final chon = await moKetQuaGiaiDo(
@@ -224,7 +227,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _moTamDung() async {
-    if (_dangMoHop || _van.ketThuc) return;
+    if (!mounted || !_conMo || _dangMoHop || _van.ketThuc) return;
     setState(() => _tamDung = true);
     _dangMoHop = true;
     unawaited(_am?.tatNen());

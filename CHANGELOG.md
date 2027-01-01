@@ -11,6 +11,7 @@
 
 ### Sửa
 - Bấm Quay lại giữa ván luôn mở hộp Tạm dừng; trước đây có thể thoát thẳng và mất ván.
+- Bấm Quay lại ngay lúc hết ván không còn làm hộp kết quả hiện đè lên màn chính.
 - Nhạc nền phát lại khi chơi tiếp sau lúc rời app ở hộp kết quả hoặc hướng dẫn.
 - Nút Nước Suối Núi Cấm tắt sáng ngay khi đã thả vật vạn năng; hộp kết quả không tràn ngang ở màn hẹp hoặc chữ lớn.
 - Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi, góc đáy bo tròn để vật lăn vào trong.

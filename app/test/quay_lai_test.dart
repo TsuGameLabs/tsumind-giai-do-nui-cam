@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 /// Mở màn chơi từ một màn khác để nút Quay lại có chỗ quay về.
-Future<void> moManChoi(WidgetTester t) async {
+Future<NoiLuuBoNho> moManChoi(WidgetTester t) async {
   final n = NoiLuuBoNho();
   CaiDat(n, thongTinGame.id).daXemHuongDan = true;
   await t.pumpWidget(UngDungGame(
@@ -21,6 +21,7 @@ Future<void> moManChoi(WidgetTester t) async {
   await t.tap(find.text('mở'));
   await t.pump();
   await t.pump(const Duration(milliseconds: 800));
+  return n;
 }
 
 void main() {
@@ -46,6 +47,44 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 800));
     expect(find.byType(ManChoi), findsNothing);
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('hết ván rồi bấm Quay lại ngay: không mở hộp kết quả trên màn trước', (t) async {
+    final n = await moManChoi(t);
+    // Kỷ lục được ghi ngay lúc hết ván, trước 700 ms chờ mở hộp kết quả.
+    bool het() => SoKyLuc(n, thongTinGame.id).tot(0) != null;
+    for (var i = 0; i < 3000 && !het(); i++) {
+      if (i % 6 == 0) await t.tap(find.byKey(const ValueKey('long-khung')));
+      await t.pump(const Duration(milliseconds: 48));
+    }
+    expect(het(), isTrue, reason: 'ván phải kết thúc trong vòng lặp');
+    expect(find.text('Chơi lại'), findsNothing);
+    await t.pump(const Duration(milliseconds: 450));
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byType(ManChoi), findsOneWidget, reason: 'hoạt ảnh thoát còn chạy khi hết 700 ms chờ');
+    await t.pump(const Duration(milliseconds: 800));
+    expect(find.text('Chơi lại'), findsNothing);
+    expect(find.text('mở'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('bấm Quay lại rồi rời app ngay: không mở Tạm dừng trên màn trước', (t) async {
+    await moManChoi(t);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 800));
+    expect(find.text('Tiếp tục'), findsNothing);
     await t.pump(const Duration(seconds: 5));
   });
 }
