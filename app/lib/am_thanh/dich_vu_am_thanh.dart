@@ -4,15 +4,18 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
-
-/// Trình phát không báo vị trí. Mặc định `audioplayers` hỏi vị trí phát qua kênh nền tảng ở MỖI khung hình suốt lúc đang phát:
-/// nhạc nền chạy cả ván nên tốn CPU cả ván, mà trò chơi không dùng tới vị trí.
-AudioPlayer taoTrinhPhat() => AudioPlayer()..positionUpdater = null;
 
 /// Nhạc nền phát lần lượt (nguồn và giấy phép: `NOTICE.md`). Nhiều bài khác nhau, xen khoảng lặng, để chơi lâu không thấy lặp.
 const List<String> baiNhacNen = ['nen_1.ogg', 'nen_2.ogg', 'nen_3.ogg'];
+
+/// Hiệu ứng trong gói, nạp sẵn khi mở màn chơi.
+const List<String> tenHieuUng = ['tha', 'gop', 'combo', 'thang', 'thua'];
+
+/// Kênh tới `AmThanh.kt`, xử lý ở LUỒNG NỀN. Không dùng `audioplayers`: gói đó gọi MediaPlayer/SoundPool ngay trên luồng giao diện,
+/// mỗi lệnh chiếm tới 55 ms trên máy tầm trung nên trò chơi khựng ở mỗi lần thả và gộp.
+const MethodChannel kenhAmThanh = MethodChannel('hop_nhat_hinh_tron/am_thanh');
 
 class AmThanhGame {
   /// [baiDau] chọn bài mở đầu; bỏ trống thì ngẫu nhiên để mỗi ván nghe một khác.
@@ -22,19 +25,27 @@ class AmThanhGame {
     final d = _kho.doc();
     _nhac = d['nhac'] as bool? ?? true;
     _hieuUng = d['hieu_ung'] as bool? ?? true;
+    _dangMo[_phien] = this;
+    kenhAmThanh.setMethodCallHandler((goi) async {
+      if (goi.method == 'hetBai') _dangMo[goi.arguments]?._hetBai();
+    });
   }
+
+  static int _phienKe = 0;
+  static final Map<int, AmThanhGame> _dangMo = {};
+
+  final int _phien = _phienKe++; // phía Android bỏ qua lệnh nhạc nền đến muộn của màn chơi cũ
 
   final Duration nghiGiuaBai;
   final KhoLuu _kho;
   late bool _nhac, _hieuUng;
-  final Map<String, AudioPlayer> _ho = {};
-  AudioPlayer? _nen;
   int _bai;
   bool _daNapBai = false;
   bool _muonNen = false; // ý muốn mới nhất: tắt nhạc trong lúc đang nạp thì nạp xong không được phát
   bool _daDong = false;
   Timer? _henBaiSau;
   Future<void> _viecNen = Future.value(); // các lệnh nhạc nền chạy nối tiếp, không chen vào giữa lúc đang nạp bài
+  Future<void>? _viecNapHieuUng;
   bool _loiHieuUng = false, _loiNen = false; // tách riêng: hiệu ứng hỏng không được kéo theo nhạc nền, và ngược lại
 
   bool get nhac => _nhac;
@@ -42,12 +53,9 @@ class AmThanhGame {
 
   Future<void> datNhac(bool v, {required bool choPhep}) async {
     _nhac = v;
+    // Bật/tắt trước, lưu sau: rời app đúng lúc đang ghi thì lệnh tắt vẫn là lệnh cuối.
+    await (v && choPhep ? batNen() : tatNen());
     await _luu();
-    if (v && choPhep) {
-      await batNen();
-    } else {
-      await tatNen();
-    }
   }
 
   Future<void> datHieuUng(bool v) async {
@@ -57,26 +65,25 @@ class AmThanhGame {
 
   Future<void> _luu() => _kho.ghi({'nhac': _nhac, 'hieu_ung': _hieuUng});
 
-  /// Phát hiệu ứng [ten] (tệp `assets/am_thanh/<ten>.wav`), [toc] đổi cao độ (combo tăng dần).
-  Future<void> phat(String ten, {double toc = 1, bool choPhep = true}) async {
-    if (!_hieuUng || !choPhep || _loiHieuUng) return;
+  /// Nạp sẵn mọi hiệu ứng lúc mở màn để lần phát đầu kêu ngay.
+  Future<void> chuanBi({bool choPhep = true}) async {
+    if (!_hieuUng || !choPhep || _loiHieuUng || _daDong) return;
     try {
-      // Mỗi hiệu ứng một player riêng, nạp nguồn MỘT lần rồi tua về đầu để phát lại.
-      // (Chế độ lowLatency/SoundPool nạp lại âm thanh ở mỗi lần phát và không giải phóng: rò rỉ bộ nhớ, càng chơi càng lag.)
-      var p = _ho[ten];
-      if (p == null) {
-        p = taoTrinhPhat();
-        _ho[ten] = p;
-        await p.setAudioContext(AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none)));
-        await p.setReleaseMode(ReleaseMode.stop);
-        await p.setVolume(0.8);
-        await p.setSource(AssetSource('am_thanh/$ten.wav'));
-      }
-      await p.setPlaybackRate(toc);
-      await p.seek(Duration.zero);
-      await p.resume();
+      await (_viecNapHieuUng ??= kenhAmThanh.invokeMethod('napHieuUng', [for (final t in tenHieuUng) '$t.wav']));
     } catch (_) {
       _loiHieuUng = true; // thiết bị/ môi trường không có âm thanh: tắt hẳn, không ảnh hưởng ván chơi
+    }
+  }
+
+  /// Phát hiệu ứng [ten] (tệp `assets/am_thanh/<ten>.wav`), [toc] đổi cao độ (combo tăng dần).
+  Future<void> phat(String ten, {double toc = 1, bool choPhep = true}) async {
+    if (!_hieuUng || !choPhep) return;
+    await chuanBi();
+    if (_loiHieuUng || _daDong) return;
+    try {
+      await kenhAmThanh.invokeMethod('hieuUng', {'tep': '$ten.wav', 'toc': toc, 'am': 0.8});
+    } catch (_) {
+      _loiHieuUng = true;
     }
   }
 
@@ -92,36 +99,26 @@ class AmThanhGame {
     await _dongBoNen();
   }
 
-  /// Đưa trình phát nhạc nền về đúng ý muốn mới nhất.
+  /// Đưa nhạc nền về đúng ý muốn mới nhất.
   Future<void> _dongBoNen() {
     _henBaiSau?.cancel();
     return _viecNen = _viecNen.then((_) async {
       if (_daDong) return;
       try {
         if (!_muonNen) {
-          await _nen?.pause(); // luôn dừng được, kể cả khi trước đó có lỗi
+          await kenhAmThanh.invokeMethod('dungNen', _phien); // luôn dừng được, kể cả khi trước đó có lỗi
           return;
         }
         if (_loiNen) return;
-        final n = _nen ?? await _taoNen();
         if (!_daNapBai) {
-          await n.setSource(AssetSource('am_thanh/${baiNhacNen[_bai]}'));
+          await kenhAmThanh.invokeMethod('napNen', {'phien': _phien, 'tep': baiNhacNen[_bai], 'am': 0.45});
           _daNapBai = true;
         }
-        if (_muonNen) await n.resume();
+        if (_muonNen) await kenhAmThanh.invokeMethod('phatNen', _phien);
       } catch (_) {
         _loiNen = true;
       }
     });
-  }
-
-  Future<AudioPlayer> _taoNen() async {
-    final n = _nen = taoTrinhPhat();
-    n.onPlayerComplete.listen((_) => _hetBai(), onError: (_) => _loiNen = true);
-    await n.setAudioContext(AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none)));
-    await n.setReleaseMode(ReleaseMode.stop);
-    await n.setVolume(0.45);
-    return n;
   }
 
   void _hetBai() {
@@ -131,18 +128,15 @@ class AmThanhGame {
     if (_muonNen && !_daDong) _henBaiSau = Timer(nghiGiuaBai, () => unawaited(_dongBoNen()));
   }
 
+  /// Rời màn chơi: đóng nhạc nền. Hiệu ứng đã nạp để lại cho ván sau, phía Android giải phóng khi đóng app.
   Future<void> giaiPhong() async {
     _muonNen = false;
     _daDong = true;
     _henBaiSau?.cancel();
+    _dangMo.remove(_phien);
     await _viecNen;
     try {
-      for (final p in _ho.values) {
-        await p.dispose();
-      }
-      await _nen?.dispose();
+      await kenhAmThanh.invokeMethod('dongNen', _phien);
     } catch (_) {}
-    _ho.clear();
-    _nen = null;
   }
 }

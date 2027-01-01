@@ -11,5 +11,5 @@
   - `app/assets/am_thanh/nen_1.ogg`: "Balance", Komiku / Loyalty Freak Music (album It's time for adventure vol 2), https://opengameart.org/node/82431
   - `app/assets/am_thanh/nen_2.ogg`: "Morning Sky", Centurion_of_war, https://opengameart.org/node/179462
   - `app/assets/am_thanh/nen_3.ogg`: "Asianoriental1", Tozan, https://opengameart.org/node/49507
-- Gói phụ thuộc mới: `audioplayers` (phát âm thanh từ tệp trong gói), `path_provider` + `share_plus` (lưu thẻ kết quả vào thư mục
+- Gói phụ thuộc mới: `path_provider` + `share_plus` (lưu thẻ kết quả vào thư mục
   tạm của app rồi mở bảng chia sẻ của hệ thống). Không gói nào gọi mạng trong cách dùng của game; giấy phép theo từng gói trên pub.dev.

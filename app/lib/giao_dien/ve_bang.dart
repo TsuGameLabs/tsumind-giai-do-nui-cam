@@ -17,11 +17,6 @@ class HieuUng {
   final String chu;
   final int cap;
   double tuoi = 0;
-
-  /// Chữ điểm (kể cả bóng mờ) chỉ dựng một lần; mỗi khung chỉ đổi vị trí và độ mờ.
-  ui.Image? anhChu;
-
-  void giaiPhong() => anhChu?.dispose();
 }
 
 class VeBang extends CustomPainter {
@@ -87,16 +82,7 @@ class VeBang extends CustomPainter {
         }
       }
       if (h.chu.isNotEmpty) {
-        final chu = h.anhChu ??= _anhChu(h.chu);
-        final rong = chu.width / _matDoNen, cao = chu.height / _matDoNen;
-        canvas.drawImageRect(
-          chu,
-          Rect.fromLTWH(0, 0, chu.width.toDouble(), chu.height.toDouble()),
-          Rect.fromLTWH(h.x - rong / 2, h.y - 14 - _leChu - t * 40, rong, cao),
-          Paint()
-            ..filterQuality = FilterQuality.medium
-            ..color = Color.fromARGB((255 * (1 - t)).round(), 255, 255, 255),
-        );
+        _veChu(canvas, h.chu, h.x, h.y - 14 - _leChu - t * 40, 1 - t);
       }
     }
     canvas.restore();
@@ -116,24 +102,73 @@ class VeBang extends CustomPainter {
         return rec.endRecording().toImageSync((beRongBang * _matDoNen).round(), (chieuCaoBang * _matDoNen).round());
       }();
 
-  static const double _leChu = 8;
+  static const double _leChu = 8, _coChu = 26;
+  static const String _kyTu = '0123456789+x ';
+  static ({ui.Image anh, List<double> rong, List<double> dau, double cao})? _khoChu;
 
-  static ui.Image _anhChu(String chu) {
-    final tp = TextPainter(
-      text: TextSpan(text: chu, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 26, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final rec = ui.PictureRecorder();
-    tp.paint(Canvas(rec)..scale(_matDoNen), const Offset(_leChu, _leChu));
-    final hinh = rec.endRecording();
-    final anh = hinh.toImageSync(((tp.width + 2 * _leChu) * _matDoNen).ceil(), ((tp.height + 2 * _leChu) * _matDoNen).ceil());
-    hinh.dispose();
-    tp.dispose();
-    return anh;
+  /// Mọi ký tự của chữ điểm, dựng MỘT lần: hàng trên là bóng mờ, hàng dưới là chữ. Dựng chữ mới ở mỗi lần gộp thì luồng vẽ phải nạp lại
+  /// bảng chữ, mất 7-15 ms đúng lúc bảng đang động.
+  static ({ui.Image anh, List<double> rong, List<double> dau, double cao}) _bangChu() => _khoChu ??= () {
+        final rec = ui.PictureRecorder();
+        final c = Canvas(rec)..scale(_matDoNen);
+        final rong = <double>[], dau = <double>[];
+        var x = 0.0, cao = 0.0;
+        for (final kt in _kyTu.split('')) {
+          dau.add(x);
+          for (final bong in [true, false]) {
+            final tp = TextPainter(
+              text: TextSpan(
+                text: kt,
+                style: TextStyle(
+                  color: bong ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
+                  fontSize: _coChu,
+                  fontWeight: FontWeight.w800,
+                  shadows: bong ? const [Shadow(blurRadius: 4, color: Color(0xCC000000))] : null,
+                ),
+              ),
+              textDirection: TextDirection.ltr,
+            )..layout();
+            cao = (tp.height + 2 * _leChu).ceilToDouble();
+            tp.paint(c, Offset(x + _leChu, _leChu + (bong ? 0 : cao)));
+            if (!bong) {
+              rong.add(tp.width);
+              x += (tp.width + 2 * _leChu).ceilToDouble();
+            }
+            tp.dispose();
+          }
+        }
+        final hinh = rec.endRecording();
+        final anh = hinh.toImageSync((x * _matDoNen).ceil(), (2 * cao * _matDoNen).ceil());
+        hinh.dispose();
+        return (anh: anh, rong: rong, dau: dau, cao: cao);
+      }();
+
+  /// Vẽ [chu] căn giữa theo [x], đỉnh ô chữ ở [y], bằng một lệnh.
+  static void _veChu(Canvas canvas, String chu, double x, double y, double doDuc) {
+    final b = _bangChu();
+    final so = [for (final kt in chu.split('')) _kyTu.indexOf(kt)];
+    assert(!so.contains(-1), 'Thiếu ký tự trong bảng chữ điểm: $chu');
+    final tong = so.fold(0.0, (s, i) => s + b.rong[i]);
+    final viTri = <RSTransform>[], nguon = <Rect>[];
+    // Hết hàng bóng mới tới hàng chữ, để bóng của ký tự sau không đè lên ký tự trước.
+    for (final hang in [0, 1]) {
+      var px = x - tong / 2 - _leChu;
+      for (final i in so) {
+        viTri.add(RSTransform(1 / _matDoNen, 0, px, y));
+        nguon.add(Rect.fromLTWH(b.dau[i] * _matDoNen, hang * b.cao * _matDoNen, (b.rong[i] + 2 * _leChu) * _matDoNen, b.cao * _matDoNen));
+        px += b.rong[i];
+      }
+    }
+    canvas.drawAtlas(b.anh, viTri, nguon, null, null, null, Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255));
   }
 
-  /// Dựng trước nền để khung đầu không khựng.
-  static void chuanBi() => _anhNen();
+  /// Dựng trước nền và bảng chữ điểm để khung đầu và lần gộp đầu không khựng.
+  static void chuanBi() {
+    _anhNen();
+    _bangChu();
+  }
 
   static void _nen(Canvas canvas) {
     canvas.drawRect(_khung, Paint()

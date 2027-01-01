@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -75,6 +76,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _vi = ViHoa(dv.noi);
     _am = AmThanhGame(dv.noi);
     unawaited(_am!.batNen(choPhep: dv.caiDat.amThanh));
+    unawaited(_am!.chuanBi(choPhep: dv.caiDat.amThanh));
     _hoaHienThi = _vi!.hoa;
     if (_vi!.thuongNgayConKhong(DateTime.now())) {
       unawaited(_vi!.nhanThuongNgay(DateTime.now()).then((n) {
@@ -178,11 +180,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     for (final h in _hieuUng) {
       h.tuoi += dt;
     }
-    _hieuUng.removeWhere((h) {
-      final het = h.tuoi > 0.7;
-      if (het) h.giaiPhong();
-      return het;
-    });
+    _hieuUng.removeWhere((h) => h.tuoi > 0.7);
     _tick.value++;
     if (_van.diem != _diemCu || _van.capKe != _capKeCu || _van.vanNangDangCam != _vanNangCu) {
       _vanNangCu = _van.vanNangDangCam;
@@ -201,9 +199,6 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   void dispose() {
     _ticker.dispose();
     unawaited(_am?.giaiPhong());
-    for (final h in _hieuUng) {
-      h.giaiPhong();
-    }
     _tick.dispose();
     _soLieu.dispose();
     super.dispose();
@@ -211,9 +206,6 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   void _batDauLai() {
     _batLaiNhac();
-    for (final h in _hieuUng) {
-      h.giaiPhong();
-    }
     setState(() {
       _van = VanChoi();
       _hieuUng.clear();
@@ -413,7 +405,14 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                              CustomPaint(
+                                painter: _NapChuSo(
+                                  kieu: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
+                                  coChu: MediaQuery.textScalerOf(context),
+                                  matDoMan: MediaQuery.devicePixelRatioOf(context),
+                                ),
+                                child: OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                              ),
                               OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
                               OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
                               _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
@@ -564,6 +563,46 @@ class _VeNho extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _VeNho old) => old.cap != cap;
+}
+
+/// Nạp sẵn mười chữ số của ô Điểm vào bảng chữ của bộ vẽ, ở đúng tỉ lệ đang hiện và bốn vị trí lẻ của điểm ảnh mà bộ vẽ phân biệt. Chữ số
+/// gặp lần đầu giữa ván buộc bộ vẽ nới bảng chữ, mất tới 15 ms đúng lúc vật vừa gộp. Vẽ MỘT lần ra ảnh riêng, không vẽ gì lên màn: mọi
+/// thứ để trong cảnh đều bị vẽ lại ở mỗi khung.
+class _NapChuSo extends CustomPainter {
+  _NapChuSo({required this.kieu, required this.coChu, required this.matDoMan});
+  final TextStyle? kieu;
+  final TextScaler coChu;
+  final double matDoMan;
+
+  static (TextStyle?, TextScaler, double)? _daNap;
+  static ui.Image? _anh; // giữ lại tới lần nạp sau để luồng vẽ kịp dựng
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tiLe = canvas.getTransform()[0] * matDoMan; // gồm cả mức co của FittedBox
+    final khoa = (kieu, coChu, tiLe);
+    if (_daNap == khoa) return;
+    _daNap = khoa;
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec)..scale(tiLe);
+    var rong = 0.0, cao = 0.0;
+    for (var so = 0; so < 10; so++) {
+      final tp = TextPainter(text: TextSpan(text: '$so', style: kieu), textScaler: coChu, textDirection: TextDirection.ltr)..layout();
+      for (var nac = 0; nac < 4; nac++) {
+        tp.paint(c, Offset(((rong * tiLe).floor() + nac / 4) / tiLe, 0));
+        rong += tp.width + 1;
+      }
+      cao = tp.height;
+      tp.dispose();
+    }
+    final hinh = rec.endRecording();
+    _anh?.dispose();
+    _anh = hinh.toImageSync((rong * tiLe).ceil(), (cao * tiLe).ceil());
+    hinh.dispose();
+  }
+
+  @override
+  bool shouldRepaint(covariant _NapChuSo old) => old.kieu != kieu || old.coChu != coChu || old.matDoMan != matDoMan;
 }
 
 class _NutHoTro extends StatelessWidget {
