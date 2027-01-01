@@ -53,7 +53,7 @@ class AmThanh(private val boiCanh: Context, kenhNhi: BinaryMessenger) : MethodCh
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(loai).build()
 
     private fun mo(tep: String): AssetFileDescriptor =
-        boiCanh.assets.openFd(FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("assets/am_thanh/$tep"))
+        boiCanh.assets.openFd(FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(tep))
 
     private fun napHieuUng(cacTep: List<String>) {
         val ho = hieuUng ?: SoundPool.Builder().setMaxStreams(4)

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/vat_pham.dart';
 import 've_vat.dart';
@@ -30,12 +31,12 @@ Future<ui.Image> veTheKetQua({required int diem, required int sao, required int 
     tp.paint(c, Offset((w - tp.width) / 2, y));
   }
 
-  chu('Hợp Nhất Hình Tròn', 90, 76, d: FontWeight.w900);
+  chu(dich('Hợp Nhất Hình Tròn', 'Dew to Peak'), 90, 76, d: FontWeight.w900);
   veVat(c, capCaoNhat.clamp(0, dsVatPham.length - 1), const Offset(w / 2, 470), 220);
-  chu(dsVatPham[capCaoNhat.clamp(0, dsVatPham.length - 1)].ten, 710, 56);
-  chu('$diem điểm', 810, 120, d: FontWeight.w900, mau: const Color(0xFF9A3412));
+  chu(dsVatPham[capCaoNhat.clamp(0, dsVatPham.length - 1)].tenHienThi, 710, 56);
+  chu(dich('$diem điểm', '$diem points'), 810, 120, d: FontWeight.w900, mau: const Color(0xFF9A3412));
   chu('${'★' * sao}${'☆' * (3 - sao)}', 970, 110, mau: const Color(0xFFD99A00));
-  chu('$soLanGop lần hợp nhất', 1120, 48);
+  chu(dich('$soLanGop lần hợp nhất', '$soLanGop merges'), 1120, 48);
   chu('TsuMIND', 1240, 40, mau: const Color(0xFF7A4B26));
   return rec.endRecording().toImage(w.toInt(), h.toInt());
 }
@@ -49,5 +50,5 @@ Future<void> chiaSeTheKetQua({required int diem, required int sao, required int 
   final dir = await getTemporaryDirectory();
   final f = File('${dir.path}/the-ket-qua.png');
   await f.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: 'Hợp Nhất Hình Tròn: $diem điểm'));
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: dich('Hợp Nhất Hình Tròn: $diem điểm', 'Dew to Peak: $diem points')));
 }

@@ -86,7 +86,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       unawaited(_vi!.nhanThuongNgay(DateTime.now()).then((n) {
         if (!mounted || n == 0) return;
         setState(() => _hoaHienThi = _vi!.hoa);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Quà hằng ngày: +$n Hoa Núi')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(dich('Quà hằng ngày: +$n Hoa Núi', 'Daily gift: +$n Blossoms'))));
       }));
     }
     if (!dv.caiDat.daXemHuongDan) {
@@ -267,10 +267,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       soLanGop: _van.soLanGop,
       kyLucMoi: moi,
       soLieu: [
-        ('Điểm', '$diem'),
-        ('Vật cao nhất', dsVatPham[_van.capCaoNhat].ten),
-        ('Số lần hợp nhất', '${_van.soLanGop}'),
-        ('Hoa Núi nhận được', '+$hoa'),
+        (dich('Điểm', 'Score'), '$diem'),
+        (dich('Vật cao nhất', 'Biggest item'), dsVatPham[_van.capCaoNhat].tenHienThi),
+        (dich('Số lần hợp nhất', 'Merges'), '${_van.soLanGop}'),
+        (dich('Hoa Núi nhận được', 'Blossoms earned'), '+$hoa'),
       ],
     );
     _dangMoHop = false;
@@ -333,13 +333,13 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   void _hetLuot() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Đã dùng hết $gioiHanVatPhamMoiVan lần vật hỗ trợ của ván này.')));
+      ..showSnackBar(SnackBar(content: Text(dich('Đã dùng hết $gioiHanVatPhamMoiVan lần vật hỗ trợ của ván này.', 'You have used all $gioiHanVatPhamMoiVan boosters for this round.'))));
   }
 
   void _thieuHoa() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Hết Hoa Núi. Chơi tiếp để kiếm thêm nhé!')));
+      ..showSnackBar(SnackBar(content: Text(dich('Hết Hoa Núi. Chơi tiếp để kiếm thêm nhé!', 'Out of Blossoms. Keep playing to earn more!'))));
   }
 
   Future<void> _chamBang(Offset viTri, double k) async {
@@ -400,23 +400,23 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
         child: Scaffold(
           appBar: AppBar(
             // Máy hẹp chỉ còn khoảng 128 dp cạnh ba nút: co chữ thay vì cắt thành "…".
-            title: const FittedBox(fit: BoxFit.scaleDown, child: Text('Hợp Nhất Hình Tròn')),
+            title: FittedBox(fit: BoxFit.scaleDown, child: Text(dich('Hợp Nhất Hình Tròn', 'Dew to Peak'))),
             actions: [
               IconButton(
-                tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',
+                tooltip: _am?.nhac ?? true ? dich('Tắt nhạc nền', 'Turn music off') : dich('Bật nhạc nền', 'Turn music on'),
                 // Đổi biểu tượng ngay, không chờ nạp bài.
                 onPressed: () => setState(() => unawaited(_am?.datNhac(!(_am?.nhac ?? true), choPhep: dv.caiDat.amThanh))),
                 icon: Icon(_am?.nhac ?? true ? Icons.music_note_rounded : Icons.music_off_rounded),
               ),
               IconButton(
-                tooltip: _am?.hieuUng ?? true ? 'Tắt âm hiệu ứng' : 'Bật âm hiệu ứng',
+                tooltip: _am?.hieuUng ?? true ? dich('Tắt âm hiệu ứng', 'Turn sound effects off') : dich('Bật âm hiệu ứng', 'Turn sound effects on'),
                 onPressed: () async {
                   await _am?.datHieuUng(!(_am?.hieuUng ?? true));
                   if (mounted) setState(() {});
                 },
                 icon: Icon(_am?.hieuUng ?? true ? Icons.volume_up_rounded : Icons.volume_off_rounded),
               ),
-              IconButton(tooltip: 'Tạm dừng', onPressed: _van.ketThuc ? null : _moTamDung, icon: const Icon(Icons.pause_rounded)),
+              IconButton(tooltip: dich('Tạm dừng', 'Pause'), onPressed: _van.ketThuc ? null : _moTamDung, icon: const Icon(Icons.pause_rounded)),
             ],
           ),
           body: SafeArea(
@@ -441,10 +441,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                                   coChu: MediaQuery.textScalerOf(context),
                                   matDoMan: MediaQuery.devicePixelRatioOf(context),
                                 ),
-                                child: OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                                child: OSoLieu(nhan: dich('Điểm', 'Score'), giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
                               ),
-                              OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
-                              OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
+                              OSoLieu(nhan: dich('Kỷ lục', 'Best'), giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
+                              OSoLieu(nhan: dich('Hoa Núi', 'Blossoms'), giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
                               _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
                             ],
                           ),
@@ -532,22 +532,22 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                         valueListenable: _soLieu,
                         builder: (context, _, _) => _NutHoTro(
                           bieuTuong: Icons.water_drop_rounded,
-                          ten: 'Nước Suối Núi Cấm',
-                          mo: 'Vật kế tiếp hợp nhất được với mọi vật',
+                          ten: dich('Nước Suối Núi Cấm', 'Mountain Spring'),
+                          mo: dich('Vật kế tiếp hợp nhất được với mọi vật', 'Your next item merges with anything'),
                           dangDung: _van.vanNangDangCam,
                           khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
                         ),
                       ),
                       _NutHoTro(
                         bieuTuong: Icons.air_rounded,
-                        ten: 'Gió Bảy Núi',
-                        mo: 'Đổi vật đang cầm sang vật khác',
+                        ten: dich('Gió Bảy Núi', 'Valley Wind'),
+                        mo: dich('Đổi vật đang cầm sang vật khác', 'Swap the item you are holding'),
                         khiCham: () => _dungVatPham(_VatPhamHoTro.doi),
                       ),
                       _NutHoTro(
                         bieuTuong: Icons.hardware_rounded,
-                        ten: 'Gậy Tre',
-                        mo: 'Chạm một vật trên bảng để gỡ bỏ',
+                        ten: dich('Gậy Tre', 'Bamboo Pole'),
+                        mo: dich('Chạm một vật trên bảng để gỡ bỏ', 'Tap an item on the board to remove it'),
                         dangDung: _dangXoa,
                         khiCham: () => _dungVatPham(_VatPhamHoTro.xoa),
                       ),
@@ -571,12 +571,12 @@ class _TiepTheo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Vật kế tiếp: ${dsVatPham[cap].ten}',
+      label: dich('Vật kế tiếp: ${dsVatPham[cap].ten}', 'Next item: ${dsVatPham[cap].tenHienThi}'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(width: 34, height: 34, child: CustomPaint(painter: _VeNho(cap))),
-          Text('Kế tiếp', style: ten),
+          Text(dich('Kế tiếp', 'Next'), style: ten),
         ],
       ),
     );
@@ -648,9 +648,9 @@ class _NutHoTro extends StatelessWidget {
     final mau = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: '$ten, giá $giaVatPham Hoa Núi. $mo',
+      label: dich('$ten, giá $giaVatPham Hoa Núi. $mo', '$ten, costs $giaVatPham Blossoms. $mo'),
       child: Tooltip(
-        message: '$ten · $giaVatPham Hoa\n$mo',
+        message: dich('$ten · $giaVatPham Hoa\n$mo', '$ten · $giaVatPham Blossoms\n$mo'),
         child: InkWell(
           onTap: khiCham,
           borderRadius: BorderRadius.circular(16),
@@ -666,7 +666,7 @@ class _NutHoTro extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(bieuTuong, color: mau.primary),
-                Text('$giaVatPham Hoa', style: Theme.of(context).textTheme.labelSmall),
+                Text(dich('$giaVatPham Hoa', '$giaVatPham Blossoms'), style: Theme.of(context).textTheme.labelSmall),
               ],
             ),
           ),
@@ -689,7 +689,7 @@ class _ThanhSao extends StatelessWidget {
     final ti = sao >= 3 ? 1.0 : ((diem - tu) / (den - tu)).clamp(0.0, 1.0);
     final mau = Theme.of(context).colorScheme;
     return Semantics(
-      label: sao >= 3 ? 'Đã đạt 3 sao' : 'Tiến tới sao ${sao + 1}: $diem trên $den điểm',
+      label: sao >= 3 ? dich('Đã đạt 3 sao', '3 stars reached') : dich('Tiến tới sao ${sao + 1}: $diem trên $den điểm', 'Progress to star ${sao + 1}: $diem of $den points'),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
         child: Row(

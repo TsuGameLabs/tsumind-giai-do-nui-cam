@@ -29,9 +29,9 @@ void main() {
         switch (goi.method) {
           case 'napNen':
             phien = (ts as Map)['phien'] as int;
-            nhatKy.add(ts['tep'] as String);
+            nhatKy.add((ts['tep'] as String).split('assets/am_thanh/').last);
           case 'hieuUng':
-            nhatKy.add('${(ts as Map)['tep']} x${ts['toc']}');
+            nhatKy.add('${((ts as Map)['tep'] as String).split('assets/am_thanh/').last} x${ts['toc']}');
           default:
             nhatKy.add(goi.method);
         }

@@ -2,6 +2,7 @@
 library;
 
 export 'src/am_thanh.dart';
+export 'src/ban_phat_hanh.dart';
 export 'src/cap_nhat/ban_ke.dart';
 export 'src/cap_nhat/chu_ky.dart' show LoiBanKe;
 export 'src/cap_nhat/nguon.dart';
@@ -19,3 +20,7 @@ export 'src/ky_luc.dart';
 export 'src/man_hinh.dart';
 export 'src/nen_tang.dart';
 export 'src/ung_dung.dart';
+export 'src/tai_khoan/ban_sao_luu.dart';
+export 'src/tai_khoan/kho_dam_may.dart';
+export 'src/tai_khoan/man_tai_khoan.dart';
+export 'src/tai_khoan/phien_choi.dart';

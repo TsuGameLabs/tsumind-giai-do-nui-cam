@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'am_thanh.dart';
+import 'ban_phat_hanh.dart';
 import 'cai_dat.dart';
 import 'cap_nhat/cong.dart';
 import 'cap_nhat/man_khoa.dart';
@@ -11,6 +12,8 @@ import 'chu_de.dart';
 import 'kho_luu.dart';
 import 'ky_luc.dart';
 import 'nen_tang.dart';
+import 'tai_khoan/man_tai_khoan.dart';
+import 'tai_khoan/phien_choi.dart';
 
 /// Thông tin cố định của một game, dùng cho màn mở đầu, giới thiệu, hướng dẫn.
 class ThongTinGame {
@@ -44,12 +47,15 @@ class ThongTinGame {
 
 /// Dịch vụ dùng chung của một game, truyền xuống cây widget.
 class DichVuGame extends InheritedWidget {
-  const DichVuGame({super.key, required this.thongTin, required this.caiDat, required this.kyLuc, required this.noi, required super.child});
+  const DichVuGame({super.key, required this.thongTin, required this.caiDat, required this.kyLuc, required this.noi, this.phien, required super.child});
 
   final ThongTinGame thongTin;
   final CaiDat caiDat;
   final SoKyLuc kyLuc;
   final NoiLuu noi;
+
+  /// Chỉ có ở trò chơi đã được duyệt đăng nhập (ADR-0070 mục 4, ADR-0072).
+  final PhienChoi? phien;
 
   PhanHoi get phanHoi => PhanHoi(caiDat);
 
@@ -60,7 +66,7 @@ class DichVuGame extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(DichVuGame old) => false;
+  bool updateShouldNotify(DichVuGame old) => old.kyLuc != kyLuc || old.noi != noi;
 }
 
 /// Khởi động một app game: mở kho lưu, khoá hướng dọc mặc định (trên điện thoại), dựng MaterialApp theo chủ đề TsuMIND.
@@ -70,6 +76,7 @@ Future<void> chayGame({
   List<DeviceOrientation> huong = const [DeviceOrientation.portraitUp],
   NoiLuu? noi,
   CongCapNhat? cong,
+  PhienChoi Function(NoiLuu)? phien,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!laWindows) {
@@ -78,23 +85,28 @@ Future<void> chayGame({
   }
   AmThanh.nap();
   final n = noi ?? await NoiLuuSharedPreferences.mo();
+  final p = phien?.call(n);
+  // Bản quốc tế do Google Play cài và cập nhật: Play cấm app tự tải APK nên không dựng cổng.
   // Cổng cập nhật chỉ chạy ở app thật (chayGame); test dựng UngDungGame thẳng nên không gọi mạng.
   runApp(
     UngDungGame(
       thongTin: thongTin,
       noi: n,
       manDau: manDau,
-      cong: cong ?? CongCapNhat(sanPham: thongTin.id, phienBan: thongTin.phienBan, kho: n),
+      cong: banQuocTe ? null : cong ?? CongCapNhat(sanPham: thongTin.id, phienBan: thongTin.phienBan, kho: n),
+      phien: p,
     ),
   );
+  if (p != null) unawaited(p.moApp());
 }
 
 class UngDungGame extends StatefulWidget {
-  const UngDungGame({super.key, required this.thongTin, required this.noi, required this.manDau, this.cong});
+  const UngDungGame({super.key, required this.thongTin, required this.noi, required this.manDau, this.cong, this.phien});
   final ThongTinGame thongTin;
   final NoiLuu noi;
   final Widget Function(BuildContext) manDau;
   final CongCapNhat? cong;
+  final PhienChoi? phien;
 
   @override
   State<UngDungGame> createState() => _UngDungGameState();
@@ -102,8 +114,39 @@ class UngDungGame extends StatefulWidget {
 
 class _UngDungGameState extends State<UngDungGame> {
   late final CaiDat _caiDat = CaiDat(widget.noi, widget.thongTin.id);
-  late final SoKyLuc _kyLuc = SoKyLuc(widget.noi, widget.thongTin.id);
+  late NoiLuu _noi;
+  late SoKyLuc _kyLuc;
+  int? _doi;
+  LoiVao? _loiVao;
   final _dieuHuong = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _napDichVu();
+    widget.phien?.addListener(_khiPhienDoi);
+  }
+
+  @override
+  void dispose() {
+    widget.phien?.removeListener(_khiPhienDoi);
+    super.dispose();
+  }
+
+  void _napDichVu() {
+    final p = widget.phien;
+    _noi = p?.noi ?? widget.noi;
+    _kyLuc = SoKyLuc(_noi, widget.thongTin.id, coTaiKhoan: p?.coTaiKhoan ?? false);
+    _doi = p?.doi;
+    _loiVao = p?.loiVao;
+  }
+
+  void _khiPhienDoi() {
+    final p = widget.phien!;
+    if (p.doi == _doi && p.loiVao == _loiVao) return;
+    if (p.loiVao == LoiVao.chuaChon) _dieuHuong.currentState?.popUntil((r) => r.isFirst);
+    setState(_napDichVu);
+  }
 
   /// Trên Windows, Esc có đúng nghĩa của nút Quay lại trên điện thoại: đóng hộp thoại, về màn trước, hoặc tạm dừng khi đang chơi.
   Widget _vo(Widget con) {
@@ -123,7 +166,8 @@ class _UngDungGameState extends State<UngDungGame> {
       thongTin: widget.thongTin,
       caiDat: _caiDat,
       kyLuc: _kyLuc,
-      noi: widget.noi,
+      noi: _noi,
+      phien: widget.phien,
       child: ListenableBuilder(
         listenable: _caiDat,
         builder: (context, _) => MaterialApp(
@@ -136,14 +180,14 @@ class _UngDungGameState extends State<UngDungGame> {
             CheDoSang.sang => ThemeMode.light,
             CheDoSang.toi => ThemeMode.dark,
           },
-          locale: const Locale('vi'),
-          supportedLocales: const [Locale('vi')],
+          locale: const Locale(banQuocTe ? 'en' : 'vi'),
+          supportedLocales: const [Locale(banQuocTe ? 'en' : 'vi')],
           // Một locale duy nhất, không dò ngôn ngữ máy (ADR-0021). `GlobalMaterialLocalizations.delegates` của material_ui
           // đã gồm chuỗi Material, Cupertino, Widgets.
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           navigatorKey: _dieuHuong,
           builder: (context, child) => _vo(child!),
-          home: Builder(builder: widget.manDau),
+          home: _loiVao == LoiVao.chuaChon ? const ManChonLoiVao() : Builder(builder: widget.manDau),
         ),
       ),
     );
