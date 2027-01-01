@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart' show Listenable;
 
 import '../loi/van_choi.dart';
-import '../loi/vat_ly.dart' show yDayKhung;
+import '../loi/vat_ly.dart' show Bi, yDayKhung;
 import '../loi/vat_pham.dart';
 import 've_vat.dart';
 
@@ -16,7 +16,11 @@ class HieuUng {
   final String chu;
   final int cap;
   double tuoi = 0;
-  TextPainter? vanBan;
+
+  /// Chữ điểm (kể cả bóng mờ) chỉ dựng một lần; mỗi khung chỉ đổi vị trí và độ mờ.
+  ui.Image? anhChu;
+
+  void giaiPhong() => anhChu?.dispose();
 }
 
 class VeBang extends CustomPainter {
@@ -38,14 +42,18 @@ class VeBang extends CustomPainter {
     _vach(canvas);
     // Nội suy giữa hai bước vật lý: màn 90 Hz không chia hết cho 120 bước/giây, vẽ thẳng vị trí mới sẽ giật nhẹ.
     final f = van.phanBuoc;
+    final lo = LoVat(van.bi.length);
     for (final b in van.bi) {
-      final tam = Offset(b.xTruoc + (b.x - b.xTruoc) * f, b.yTruoc + (b.y - b.yTruoc) * f);
-      veVatNhanh(canvas, b.cap, tam, b.banKinh, vanNang: b.vanNang, goc: giamChuyenDong ? 0 : b.gocTruoc + (b.goc - b.gocTruoc) * f);
-      if (dangXoa) {
-        canvas.drawCircle(tam, b.banKinh - 1, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = const Color(0xAAFFFFFF));
+      lo.them(b.cap, _tam(b, f), b.banKinh, vanNang: b.vanNang, goc: giamChuyenDong ? 0 : b.gocTruoc + (b.goc - b.gocTruoc) * f);
+    }
+    lo.ve(canvas);
+    if (dangXoa) {
+      final vien = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = const Color(0xAAFFFFFF);
+      for (final b in van.bi) {
+        canvas.drawCircle(_tam(b, f), b.banKinh - 1, vien);
       }
     }
     _ngam(canvas);
@@ -71,18 +79,22 @@ class VeBang extends CustomPainter {
         }
       }
       if (h.chu.isNotEmpty) {
-        final tp = h.vanBan ??= TextPainter(
-          text: TextSpan(text: h.chu, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 26, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        final goc = Offset(h.x - tp.width / 2, h.y - 14 - t * 40);
-        canvas.saveLayer(goc & Size(tp.width, tp.height), Paint()..color = Color.fromARGB((255 * (1 - t)).round(), 255, 255, 255));
-        tp.paint(canvas, goc);
-        canvas.restore();
+        final chu = h.anhChu ??= _anhChu(h.chu);
+        final rong = chu.width / _matDoNen, cao = chu.height / _matDoNen;
+        canvas.drawImageRect(
+          chu,
+          Rect.fromLTWH(0, 0, chu.width.toDouble(), chu.height.toDouble()),
+          Rect.fromLTWH(h.x - rong / 2, h.y - 14 - _leChu - t * 40, rong, cao),
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Color.fromARGB((255 * (1 - t)).round(), 255, 255, 255),
+        );
       }
     }
     canvas.restore();
   }
+
+  static Offset _tam(Bi b, double f) => Offset(b.xTruoc + (b.x - b.xTruoc) * f, b.yTruoc + (b.y - b.yTruoc) * f);
 
   static const Rect _khung = Rect.fromLTWH(0, 0, beRongBang, chieuCaoBang);
   static const double _matDoNen = 2;
@@ -95,6 +107,28 @@ class VeBang extends CustomPainter {
         _nen(Canvas(rec)..scale(_matDoNen));
         return rec.endRecording().toImageSync((beRongBang * _matDoNen).round(), (chieuCaoBang * _matDoNen).round());
       }();
+
+  static const double _leChu = 8;
+
+  static ui.Image _anhChu(String chu) {
+    final tp = TextPainter(
+      text: TextSpan(text: chu, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 26, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 4, color: Color(0xCC000000))])),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final rec = ui.PictureRecorder();
+    tp.paint(Canvas(rec)..scale(_matDoNen), const Offset(_leChu, _leChu));
+    final hinh = rec.endRecording();
+    final anh = hinh.toImageSync(((tp.width + 2 * _leChu) * _matDoNen).ceil(), ((tp.height + 2 * _leChu) * _matDoNen).ceil());
+    hinh.dispose();
+    tp.dispose();
+    return anh;
+  }
+
+  /// Dựng trước nền và ảnh vật để khung đầu và lần đầu gặp mỗi cấp không khựng.
+  static void chuanBi() {
+    _anhNen();
+    chuanBiAnhVat();
+  }
 
   static void _nen(Canvas canvas) {
     canvas.drawRect(_khung, Paint()

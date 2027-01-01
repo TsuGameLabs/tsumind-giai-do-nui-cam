@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/painting.dart' show Alignment, RadialGradient;
@@ -224,7 +225,7 @@ void _la(Canvas canvas, Offset goc, double dai, double goi, Paint p) {
 
 void _veVanNang(Canvas canvas, Offset c, double r) {
   final p = Paint()
-    ..shader = Gradient.sweep(c, const [Color(0xFF6FD3FF), Color(0xFFB69CFF), Color(0xFFFF9CD2), Color(0xFFFFE08A), Color(0xFF6FD3FF)])
+    ..shader = Gradient.sweep(c, const [Color(0xFF6FD3FF), Color(0xFFB69CFF), Color(0xFFFF9CD2), Color(0xFFFFE08A), Color(0xFF6FD3FF)], const [0, 0.25, 0.5, 0.75, 1])
     ..style = PaintingStyle.fill;
   canvas.drawCircle(c, r, p);
   canvas.drawCircle(c, r * 0.55, Paint()..color = const Color(0xCCFFFFFF));
@@ -240,56 +241,127 @@ void _veVanNang(Canvas canvas, Offset c, double r) {
   canvas.drawPath(g, Paint()..color = const Color(0xFF2F77B5));
 }
 
-// ---- Bộ nhớ đệm ảnh vật phẩm ----
-// Vẽ gradient + clipPath cho từng vật mỗi khung là nặng khi bảng đầy (càng nhiều vật càng chậm).
-// Mỗi (cấp, vạn năng) chỉ vẽ MỘT lần ra ảnh, sau đó mỗi khung chỉ drawImageRect.
+// ---- Tấm ảnh chung của mọi vật phẩm ----
+// Vẽ gradient + clipPath cho từng vật mỗi khung là nặng khi bảng đầy (càng nhiều vật càng chậm). Mọi vật được vẽ MỘT lần vào
+// một tấm ảnh chung, rồi mỗi khung cả bảng chỉ là một lệnh vẽ. Dựng sẵn khi mở màn: nếu đợi tới lúc một cấp xuất hiện lần đầu
+// thì khung đó bị khựng.
 
 const double _matDoAnh = 2.6; // điểm ảnh trên một đơn vị bảng
 const double _le = 2; // lề đơn vị bảng quanh vật
-final Map<int, Image> _khoAnh = {};
+const int _rongTam = 2048;
 
-Image _anhVat(int cap, bool vanNang) {
-  return _khoAnh.putIfAbsent(cap * 2 + (vanNang ? 1 : 0), () {
-    final r = dsVatPham[cap].banKinh;
-    final canh = ((r + _le) * 2 * _matDoAnh).ceil();
-    final rec = PictureRecorder();
-    final cv = Canvas(rec);
-    cv.scale(_matDoAnh);
-    _veThan(cv, cap, Offset(r + _le, r + _le), r, vanNang);
-    return rec.endRecording().toImageSync(canh, canh);
-  });
+/// Một vật trong tấm ảnh: ô thân (xoay theo vật) và ô ánh sáng (đứng yên) cùng cỡ.
+class _OVat {
+  const _OVat(this.than, this.sang);
+  final Rect than, sang;
+
+  /// Khoảng từ góc ô tới tâm vật, tính bằng điểm ảnh.
+  double get tam => than.width / 2;
 }
 
-/// Một ảnh ánh sáng dùng chung cho mọi vật (co giãn theo bán kính).
-const double _rAnhSang = 100;
-Image? _khoAnhSang;
+class _TamAnh {
+  _TamAnh(this.anh, this.o);
+  final Image anh;
 
-Image _anhAnhSang() => _khoAnhSang ??= () {
-      final canh = ((_rAnhSang + _le) * 2 * _matDoAnh).ceil();
-      final rec = PictureRecorder();
-      final cv = Canvas(rec)..scale(_matDoAnh);
-      _veAnhSang(cv, const Offset(_rAnhSang + _le, _rAnhSang + _le), _rAnhSang);
-      return rec.endRecording().toImageSync(canh, canh);
-    }();
+  /// Chỉ số: cấp của vật, riêng vật vạn năng là [soCap].
+  final List<_OVat> o;
+}
+
+_TamAnh? _khoTamAnh;
+_TamAnh get _tamAnh => _khoTamAnh ??= _dungTamAnh();
+
+/// Dựng trước tấm ảnh chung để ván đầu không khựng.
+void chuanBiAnhVat() => _tamAnh;
+
+double _canhO(double r) => ((r + _le) * 2 * _matDoAnh).ceilToDouble();
+
+_TamAnh _dungTamAnh() {
+  final rec = PictureRecorder();
+  final cv = Canvas(rec);
+  var x = 0.0, y = 0.0, caoHang = 0.0;
+  Rect xep(double canh) {
+    if (x + canh > _rongTam) {
+      x = 0;
+      y += caoHang;
+      caoHang = 0;
+    }
+    final o = Rect.fromLTWH(x, y, canh, canh);
+    x += canh;
+    caoHang = math.max(caoHang, canh);
+    return o;
+  }
+
+  void ve(Rect o, void Function(Canvas) f) {
+    cv.save();
+    cv.clipRect(o);
+    cv.translate(o.center.dx, o.center.dy);
+    cv.scale(_matDoAnh);
+    f(cv);
+    cv.restore();
+  }
+
+  final ds = List<_OVat?>.filled(soCap + 1, null);
+  // Xếp từ lớn tới nhỏ để các hàng kín chỗ.
+  final thuTu = List<int>.generate(soCap + 1, (i) => i)..sort((a, b) => _banKinhO(b).compareTo(_banKinhO(a)));
+  for (final i in thuTu) {
+    final r = _banKinhO(i), canh = _canhO(r);
+    final than = xep(canh), sang = xep(canh);
+    ve(than, (c) => _veThan(c, i == soCap ? 0 : i, Offset.zero, r, i == soCap));
+    ve(sang, (c) => _veAnhSang(c, Offset.zero, r));
+    ds[i] = _OVat(than, sang);
+  }
+  final hinh = rec.endRecording();
+  final anh = hinh.toImageSync(_rongTam, (y + caoHang).ceil());
+  hinh.dispose();
+  return _TamAnh(anh, [for (final o in ds) o!]);
+}
+
+/// Vật vạn năng cùng cỡ với cấp 0.
+double _banKinhO(int i) => dsVatPham[i == soCap ? 0 : i].banKinh;
 
 final Paint _paintAnh = Paint()..filterQuality = FilterQuality.medium;
 
-/// Giống [veVat] nhưng dùng ảnh đã dựng sẵn. [r] là bán kính hiện tại (vật đang lớn dần thì nhỏ hơn bán kính gốc của cấp),
-/// [goc] là góc xoay (radian). Mỗi vật chỉ tốn hai lần vẽ ảnh.
-void veVatNhanh(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double goc = 0, double doDuc = 1}) {
-  final anh = _anhVat(cap, vanNang), sang = _anhAnhSang();
-  final banKinhGoc = dsVatPham[cap].banKinh;
-  final p = doDuc >= 1 ? _paintAnh : (Paint()..filterQuality = FilterQuality.medium..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255));
-  // Cạnh ảnh đã làm tròn lên, nên quy đổi theo số điểm ảnh thật để tâm và bán kính không lệch.
-  final tam = (banKinhGoc + _le) * _matDoAnh, k = r / (banKinhGoc * _matDoAnh);
-  canvas.save();
-  canvas.translate(c.dx, c.dy);
-  if (goc != 0) canvas.rotate(goc);
-  canvas.drawImageRect(anh, _tronAnh(anh), Rect.fromLTWH(-tam * k, -tam * k, anh.width * k, anh.height * k), p);
-  canvas.restore();
-  const tamSang = (_rAnhSang + _le) * _matDoAnh;
-  final ks = r / (_rAnhSang * _matDoAnh);
-  canvas.drawImageRect(sang, _tronAnh(sang), Rect.fromLTWH(c.dx - tamSang * ks, c.dy - tamSang * ks, sang.width * ks, sang.height * ks), p);
+/// Gom các vật của một khung rồi vẽ bằng đúng một lệnh.
+class LoVat {
+  LoVat(int soVat)
+      : _bien = Float32List(soVat * 8),
+        _o = Float32List(soVat * 8);
+
+  final Float32List _bien, _o;
+  int _n = 0;
+
+  /// [r] là bán kính hiện tại (vật đang lớn dần thì nhỏ hơn bán kính gốc của cấp), [goc] là góc xoay (radian).
+  void them(int cap, Offset c, double r, {bool vanNang = false, double goc = 0}) {
+    final i = vanNang ? soCap : cap;
+    final o = _tamAnh.o[i];
+    final k = r / (_banKinhO(i) * _matDoAnh);
+    _them(o.than, o.tam, c, k * math.cos(goc), k * math.sin(goc));
+    _them(o.sang, o.tam, c, k, 0);
+  }
+
+  void _them(Rect o, double tam, Offset c, double cos, double sin) {
+    _bien[_n] = cos;
+    _bien[_n + 1] = sin;
+    _bien[_n + 2] = c.dx - cos * tam + sin * tam;
+    _bien[_n + 3] = c.dy - sin * tam - cos * tam;
+    _o[_n] = o.left;
+    _o[_n + 1] = o.top;
+    _o[_n + 2] = o.right;
+    _o[_n + 3] = o.bottom;
+    _n += 4;
+  }
+
+  void ve(Canvas canvas) {
+    if (_n > 0) canvas.drawRawAtlas(_tamAnh.anh, _bien, _o, null, null, null, _paintAnh);
+  }
 }
 
-Rect _tronAnh(Image a) => Rect.fromLTWH(0, 0, a.width.toDouble(), a.height.toDouble());
+/// Vẽ một vật đứng riêng, có thể mờ ([doDuc] dưới 1): vật đang cầm.
+void veVatNhanh(Canvas canvas, int cap, Offset c, double r, {bool vanNang = false, double doDuc = 1}) {
+  final i = vanNang ? soCap : cap;
+  final o = _tamAnh.o[i];
+  final p = doDuc >= 1 ? _paintAnh : (Paint()..filterQuality = FilterQuality.medium..color = Color.fromARGB((255 * doDuc).round(), 255, 255, 255));
+  final dich = Rect.fromCircle(center: c, radius: o.tam * r / (_banKinhO(i) * _matDoAnh));
+  canvas.drawImageRect(_tamAnh.anh, o.than, dich, p);
+  canvas.drawImageRect(_tamAnh.anh, o.sang, dich, p);
+}

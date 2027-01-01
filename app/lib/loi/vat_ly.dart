@@ -28,6 +28,17 @@ const double _canLan = 0.10;
 /// Thời gian vật mới hợp nhất lớn dần tới đủ cỡ (giây); vật xung quanh bị đẩy ra từ từ, không giật.
 const double _giayLon = 0.12;
 
+/// Vật dời chỗ chậm hơn mức này (đơn vị/giây) coi như đứng yên: mép xoay chậm hơn [_xoayTaiCho] thì dừng xoay hẳn.
+/// Thiếu bước này, phần dư của bộ giải va chạm làm vật bị kẹp giữa chồng tự xoay mãi tại chỗ.
+const double _dungYen = 1;
+const double _xoayTaiCho = 16;
+
+/// Dời ít hơn mức này (đơn vị, khoảng 1 điểm ảnh) trong cả cửa sổ xét thì mắt không thấy.
+const double _lechYen = 0.5;
+
+/// Quãng dời lớn nhất trong MỘT bước (đơn vị) để coi là yên: vật lăn lên rồi lăn về đúng chỗ cũ trong cửa sổ xét vẫn đang có đà.
+const double _lechBuocYen = 0.05;
+
 class Bi {
   Bi({
     required this.id,
@@ -70,6 +81,20 @@ class Bi {
 
   /// Trạng thái ở đầu bước gần nhất: tầng vẽ nội suy để mượt ở mọi tần số màn hình.
   double xTruoc = 0, yTruoc = 0, gocTruoc = 0;
+
+  /// Mốc đầu cửa sổ xét đứng yên; NaN (vật mới) thì chưa bao giờ coi là yên.
+  double _xMoc = double.nan, _yMoc = double.nan, _gocMoc = double.nan;
+
+  /// Từ mốc trước tới nay có gần như không dời, không xoay, không lớn không; đồng thời đặt mốc mới.
+  bool yenTuMoc() {
+    final yen = tocLon == 0 && anHan <= 0 &&
+        (x - _xMoc).abs() < _lechYen && (y - _yMoc).abs() < _lechYen && (goc - _gocMoc).abs() * banKinh < _lechYen &&
+        (x - xTruoc).abs() < _lechBuocYen && (y - yTruoc).abs() < _lechBuocYen;
+    _xMoc = x;
+    _yMoc = y;
+    _gocMoc = goc;
+    return yen;
+  }
 
   /// Vật vạn năng: hợp nhất được với mọi vật chạm vào (trừ cấp cuối).
   final bool vanNang;
@@ -162,6 +187,8 @@ class ThePhysics {
         b.vy *= 0.94;
         b.vGoc *= 0.94;
       }
+      final dx = b.x - b.xTruoc, dy = b.y - b.yTruoc;
+      if (dx * dx + dy * dy < (_dungYen * dt) * (_dungYen * dt) && b.vGoc.abs() * b.banKinh < _xoayTaiCho) b.vGoc = 0;
       b.goc += b.vGoc * dt;
     }
   }

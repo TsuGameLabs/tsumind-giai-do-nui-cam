@@ -41,6 +41,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   bool _vanNangCu = false;
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
+
+  /// Chạy khi vòng lặp nghỉ vì mọi vật đã nằm yên.
+  final Stopwatch _dongHoNghi = Stopwatch();
   ViHoa? _vi;
   AmThanhGame? _am;
   bool _daKhoiTao = false;
@@ -59,6 +62,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    VeBang.chuanBi();
     _ticker = createTicker(_moiKhung)..start();
   }
 
@@ -91,6 +95,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     await moHuongDan(context);
     if (!mounted) return;
     _tamDung = false;
+    _thuc();
     _batLaiNhac();
   }
 
@@ -101,12 +106,46 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (dv.caiDat.rung) unawaited(f());
   }
 
+  /// Cho vòng lặp chạy lại: gọi ở mọi chỗ làm bảng đổi (ngắm, thả, vật hỗ trợ, đóng hộp, ván mới).
+  /// Đồng hồ nghỉ chạy tới khung đầu tiên sau đó ([_chotNghi]), để quãng từ lúc chạm tới lúc vẽ không bị mất.
+  void _thuc() {
+    if (!mounted || _ticker.isActive) return;
+    _truoc = Duration.zero;
+    unawaited(_ticker.start());
+  }
+
+  /// Cộng thời gian đã nghỉ vào ván.
+  void _chotNghi() {
+    if (!_dongHoNghi.isRunning) return;
+    final nghi = _dongHoNghi.elapsedMicroseconds / 1e6;
+    _dongHoNghi
+      ..stop()
+      ..reset();
+    _van.nghi(nghi);
+    _tCombo += nghi;
+  }
+
+  /// Không còn gì chuyển động thì thôi vẽ: máy đỡ nóng, đỡ tốn pin, không bị hệ thống giảm tốc vì nhiệt khi chơi lâu.
+  void _nghi({bool tinhGio = false}) {
+    _ticker.stop();
+    if (tinhGio) _dongHoNghi.start();
+  }
+
+  void _ngam(double x) {
+    _van.ngam(x);
+    _thuc();
+  }
+
+  void _tha() {
+    _van.tha();
+    _thuc();
+  }
+
   void _moiKhung(Duration t) {
     final dt = (t - _truoc).inMicroseconds / 1e6;
     _truoc = t;
-    if (_tamDung || _dangMoHop) {
-      return;
-    }
+    _chotNghi();
+    if (_tamDung || _dangMoHop) return _nghi();
     if (!_van.ketThuc) _van.tien(dt);
     final dv = DichVuGame.cua(context);
     for (final s in _van.laySuKien()) {
@@ -141,7 +180,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     }
     _hieuUng.removeWhere((h) {
       final het = h.tuoi > 0.7;
-      if (het) h.vanBan?.dispose();
+      if (het) h.giaiPhong();
       return het;
     });
     _tick.value++;
@@ -155,12 +194,16 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _daKetThuc = true;
       unawaited(_ketThuc());
     }
+    if (_hieuUng.isEmpty && _rung == 0 && (_van.ketThuc || _van.dungYen)) _nghi(tinhGio: !_van.ketThuc);
   }
 
   @override
   void dispose() {
     _ticker.dispose();
     unawaited(_am?.giaiPhong());
+    for (final h in _hieuUng) {
+      h.giaiPhong();
+    }
     _tick.dispose();
     _soLieu.dispose();
     super.dispose();
@@ -169,7 +212,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   void _batDauLai() {
     _batLaiNhac();
     for (final h in _hieuUng) {
-      h.vanBan?.dispose();
+      h.giaiPhong();
     }
     setState(() {
       _van = VanChoi();
@@ -183,6 +226,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       _combo = 0;
       _tCombo = 99;
     });
+    _thuc();
   }
 
   /// Đã bấm Quay lại thì màn còn `mounted` tới hết hoạt ảnh thoát: không mở hộp nữa, kẻo hộp đè lên màn chính.
@@ -228,6 +272,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   Future<void> _moTamDung() async {
     if (!mounted || !_conMo || _dangMoHop || _van.ketThuc) return;
+    _chotNghi(); // trước khi dừng, để lúc tạm dừng không bị tính
     setState(() => _tamDung = true);
     _dangMoHop = true;
     unawaited(_am?.tatNen());
@@ -238,6 +283,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       case LuaChonTamDung.tiepTuc:
         _batLaiNhac();
         setState(() => _tamDung = false);
+        _thuc();
       case LuaChonTamDung.choiLai:
         _batDauLai();
       case LuaChonTamDung.veManChinh:
@@ -262,9 +308,12 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (vi.hoa < giaVatPham) return _thieuHoa();
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
-    if (!await vi.tieu()) return _thieuHoa();
+    _thuc();
+    final traDuoc = await vi.tieu();
+    if (!mounted) return;
+    if (!traDuoc) return _thieuHoa();
     _daDungVatPham++;
-    if (mounted) setState(() => _hoaHienThi = vi.hoa);
+    setState(() => _hoaHienThi = vi.hoa);
   }
 
   void _hetLuot() {
@@ -290,17 +339,18 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
         _dangXoaDo = false;
         return;
       }
+      _thuc();
       final traDuoc = await vi.tieu();
+      if (!mounted) return;
       _dangXoaDo = false;
       if (!traDuoc) return _thieuHoa();
       _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
-      if (mounted) {
-        setState(() {
-          _hoaHienThi = vi.hoa;
-          _dangXoa = false;
-        });
-      }
+      _thuc();
+      setState(() {
+        _hoaHienThi = vi.hoa;
+        _dangXoa = false;
+      });
     }
   }
 
@@ -391,49 +441,52 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                       return Center(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onPanStart: (d) => _van.ngam(xBang(d.localPosition)),
-                          onPanUpdate: (d) => _van.ngam(xBang(d.localPosition)),
+                          onPanStart: (d) => _ngam(xBang(d.localPosition)),
+                          onPanUpdate: (d) => _ngam(xBang(d.localPosition)),
                           onPanEnd: (_) {
-                            if (!_tamDung && !_dangMoHop && !_dangXoa) _van.tha();
+                            if (!_tamDung && !_dangMoHop && !_dangXoa) _tha();
                           },
                           onTapDown: (d) {
-                            if (!_dangXoa) _van.ngam(xBang(d.localPosition));
+                            if (!_dangXoa) _ngam(xBang(d.localPosition));
                           },
                           onTapUp: (d) {
                             if (_tamDung || _dangMoHop) return;
                             if (_dangXoa) {
                               unawaited(_chamBang(d.localPosition - const Offset(beDayKhung, beDayKhung), k));
                             } else {
-                              _van.ngam(xBang(d.localPosition));
-                              _van.tha();
+                              _ngam(xBang(d.localPosition));
+                              _tha();
                             }
                           },
                           // Rung cả khung lẫn vật: nếu chỉ dịch phần vẽ bên trong thì vật sát thành bị cắt mất mép.
-                          child: AnimatedBuilder(
-                            animation: _tick,
-                            builder: (_, con) {
-                              final bien = giam ? 0.0 : _rung * 12 * k;
-                              return Transform.translate(
-                                offset: bien == 0 ? Offset.zero : Offset(math.sin(_van.thoiGian * 90), math.cos(_van.thoiGian * 77)) * bien,
-                                child: con,
-                              );
-                            },
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF7A4B26),
-                                borderRadius: BorderRadius.vertical(
-                                  top: const Radius.circular(12),
-                                  bottom: Radius.circular(boGocDay * k + beDayKhung),
+                          // Ranh giới vẽ: mỗi khung chỉ ghi lại bảng chơi, không ghi lại thanh trên, ô số liệu và nút.
+                          child: RepaintBoundary(
+                            child: AnimatedBuilder(
+                              animation: _tick,
+                              builder: (_, con) {
+                                final bien = giam ? 0.0 : _rung * 12 * k;
+                                return Transform.translate(
+                                  offset: bien == 0 ? Offset.zero : Offset(math.sin(_van.thoiGian * 90), math.cos(_van.thoiGian * 77)) * bien,
+                                  child: con,
+                                );
+                              },
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF7A4B26),
+                                  borderRadius: BorderRadius.vertical(
+                                    top: const Radius.circular(12),
+                                    bottom: Radius.circular(boGocDay * k + beDayKhung),
+                                  ),
                                 ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(beDayKhung),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.vertical(top: const Radius.circular(5), bottom: Radius.circular(boGocDay * k)),
-                                  child: CustomPaint(
-                                    key: const ValueKey('long-khung'),
-                                    size: size,
-                                    painter: VeBang(van: _van, hieuUng: _hieuUng, dangXoa: _dangXoa, tick: _tick, giamChuyenDong: giam),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(beDayKhung),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.vertical(top: const Radius.circular(5), bottom: Radius.circular(boGocDay * k)),
+                                    child: CustomPaint(
+                                      key: const ValueKey('long-khung'),
+                                      size: size,
+                                      painter: VeBang(van: _van, hieuUng: _hieuUng, dangXoa: _dangXoa, tick: _tick, giamChuyenDong: giam),
+                                    ),
                                   ),
                                 ),
                               ),

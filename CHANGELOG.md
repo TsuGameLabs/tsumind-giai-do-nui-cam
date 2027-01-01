@@ -15,6 +15,11 @@
 - Nhạc nền phát lại khi chơi tiếp sau lúc rời app ở hộp kết quả hoặc hướng dẫn.
 - Nút Nước Suối Núi Cấm tắt sáng ngay khi đã thả vật vạn năng; hộp kết quả không tràn ngang ở màn hẹp hoặc chữ lớn.
 - Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi, góc đáy bo tròn để vật lăn vào trong.
+- Vật vạn năng của Nước Suối Núi Cấm hiện đúng; trước đây vật đang cầm và ba nút hỗ trợ có thể biến mất trên máy thật.
+- Chơi lâu không còn khựng khi hợp nhất: mọi vật vẽ bằng một lệnh từ một tấm ảnh chung, chữ điểm dựng một lần, nhạc nền không hỏi vị trí
+  phát ở mỗi khung hình.
+- Mọi vật đã nằm yên thì trò chơi thôi vẽ cho tới lần chạm kế tiếp: máy đỡ nóng và đỡ tốn pin.
+- Vật bị kẹp giữa chồng không còn tự xoay mãi tại chỗ.
 - Vật va chạm, lăn, xoay, nảy và bám theo từng loại; chuyển động nội suy theo tần số màn hình. Hàng điểm không tràn ở màn hẹp.
 
 ### Thêm
