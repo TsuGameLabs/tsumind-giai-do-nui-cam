@@ -12,8 +12,8 @@
 - [x] 👤 **P7.3**: chủ dự án đã ký và đăng 1.0.0 ngày 02/01/2027.
 - [x] **P7.6**: 1.0.0 đã lên trang game và bản kê 02/01/2027 (game-kit PR #87); phiếu `WEB-0074` đã gửi website chính.
 - [x] **P7.7**: 1.0.1 (vật lý va chạm) đã ký, lên trang game (game-kit PR #88) và bản kê 02/01/2027.
-- [ ] Thử bản 1.0.1 ĐÃ KÝ trên máy thật. Chờ: 👤 mở khoá điện thoại và đồng ý gỡ bản thử ký khoá khác (mất kỷ lục của bản thử).
-- [ ] Khung khoảng 57 ms khi mở hộp kết quả (`docs/PLAN.md`), chuyển sang bản sau 1.0.1.
+- [x] **P7.8**: đã thử bản đã ký trên máy thật 02/01/2027, cập nhật 1.0.0 lên 1.0.1 ngay trong game đạt (số đo ở mục Đã hoàn thành).
+- [ ] Khung khoảng 57 ms khi mở hộp kết quả (`docs/PLAN.md`): đã sửa trong mã (màn chơi dựng lại ngay sau khi ghi ván, có test), CHƯA đo trên máy thật. Chờ: 👤 cắm điện thoại.
 
 ## Đang thực hiện
 
@@ -22,6 +22,8 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 02/01/2027 - Tách việc dựng lại màn chơi lúc hết ván khỏi khung mở hộp kết quả (sau 1.0.1, chưa phát hành). Test mới trượt trên mã cũ và đạt trên mã mới. Chưa đo khung hình vì điện thoại không cắm vào máy, nên chưa biết khung 57 ms đã hết hay chưa.
+- 02/01/2027 - Thử bản ĐÃ KÝ trên SM-M325FV (Android 13; chủ dự án đồng ý gỡ bản thử ký khoá khác). Cài 1.0.0, mở ra thấy màn khoá cập nhật, bấm Cập nhật ngay: Android đòi bật quyền cài ứng dụng cho game, Play Protect đề nghị quét (kết quả an toàn), rồi lên 1.0.1 (versionCode 2002, không mất `firstInstallTime`). Sau khi cài, game KHÔNG tự mở lại: Android 13 chặn `TrungChuyenActivity` (KN-0072 của bộ quy ước đã ghi), đường dự phòng là thông báo, mà lượt này từ chối quyền thông báo nên phải mở tay; CHƯA thử lượt cho phép thông báo. 1.0.1 mở lạnh 565 ms. Ba lượt chơi liên tục khoảng 60 giây: khung > 32 ms lần lượt 1, 2, 2, đều 34 ms; hai lượt tính được FPS là 83,8 và 85,3; PSS 124 MB, không sập, 34 độ.
 - 02/01/2027 - Phát hành 1.0.1 (arm64-v8a, armeabi-v7a), dựng từ `bbc158b`. Kiểm độc lập bản tải về: SHA-256 khớp, chứng chỉ ký khớp `TSU_APK_CERT_SHA256`, mô tả gói cập nhật đúng chữ ký khoá đã ghim, gzip 9.872.803 và 9.418.528 byte (trần 10.485.760). Tệp trên trang đã tải lại và khớp. CHƯA thử bản đã ký trên máy thật, CHƯA thử cập nhật một chạm từ 1.0.0. Dọn build: ~0 GB (thư mục build còn mới, công cụ giữ lại).
 - 02/01/2027 - Vật lý va chạm 1.0.1: vật bị trúng văng theo góc, kích thước và tốc độ của vật rơi, rồi lăn chậm dần. Số đo mô phỏng: vật bị trúng văng ngang trung bình 148 đơn vị/giây; dốc 8-10 độ trước bị kẹt nay tự lăn, dốc tới khoảng 6 độ vẫn đứng (chủ ý). 360 thế chồng không rung, 120 ván đều tự nằm yên (lâu nhất 4,2 giây). Một bước với 60 vật 83 µs (trước 151), 30 vật 38 µs (trước 34). Cân bằng, trung vị điểm: ngẫu nhiên 4118 (trước 4202), khéo 5710 (trước 5770), 60 ván ngẫu nhiên và 120 ván khéo. Rà độc lập: không có mục chặn; đã thêm test cho góc lúc vừa chạm, chiều xoay của vật bị trúng và cản lăn khi va mạnh. 93 test game đạt. Đo SM-M325FV (33 độ), ba lượt 61 giây: 85,4 / 82,2 / 81,3 FPS, khung > 32 ms lần lượt 2, 2, 3 và đều 34 ms (đạt ngưỡng), PSS 133 MB, không lỗi. Ảnh chụp liên tiếp: vật rơi lệch phải văng phải, vật bị trúng văng trái, cả hai lăn tới thành rồi yên. APK arm64 bản thử nén 10.294.961 byte (trần 10.485.760).
 - 02/01/2027 - Phát hành 1.0.0 (Android, arm64-v8a và armeabi-v7a), dựng từ `5fe8cdf`. Kiểm độc lập bản tải về: SHA-256 khớp, chứng chỉ ký khớp `TSU_APK_CERT_SHA256`, mô tả gói cập nhật đúng chữ ký khoá đã ghim, gzip 9.848.439 và 9.393.997 byte (trần 10.485.760). CHƯA cài bản đã ký lên máy thật: điện thoại đang có bản thử ký khoá khác, phải gỡ trước. Số đo khung hình là của bản dựng trên máy từ cùng mã.

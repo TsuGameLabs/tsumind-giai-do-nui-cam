@@ -72,6 +72,10 @@ void main() {
     }
     expect(kyLuc.tot(0), isNotNull, reason: 'chưa thua sau $i khung');
     expect(find.text('Chơi lại'), findsNothing);
+    // Số Hoa trên màn chơi cập nhật ngay, trước khi hộp kết quả mở (không dồn hai việc vào một khung).
+    await t.pump();
+    expect(find.text('${ViHoa(n).hoa}'), findsOneWidget);
+    expect(find.text('Chơi lại'), findsNothing);
     await t.pump(const Duration(milliseconds: 800));
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('Chơi lại'), findsOneWidget);
