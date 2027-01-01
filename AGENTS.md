@@ -33,7 +33,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 - **Loại**: app Android (ADR-0002 game-kit); trang giới thiệu ở `game.tsumind.com/hop-nhat-hinh-tron/` do game-kit dựng (ADR-0003)
 - **Stack**: Flutter 3.50.3 / Dart (`app/`); không có bản chơi trên trình duyệt (ADR-0002 game-kit)
-- **Hạng sản phẩm**: C - ngoại tuyến. **Mức phân loại dữ liệu cao nhất**: D0 (không dữ liệu cá nhân; điểm và Hoa Núi chỉ ở bộ nhớ máy)
+- **Hạng sản phẩm**: C - ngoại tuyến. **Mức phân loại dữ liệu cao nhất**: D0 (không dữ liệu cá nhân; điểm và Hoa Núi ở bộ nhớ máy, và ở Google Drive của chính người chơi nếu họ đăng nhập, ADR-0003)
 - **Hình trạng thư mục**: A - ứng dụng đơn, mã ở `app/` (xem B.4)
 - **Người liên hệ khi có sự cố**: chủ project TsuMIND
 
@@ -49,7 +49,7 @@ npm run kiem-tra && npm run check-standards
 
 | Vùng | Chủ sở hữu |
 | --- | --- |
-| `app/` (trừ `app/goi/`), `brand/`, `docs/`, `logs/` | phiên làm việc của repo này |
+| `app/` (trừ `app/goi/tsumind_game_kit/`), `brand/`, `docs/`, `logs/` | phiên làm việc của repo này |
 | `app/goi/tsumind_game_kit/` | `TsuGameLabs/tsumind-game-kit` (`goi/`) - chỉ đồng bộ bằng `tools/dong-bo-goi-flutter.mjs` |
 | `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsumind-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
 | `.standards/`, `scripts/*-standards.sh`, `.standards-version` | `tsumind-org/tsumind-standards` - chỉ đồng bộ |
@@ -64,6 +64,8 @@ npm run kiem-tra && npm run check-standards
 ### B.5. Việc riêng của repo cần biết trước khi sửa
 
 - Game ĐỘC LẬP: không gọi API của hệ thống khác, không dùng chung DB / phiên / build; nơi khác tích hợp bằng LIÊN KẾT.
+- Gọi Google chỉ nằm ở `app/goi/dang_nhap_google/`, chỉ sau khi người chơi bấm đăng nhập (ADR-0003). Khách không gọi Google. Thêm dữ liệu cần giữ thì thêm kho vào `khoTienDo`
+  (`app/lib/main.dart`) kèm hàm ghép giao hoán, chạy lại không đổi kết quả; cài đặt không sao lưu.
 - Không tải tài nguyên ngoài (CDN, phông web, analytics). Không thu dữ liệu cá nhân.
 - Đồ hoạ, âm thanh, tên gọi phải là của riêng mình hoặc tài nguyên miễn phí có giấy phép rõ (ưu tiên CC0, ghi `NOTICE.md`): không dùng tên, nhân vật, hình ảnh, âm nhạc của trò chơi
   thương mại khác (cơ chế chơi theo thể loại thì được).

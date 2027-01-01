@@ -3,6 +3,7 @@
         android:label="Hợp Nhất Hình Tròn"
         android:name="${applicationName}"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/khong_sao_luu"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

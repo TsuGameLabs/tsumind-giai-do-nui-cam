@@ -1,8 +1,11 @@
+import 'package:dang_nhap_google/dang_nhap_google.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import 'giao_dien/man_phu.dart';
 import 'giao_dien/ve_vat.dart';
+import 'loi/bo_suu_tap.dart';
+import 'loi/vi_hoa.dart';
 
 const thongTinGame = ThongTinGame(
   id: 'hop-nhat-hinh-tron',
@@ -19,8 +22,19 @@ const thongTinGame = ThongTinGame(
   ],
 );
 
+/// Ba kho được sao lưu. Cài đặt và âm lượng ở lại trên máy.
+const khoTienDo = [
+  KhoTienDo(tienTo: 'hop-nhat-hinh-tron.ky-luc', phienBan: 1, ghep: SoKyLuc.ghep),
+  ViHoa.kho,
+  BoSuuTap.kho,
+];
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await napAnhVat();
-  await chayGame(thongTin: thongTinGame, manDau: (_) => const ManChinh());
+  await chayGame(
+    thongTin: thongTinGame,
+    manDau: (_) => const ManChinh(),
+    phien: (noi) => PhienChoi(goc: noi, idGame: thongTinGame.id, kho: khoTienDo, cach: CachDangNhapGoogle(idGame: thongTinGame.id)),
+  );
 }

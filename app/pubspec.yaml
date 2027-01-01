@@ -9,6 +9,8 @@ environment:
   flutter: 3.50.3
 
 dependencies:
+  dang_nhap_google:
+    path: goi/dang_nhap_google
   flutter:
     sdk: flutter
   material_ui: ^1.14.0

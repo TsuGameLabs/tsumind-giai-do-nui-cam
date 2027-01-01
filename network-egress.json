@@ -1,10 +1,19 @@
 {
   "v": 1,
   "product": "hop-nhat-hinh-tron",
+  "kind": "app",
   "update_hosts": [
     "tsumind.com",
     "game.tsumind.com"
   ],
+  "game_cloud_save": {
+    "adr": "docs/adr/0003-che-do-khach-va-sao-luu-google-drive.md",
+    "hosts": [
+      "oauth2.googleapis.com",
+      "www.googleapis.com"
+    ],
+    "purpose": "Người chơi tự bấm đăng nhập Google để giữ bản sao lưu ván chơi trong thư mục riêng của app ở Google Drive của chính họ"
+  },
   "store": [],
   "local_network": false,
   "allow_open_in_browser": [
