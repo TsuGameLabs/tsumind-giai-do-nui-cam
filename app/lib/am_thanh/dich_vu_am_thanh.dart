@@ -35,7 +35,7 @@ class AmThanhGame {
   bool _daDong = false;
   Timer? _henBaiSau;
   Future<void> _viecNen = Future.value(); // các lệnh nhạc nền chạy nối tiếp, không chen vào giữa lúc đang nạp bài
-  bool _loi = false;
+  bool _loiHieuUng = false, _loiNen = false; // tách riêng: hiệu ứng hỏng không được kéo theo nhạc nền, và ngược lại
 
   bool get nhac => _nhac;
   bool get hieuUng => _hieuUng;
@@ -59,7 +59,7 @@ class AmThanhGame {
 
   /// Phát hiệu ứng [ten] (tệp `assets/am_thanh/<ten>.wav`), [toc] đổi cao độ (combo tăng dần).
   Future<void> phat(String ten, {double toc = 1, bool choPhep = true}) async {
-    if (!_hieuUng || !choPhep || _loi) return;
+    if (!_hieuUng || !choPhep || _loiHieuUng) return;
     try {
       // Mỗi hiệu ứng một player riêng, nạp nguồn MỘT lần rồi tua về đầu để phát lại.
       // (Chế độ lowLatency/SoundPool nạp lại âm thanh ở mỗi lần phát và không giải phóng: rò rỉ bộ nhớ, càng chơi càng lag.)
@@ -76,13 +76,14 @@ class AmThanhGame {
       await p.seek(Duration.zero);
       await p.resume();
     } catch (_) {
-      _loi = true; // thiết bị/ môi trường không có âm thanh: tắt hẳn, không ảnh hưởng ván chơi
+      _loiHieuUng = true; // thiết bị/ môi trường không có âm thanh: tắt hẳn, không ảnh hưởng ván chơi
     }
   }
 
   Future<void> batNen({bool choPhep = true}) async {
     if (!_nhac || !choPhep || _daDong) return;
     _muonNen = true;
+    _loiNen = false; // người chơi bật lại hoặc quay lại app: thử lại
     await _dongBoNen();
   }
 
@@ -95,12 +96,13 @@ class AmThanhGame {
   Future<void> _dongBoNen() {
     _henBaiSau?.cancel();
     return _viecNen = _viecNen.then((_) async {
-      if (_loi || _daDong) return;
+      if (_daDong) return;
       try {
         if (!_muonNen) {
-          await _nen?.pause();
+          await _nen?.pause(); // luôn dừng được, kể cả khi trước đó có lỗi
           return;
         }
+        if (_loiNen) return;
         final n = _nen ?? await _taoNen();
         if (!_daNapBai) {
           await n.setSource(AssetSource('am_thanh/${baiNhacNen[_bai]}'));
@@ -108,14 +110,14 @@ class AmThanhGame {
         }
         if (_muonNen) await n.resume();
       } catch (_) {
-        _loi = true;
+        _loiNen = true;
       }
     });
   }
 
   Future<AudioPlayer> _taoNen() async {
     final n = _nen = taoTrinhPhat();
-    n.onPlayerComplete.listen((_) => _hetBai(), onError: (_) => _loi = true);
+    n.onPlayerComplete.listen((_) => _hetBai(), onError: (_) => _loiNen = true);
     await n.setAudioContext(AudioContext(android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none)));
     await n.setReleaseMode(ReleaseMode.stop);
     await n.setVolume(0.45);

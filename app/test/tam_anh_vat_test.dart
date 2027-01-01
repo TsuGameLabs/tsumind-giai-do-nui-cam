@@ -58,7 +58,7 @@ void main() {
         expect(kin, greaterThanOrEqualTo(28));
         final tam = (_canh ~/ 2 * _canh + _canh ~/ 2) * 4;
         // Có hình thật chứ không phải hình tròn một màu của đường lui.
-        expect({for (var d = -60; d < 60; d += 4) gop[tam + d * 4 % (_canh * 4)]}.length, greaterThan(3));
+        expect({for (var d = -60; d < 60; d += 4) gop[tam + d * 4]}.length, greaterThan(3));
         for (final e in anhCap.entries) {
           expect(_lech(e.value, gop, 20), greaterThan(8), reason: 'vật $i phải khác hẳn vật ${e.key}');
         }

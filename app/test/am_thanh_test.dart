@@ -24,6 +24,7 @@ void main() {
     late Directory tam;
     late List<String> nhatKy; // bài đã nạp và lệnh phát/dừng, theo thứ tự
     late String idNen;
+    String? lenhHong; // lệnh nền tảng giả lập bị lỗi
 
     Future<void> suKien(String id, Map<String, Object?> sk) => kenhMay.handlePlatformMessage(
           'xyz.luan/audioplayers/events/$id',
@@ -36,11 +37,13 @@ void main() {
     setUp(() {
       tam = Directory.systemTemp.createTempSync('am-thanh-test');
       nhatKy = [];
+      lenhHong = null;
       kenhMay.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (_) async => tam.path);
       kenhMay.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers.global'), (_) async => null);
       kenhMay.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (goi) async {
         final thamSo = goi.arguments as Map;
         final id = thamSo['playerId'] as String;
+        if (goi.method == lenhHong) throw PlatformException(code: 'hong');
         if (goi.method == 'create') {
           idNen = id;
           kenhMay.setMockMethodCallHandler(MethodChannel('xyz.luan/audioplayers/events/$id'), (_) async => null);
@@ -49,6 +52,7 @@ void main() {
           nhatKy.add((thamSo['url'] as String).split('/').last);
           unawaited(Future.microtask(() => suKien(id, {'event': 'audio.onPrepared', 'value': true})));
         }
+        if (goi.method == 'seek') unawaited(Future.microtask(() => suKien(id, {'event': 'audio.onSeekComplete'})));
         if (goi.method == 'resume' || goi.method == 'pause') nhatKy.add(goi.method);
         return null;
       });
@@ -99,6 +103,34 @@ void main() {
       await am.tatNen();
       await bat;
       expect(nhatKy, isNot(contains('resume')));
+      await am.giaiPhong();
+    });
+
+    test('một hiệu ứng lỗi thì nhạc nền vẫn tắt và bật lại được', () async {
+      final am = AmThanhGame(NoiLuuBoNho(), baiDau: 0);
+      await am.batNen();
+      nhatKy.clear();
+      lenhHong = 'setPlaybackRate';
+      await am.phat('tha');
+      await am.tatNen();
+      expect(nhatKy.where((l) => !l.endsWith('.wav')), ['pause']);
+      await am.batNen();
+      expect(nhatKy.last, 'resume');
+      await am.giaiPhong();
+    });
+
+    test('nhạc nền lỗi thì hiệu ứng vẫn phát; bật lại nhạc thì thử lại', () async {
+      final am = AmThanhGame(NoiLuuBoNho(), baiDau: 0);
+      lenhHong = 'resume';
+      await am.batNen();
+      expect(nhatKy, ['nen_1.ogg']);
+      nhatKy.clear();
+      lenhHong = null;
+      await am.phat('tha');
+      expect(nhatKy, ['tha.wav', 'resume']);
+      nhatKy.clear();
+      await am.batNen();
+      expect(nhatKy, ['resume']);
       await am.giaiPhong();
     });
 

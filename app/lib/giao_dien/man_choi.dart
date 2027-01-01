@@ -382,10 +382,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
             actions: [
               IconButton(
                 tooltip: _am?.nhac ?? true ? 'Tắt nhạc nền' : 'Bật nhạc nền',
-                onPressed: () async {
-                  await _am?.datNhac(!(_am?.nhac ?? true), choPhep: dv.caiDat.amThanh);
-                  if (mounted) setState(() {});
-                },
+                // Đổi biểu tượng ngay, không chờ nạp bài.
+                onPressed: () => setState(() => unawaited(_am?.datNhac(!(_am?.nhac ?? true), choPhep: dv.caiDat.amThanh))),
                 icon: Icon(_am?.nhac ?? true ? Icons.music_note_rounded : Icons.music_off_rounded),
               ),
               IconButton(
