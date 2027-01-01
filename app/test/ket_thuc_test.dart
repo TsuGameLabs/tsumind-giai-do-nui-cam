@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/man_choi.dart';
 import 'package:hop_nhat_hinh_tron/giao_dien/ve_bang.dart';
-import 'package:hop_nhat_hinh_tron/loi/vat_ly.dart';
 import 'package:hop_nhat_hinh_tron/loi/vi_hoa.dart';
 import 'package:hop_nhat_hinh_tron/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,15 +57,16 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     final kyLuc = DichVuGame.cua(t.element(find.byType(ManChoi))).kyLuc;
     final van = (t.widget<CustomPaint>(find.byKey(const ValueKey('long-khung'))).painter! as VeBang).van;
-    // Xếp sẵn một chồng xen kẽ hai cấp lớn (không hợp nhất được) cao quá vạch: thua sau vài giây, không phụ thuộc may rủi của ván.
+    // Giữ một vật lơ lửng trên vạch: chắc chắn thua sau vài giây, không phụ thuộc may rủi của ván hay thông số vật lý.
+    van.diem = 500;
     await t.tapAt(t.getCenter(find.byKey(const ValueKey('long-khung'))));
-    for (var h = 0; h < 12; h++) {
-      for (var c = 0; c < 3; c++) {
-        van.bi.add(Bi(id: 1000 + h * 3 + c, cap: 5 + (h + c) % 3, x: 80.0 + 160 * c, y: 60.0 + 50 * h));
-      }
-    }
     var i = 0;
     while (kyLuc.tot(0) == null && i < 2000) {
+      if (!van.ketThuc && van.bi.isNotEmpty) {
+        van.bi.first
+          ..y = 60
+          ..vy = 0;
+      }
       await t.pump(const Duration(milliseconds: 16));
       i++;
     }

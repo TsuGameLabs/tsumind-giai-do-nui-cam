@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
-// Mô phỏng cân bằng không giao diện: `dart run tool/mo_phong.dart [số ván]`.
+// Mô phỏng cân bằng không giao diện: `dart run tool/mo_phong.dart [số ván] [hạt đầu] [kheo|ngau]`.
+// Có đủ ba tham số thì in từng điểm, để chia ván chạy song song rồi gộp lại.
 // Hai bot: ngẫu nhiên và "khéo" (thả lên vật cùng cấp đang cầm nếu có).
 import 'dart:math' as math;
 
@@ -33,6 +34,11 @@ int chayVan(int hatGiong, bool kheo) {
 
 void main(List<String> args) {
   final n = args.isEmpty ? 100 : int.parse(args.first);
+  if (args.length > 2) {
+    final dau = int.parse(args[1]);
+    print([for (var i = 0; i < n; i++) chayVan(dau + i, args[2] == 'kheo')].join('\n'));
+    return;
+  }
   for (final kheo in [false, true]) {
     final d = [for (var i = 1; i <= n; i++) chayVan(i, kheo)]..sort();
     final tb = d.reduce((a, b) => a + b) / n;

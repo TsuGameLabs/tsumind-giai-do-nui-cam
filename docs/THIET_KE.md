@@ -99,8 +99,9 @@ rõ ràng khi không đủ.
 | --- | --- | --- |
 | Gộp đúp (3 vật chạm cùng lúc sinh 2 vật) | Tập "đang xử lý" + hàng đợi sau bước mô phỏng (đã có) | `loi_test.dart` đồng thời |
 | Vật mới kẹt tường | Kẹp X theo bán kính cấp mới (đã có); thêm đẩy ra tường nếu chồng lấn còn lại | Test biên P3.1 |
-| Xuyên vật ở tốc độ cao | Tốc độ tối đa 1500 px/s, bước 1/120 s, 6 vòng giải (đã có) | Test thả cao nhất, đáy |
-| Run rẩy, trôi chậm khi chất đống | Cản lăn 0,10, va chạm chậm không nảy | `khung_vat_ly_test.dart` đo độ dịch trong 1 s |
+| Xuyên vật ở tốc độ cao | Tốc độ tối đa 1500 px/s, bước 1/120 s, 8 vòng giải, góc va chạm lấy lúc vừa chạm (đã có) | Test thả cao nhất, đáy |
+| Run rẩy, trôi chậm khi chất đống | Cản lăn 0,05, dập khi chậm hơn 8 đơn vị/giây, va chạm chậm không nảy | `khung_vat_ly_test.dart` đo độ dịch trong 1 s |
+| Vật bị trúng gần như đứng yên, vật rơi chỉ lăn nhẹ | Cú va mạnh không tính cản lăn, ma sát theo bề mặt trượt; chỉ xoá xoay sau 12 bước đứng yên | `va_cham_test.dart`, `tool/do_va_cham.dart` |
 | Tự xoay mãi tại chỗ khi bị kẹp | Vật dời chậm hơn 1 đơn vị/giây và mép xoay chậm hơn 16 đơn vị/giây thì dừng xoay | `dung_yen_test.dart` |
 | Vẽ 90 lần/giây dù không gì chuyển động | Cả bảng dời dưới 0,5 đơn vị trong nửa giây thì vòng lặp nghỉ, chạm là chạy lại | `vong_lap_nghi_test.dart` |
 | Vật sát thành bị che một phần | Thành vẽ ngoài vùng vật lý; khung góc vuông cả hình lẫn vật lý; rung thì rung cả khung | `khung_giao_dien_test.dart`, thử máy thật |
