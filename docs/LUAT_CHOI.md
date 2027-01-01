@@ -10,7 +10,7 @@ Mã nguồn sự thật: `app/lib/loi/` (Dart thuần). Mọi số dưới đây
   8 vòng lặp giải va chạm mỗi bước. Vật lăn như quả cầu đặc, khối lượng theo diện tích mặt tròn.
 - Va chạm theo đúng vật lý thật: hướng văng theo góc lúc vừa chạm, tốc độ văng theo tốc độ rơi và tỉ lệ khối lượng hai vật. Trúng giữa
   thì nảy lên, trúng mép thì lướt qua và lăn tiếp; vật nhỏ bị vật lớn trúng thì văng xa, ngược lại vật lớn chỉ nhích nhẹ.
-  Động lượng bảo toàn, không tự sinh năng lượng. Cản lăn (0,05) chỉ tác dụng khi vật đã tì lên nhau. Test: `va_cham_test.dart`.
+  Động lượng bảo toàn, không tự sinh năng lượng khi hai vật đã đủ cỡ (vật đang lớn đẩy vật khác ra là chủ ý). Cản lăn (0,05) chỉ tác dụng khi vật đã tì lên nhau. Test: `va_cham_test.dart`.
 - Mỗi cấp có độ nảy và độ bám riêng (lúc tính nhân hệ số 1,3 và 0,6; lúc va mạnh độ bám còn một nửa): Giọt Sương nảy .34 và trơn .20, giảm dần/tăng dần tới Đỉnh Núi Cấm nảy .08, bám .50. Va chạm chậm
   thì không nảy. Vật vừa gộp lớn dần trong 0,12 s rồi mới đủ cỡ. Test: `khung_vat_ly_test.dart`, `khung_giao_dien_test.dart`.
 
@@ -51,7 +51,7 @@ bước mô phỏng.
 
 ## Sao
 
-Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng; đo lại với vật lý 1.0.1, 60 ván mỗi kiểu: bot ngẫu nhiên trung vị ~4100, bot khéo ~5300, giữ nguyên mốc).
+Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng; đo lại với vật lý 1.0.1, 60 ván ngẫu nhiên và 120 ván khéo: trung vị ~4100 và ~5700, giữ nguyên mốc).
 
 ## Nội dung
 

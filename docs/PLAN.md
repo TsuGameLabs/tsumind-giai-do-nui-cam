@@ -56,7 +56,7 @@
 - [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
 - [ ] P7.7 Bản 1.0.1: vật lý va chạm theo góc, kích thước và tốc độ (`docs/THIET_KE.md` mục 7)
   - [x] Mã, test va chạm, đo độ yên và cân bằng bằng mô phỏng
-  - [ ] Rà độc lập
+  - [x] Rà độc lập: không có mục chặn, đã bổ sung test theo góp ý
   - [ ] Đo khung hình và xem va chạm trên máy thật
   - [ ] 👤 Chủ dự án ký và đăng 1.0.1 trên máy `lm`, rồi nâng trang và bản kê
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật

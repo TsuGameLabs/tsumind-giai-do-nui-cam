@@ -51,7 +51,8 @@ const double _xoayTaiCho = 16;
 /// của bộ giải va chạm. Đà vẫn giữ, nên vật trên dốc đủ nghiêng (khoảng 8 độ) tích đà rồi lăn xuống như thường.
 const double _giuCho = 0.07;
 
-/// Khe hở (đơn vị) vẫn coi là gần: lớn hơn quãng các vòng giải đẩy vật trong một bước.
+/// Khe hở (đơn vị) vẫn coi là gần: hầu như luôn lớn hơn quãng các vòng giải đẩy vật trong một bước. Cặp hiếm hoi bị sót
+/// sẽ được thấy ở bước sau, vì danh sách dựng lại mỗi bước.
 const double _leGan = 12;
 
 /// Dời ít hơn mức này (đơn vị, khoảng 1 điểm ảnh) trong cả cửa sổ xét thì mắt không thấy.
