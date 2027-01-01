@@ -1,6 +1,6 @@
 # Hồ sơ Google Play - bản quốc tế "Dew to Peak"
 
-Bản nháp để điền Play Console. Nội dung mô tả đúng bản HIỆN TẠI (không mạng, không quảng cáo, không tài khoản). Thêm quảng cáo hay đăng
+Bản nháp để điền Play Console. Nội dung mô tả đúng bản HIỆN TẠI (không mạng, không tài khoản). Thêm quảng cáo hay đăng
 nhập thì phải sửa lại mô tả, tờ An toàn dữ liệu và trang riêng tư TRƯỚC khi nộp bản đó.
 
 ## Thông tin kho

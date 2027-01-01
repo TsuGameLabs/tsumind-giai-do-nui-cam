@@ -329,9 +329,9 @@ class ManGioiThieu extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             banQuocTe
-                ? 'Works offline. This app has no ads, collects no data and needs no account. Your progress and records are stored only on your device; uninstalling the game deletes them.'
+                ? 'Works offline. This app collects no data and needs no account. Your progress and records are stored only on your device; uninstalling the game deletes them.'
                 : 'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
-            'Không quảng cáo, không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
+            'Không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
             '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),
@@ -342,7 +342,7 @@ class ManGioiThieu extends StatelessWidget {
           Center(
             child: TextButton(
               onPressed: () => showLicensePage(context: context, applicationName: t.ten, applicationVersion: t.phienBan),
-              child: Text(dich('Giấy phép mã nguồn mở', 'Open source licences')),
+              child: Text(dich('Giấy phép phần mềm', 'Software licences')),
             ),
           ),
         ],
