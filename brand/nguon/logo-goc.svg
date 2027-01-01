@@ -3,10 +3,13 @@
     <linearGradient id="troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F77B5"/><stop offset="1" stop-color="#8FD0C0"/></linearGradient>
     <radialGradient id="trai" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFD76B"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>
     <radialGradient id="dau" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FF8A8F"/><stop offset="1" stop-color="#C02B3A"/></radialGradient>
+    <clipPath id="o"><rect width="512" height="512" rx="104"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="104" fill="url(#troi)"/>
+  <g clip-path="url(#o)">
+  <rect width="512" height="512" fill="url(#troi)"/>
   <path d="M0 400 L130 230 L220 330 L330 170 L512 400 V512 H0Z" fill="#2E6B4F"/>
   <path d="M0 440 L110 330 L210 420 L330 290 L512 440 V512 H0Z" fill="#1F4E3A"/>
+  </g>
   <circle cx="178" cy="318" r="74" fill="url(#dau)"/>
   <circle cx="324" cy="318" r="74" fill="url(#trai)"/>
   <path d="M178 244 q-8 -26 18 -34 q4 22 -18 34Z" fill="#3E8E41"/>
