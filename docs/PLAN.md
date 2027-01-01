@@ -52,8 +52,13 @@
   (từ P7.1 app có quyền `INTERNET` chỉ để kiểm và tải bản cập nhật, thay tiêu chí không-INTERNET của P5; vẫn không gửi dữ liệu người chơi)
 - [x] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
 - [x] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` 02/01/2027 (dựng từ `5fe8cdf`)
-- [ ] P7.6 Đưa 1.0.0 lên trang: `tai-apk.mjs --cap-nhat hop-nhat-hinh-tron 1.0.0` ở game-kit, đăng ký mã sản phẩm vào bản kê, gửi phiếu `WEB`
+- [x] P7.6 Đưa 1.0.0 lên trang: `tai-apk.mjs --cap-nhat hop-nhat-hinh-tron 1.0.0` ở game-kit, đăng ký mã sản phẩm vào bản kê, gửi phiếu `WEB`
 - [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
+- [ ] P7.7 Bản 1.0.1: vật lý va chạm theo góc, kích thước và tốc độ (`docs/THIET_KE.md` mục 7)
+  - [x] Mã, test va chạm, đo độ yên và cân bằng bằng mô phỏng
+  - [ ] Rà độc lập
+  - [ ] Đo khung hình và xem va chạm trên máy thật
+  - [ ] 👤 Chủ dự án ký và đăng 1.0.1 trên máy `lm`, rồi nâng trang và bản kê
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
 - [x] Khung chơi vuông góc (hình và vật lý), hình vật phẩm dựng 3D, ba bài nhạc nền CC0 (chủ dự án yêu cầu 01/01/2027)

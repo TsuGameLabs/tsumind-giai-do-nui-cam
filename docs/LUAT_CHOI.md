@@ -51,7 +51,7 @@ bước mô phỏng.
 
 ## Sao
 
-Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng: bot ngẫu nhiên trung vị ~4300, bot khéo ~5600).
+Theo điểm cuối ván: 2000 → 1 sao, 5000 → 2 sao, 9000 → 3 sao (chỉnh ở P3.3 theo mô phỏng; đo lại với vật lý 1.0.1, 60 ván mỗi kiểu: bot ngẫu nhiên trung vị ~4100, bot khéo ~5300, giữ nguyên mốc).
 
 ## Nội dung
 
