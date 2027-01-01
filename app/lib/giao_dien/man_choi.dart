@@ -253,9 +253,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final diem = _van.diem;
     final sao = saoTheoDiem(diem);
     final (moi, hoa) = await _ghiVan();
+    if (!mounted) return;
+    // Dựng lại màn chơi ngay, không dồn vào cùng khung với lúc mở hộp kết quả.
+    setState(() => _hoaHienThi = _vi!.hoa);
     await cho;
     if (!mounted || !_conMo) return;
-    setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;
     final chon = await moKetQuaGiaiDo(
       context,
