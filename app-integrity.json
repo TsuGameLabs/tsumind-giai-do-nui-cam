@@ -28,6 +28,7 @@
   "install_scope": "sandbox",
   "silent_update": true,
   "version_raise": {
-    "na": "Chưa phát hành bản cài nào; chưa có phiên bản để nâng trong bản kê"
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml"
   }
 }

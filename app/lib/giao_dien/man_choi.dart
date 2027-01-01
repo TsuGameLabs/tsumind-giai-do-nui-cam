@@ -38,6 +38,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   /// Chỉ đổi khi điểm hoặc vật kế tiếp đổi: ô số liệu và thanh sao khỏi dựng lại mỗi khung.
   final ValueNotifier<int> _soLieu = ValueNotifier<int>(0);
   int _diemCu = -1, _capKeCu = -1;
+  bool _vanNangCu = false;
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
   ViHoa? _vi;
@@ -88,8 +89,13 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Future<void> _xemHuongDan() async {
     _tamDung = true;
     await moHuongDan(context);
-    if (mounted) _tamDung = false;
+    if (!mounted) return;
+    _tamDung = false;
+    _batLaiNhac();
   }
+
+  /// Rời app lúc đang mở hộp thì nhạc tắt: đóng hộp để chơi tiếp phải bật lại (đang phát sẵn thì không đổi gì).
+  void _batLaiNhac() => unawaited(_am?.batNen(choPhep: DichVuGame.cua(context).caiDat.amThanh));
 
   void _rungNhe(DichVuGame dv, Future<void> Function() f) {
     if (dv.caiDat.rung) unawaited(f());
@@ -139,7 +145,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       return het;
     });
     _tick.value++;
-    if (_van.diem != _diemCu || _van.capKe != _capKeCu) {
+    if (_van.diem != _diemCu || _van.capKe != _capKeCu || _van.vanNangDangCam != _vanNangCu) {
+      _vanNangCu = _van.vanNangDangCam;
       _diemCu = _van.diem;
       _capKeCu = _van.capKe;
       _soLieu.value++;
@@ -160,6 +167,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   void _batDauLai() {
+    _batLaiNhac();
+    for (final h in _hieuUng) {
+      h.vanBan?.dispose();
+    }
     setState(() {
       _van = VanChoi();
       _hieuUng.clear();
@@ -174,6 +185,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     });
   }
 
+  /// Đã bấm Quay lại thì màn còn `mounted` tới hết hoạt ảnh thoát: không mở hộp nữa, kẻo hộp đè lên màn chính.
+  bool get _conMo => ModalRoute.of(context)?.isActive ?? false;
+
   Future<void> _ketThuc() async {
     final dv = DichVuGame.cua(context);
     // Ghi kết quả TRƯỚC khi chờ: cổng cập nhật có thể gỡ màn chơi ngay trong 700 ms này.
@@ -185,7 +199,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
     final hoa = await _vi!.thuongCuoiVan(diem);
     await cho;
-    if (!mounted) return;
+    if (!mounted || !_conMo) return;
     setState(() => _hoaHienThi = _vi!.hoa);
     _dangMoHop = true;
     final chon = await moKetQuaGiaiDo(
@@ -213,16 +227,16 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _moTamDung() async {
-    if (_dangMoHop || _van.ketThuc) return;
+    if (!mounted || !_conMo || _dangMoHop || _van.ketThuc) return;
     setState(() => _tamDung = true);
     _dangMoHop = true;
     unawaited(_am?.tatNen());
     final chon = await moTamDung(context);
     _dangMoHop = false;
     if (!mounted) return;
-    unawaited(_am?.batNen(choPhep: DichVuGame.cua(context).caiDat.amThanh));
     switch (chon) {
       case LuaChonTamDung.tiepTuc:
+        _batLaiNhac();
         setState(() => _tamDung = false);
       case LuaChonTamDung.choiLai:
         _batDauLai();
@@ -301,9 +315,15 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
         if (!_van.ketThuc && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
       },
       child: PopScope(
-        canPop: _van.ketThuc || _van.luotTha == 0,
+        // Luôn chặn rồi mới quyết định: thả vật không dựng lại màn, nên điều kiện tính sẵn ở đây sẽ cũ và làm mất ván.
+        canPop: false,
         onPopInvokedWithResult: (daPop, _) {
-          if (!daPop) unawaited(_moTamDung());
+          if (daPop) return;
+          if (_van.ketThuc || _van.luotTha == 0) {
+            Navigator.of(context).pop();
+          } else {
+            unawaited(_moTamDung());
+          }
         },
         child: Scaffold(
           appBar: AppBar(
@@ -429,12 +449,15 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _NutHoTro(
-                        bieuTuong: Icons.water_drop_rounded,
-                        ten: 'Nước Suối Núi Cấm',
-                        mo: 'Vật kế tiếp hợp nhất được với mọi vật',
-                        dangDung: _van.vanNangDangCam,
-                        khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
+                      ValueListenableBuilder<int>(
+                        valueListenable: _soLieu,
+                        builder: (context, _, _) => _NutHoTro(
+                          bieuTuong: Icons.water_drop_rounded,
+                          ten: 'Nước Suối Núi Cấm',
+                          mo: 'Vật kế tiếp hợp nhất được với mọi vật',
+                          dangDung: _van.vanNangDangCam,
+                          khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
+                        ),
                       ),
                       _NutHoTro(
                         bieuTuong: Icons.air_rounded,
