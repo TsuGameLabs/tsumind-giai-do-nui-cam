@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.50.1)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.52.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -871,6 +871,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    mặc định; lượt nào xanh trên nhánh đó, kể cả chạy tay, cũng ngắt chuỗi) và `KHOA_MAT` (workflow dùng `ssh-key`/`ssh-private-key` =
    `${{ secrets.X }}` mà repo không còn deploy key). Hook đầu phiên đọc bộ đệm (không gọi mạng) và nhắc dòng `[12.10]` ở đúng repo đó;
    phiên điều phối thấy mọi mục + được nhắc khi bộ đệm cũ hơn 72 giờ, và khi lượt canh DNS tại máy hỏng hoặc quá 8 ngày (XD-0095).
+   `gh` không có token thì công cụ thử lại rồi dừng với mã 2, không ghi đè bộ đệm.
 2. **Có dòng `[12.10]` ⇒ xử lý trong phiên**: repo mình thì sửa ngay (`AGENT_PROTOCOL.md` mục 6.6); repo khác thì lập phiếu `LO` ở repo đó.
    Tạo lại deploy key: sinh khoá trong thư mục tạm `700`, `gh api repos/<o>/<r>/keys -F key=@<tệp .pub> -F read_only=<đúng nhu cầu>`,
    `gh secret set <TÊN> --env <env> < <tệp khoá riêng>`, `shred -u` ngay; không in khoá (12.1). `title` ghi tên bot + ngày.
@@ -956,6 +957,30 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 7. `tsu-kho kiem` báo lỗi thì dừng dùng mục đó và báo chủ dự án; `MUST NOT` tự chọn bản cũ hơn để đi tiếp. Máy chưa từng thấy bản mới nhất thì không biết nó bị mất: trước khi ký phát hành, đối chiếu số bản với máy đã ghi. Phiên điều phối chạy `kiem` mỗi tuần.
 8. Token đã có trong Bitwarden thì lấy bằng `tsu-kv` (mục 12.7); kho này là bản dự phòng khi Bitwarden không truy cập được. Xoay token thì cập nhật cả hai nơi rồi mới thu hồi token cũ.
 9. Có khoá trong kho không thay cho bước duyệt: Environment ký vẫn chỉ chủ dự án duyệt bằng tay (ADR-0022).
+10. **Cần gì, lấy ở đâu** (v3.51.0). Mỗi loại có đúng một nơi gốc; không có ở nơi gốc thì theo cột dự phòng, hết thì dừng và báo, `MUST NOT` tìm ở thư mục khác:
+
+| Cần | Nơi gốc | Tên | Lấy bằng | Dự phòng |
+| --- | --- | --- | --- | --- |
+| Token, khoá API nền tảng | Bitwarden Secrets Manager | bó `<nền-tảng>-<tài-khoản>-<nhóm-quyền>`; token riêng dự án `<repo>-<nền-tảng>` | `tsu-kv chay <bó> -- <lệnh>` | `tsu-kho`, loại `token` |
+| Khoá ký phát hành | `tsu-kho` | `<owner>/<repo>/ky-phat-hanh/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | bản sao lưu khoá ký (mục 12.12), chủ dự án khôi phục |
+| Khoá ký cập nhật | `tsu-kho` | `<owner>/<repo>/ky-cap-nhat/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
+| Cấu hình, dữ liệu có bí mật | `tsu-kho` | `<owner>/<repo>/cau-hinh/<tên>` hoặc `du-lieu/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
+| Bí mật CI production | GitHub Environment của từng repo (repo riêng tư gói Free: xem điểm 14) | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
+| Mật khẩu, 2FA, khoá khôi phục của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
+
+Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.
+Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; chủ dự án giữ.
+
+11. Repo `SHOULD` có bảng "Bí mật dùng ở repo này" trong `AGENTS.md` (mẫu `templates/AGENTS.downstream.md` mục B.1). Repo công khai `MUST NOT` ghi tên bó hay tên mục, chỉ trỏ tới repo riêng tư giữ bảng.
+12. Khoá, token còn nằm rải rác ở nơi cũ (thư mục trên OneDrive, tệp trong nhà, tệp văn phòng) thì cất vào nơi gốc rồi mới bỏ bản cũ. Chỉ bỏ bản cũ khi chủ dự án đồng ý cho từng nơi và:
+    - Mục ở `tsu-kho`: 👤 chủ dự án đã tự mở được bản mới bằng **chính khoá khôi phục đang giữ**, trong terminal riêng. Agent `MUST NOT` xin, đọc hay dùng khoá này (mục 12.12). Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành,
+      không chứng minh chủ dự án còn khoá riêng.
+    - Token ở Bitwarden: `tsu-kv so-sanh` khớp và `tsu-kv xac-minh` báo sống (mục 12.7 điểm 2).
+    - Bản cũ là bản rõ trên OneDrive: vẫn theo điểm 5 (báo, mở phiếu `XK`); cất rồi xoá là chưa đủ.
+13. **Đối chiếu trước khi dùng** (v3.52.0): trước khi nạp khoá ký vào CI, và trước lần ký phát hành đầu bằng mục vừa cất, `MUST` chạy `tsu-kho doi-chieu <mục> --cong-khai <tệp>` và phải được mã 0.
+    Sản phẩm đã phát hành thì `<tệp>` lấy từ **bản đã phát hành** (chứng chỉ của gói, khoá công khai trong app), không lấy từ tệp `.pub` để cạnh khoá. Mã 1 là lệch: dừng và báo chủ dự án. Mã 2 là chưa kiểm được: kiểm bằng cách khác rồi mới ký.
+14. **Repo riêng tư gói Free** (v3.52.0): GitHub chỉ cho Environment secret, giới hạn nhánh/thẻ và người duyệt ở repo **công khai**. `MUST NOT` coi Environment là rào chắn khoá ký ở repo riêng tư gói Free;
+    ký ở repo phát hành công khai có Environment. Trước khi đổi repo đang giữ khoá ký sang riêng tư `MUST` chuyển bước ký đi trước.
 
 ---
 
