@@ -1,4 +1,4 @@
-# CLAUDE.md - tsumind-giai-do-nui-cam
+# CLAUDE.md - tsumind-hop-nhat-hinh-tron
 
 @AGENTS.md
 

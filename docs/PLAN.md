@@ -1,10 +1,10 @@
-# PLAN.md - tsumind-giai-do-nui-cam
+# PLAN.md - tsumind-hop-nhat-hinh-tron
 
 > Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2).
 
 ## Phase P0 - Nền móng
 
-- [x] Repo `TsuGameLabs/tsumind-giai-do-nui-cam` (private) + `-releases` (public), khung chép từ mẫu game (`.standards`, CI, cổng kiểm)
+- [x] Repo `TsuGameLabs/tsumind-hop-nhat-hinh-tron` (private) + `-releases` (public), khung chép từ mẫu game (`.standards`, CI, cổng kiểm)
 - [x] `app/` Flutter 3.50.3, `com.tsumind.hopnhathinhtron`, gói `tsumind_game_kit`, logo và biểu tượng riêng
 - Nghiệm thu: `flutter analyze --fatal-infos` sạch, `flutter test` xanh.
 

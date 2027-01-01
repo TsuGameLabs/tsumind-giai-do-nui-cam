@@ -1,4 +1,4 @@
-# AGENTS.md - tsumind-giai-do-nui-cam
+# AGENTS.md - tsumind-hop-nhat-hinh-tron
 
 > **ĐỌC FILE NÀY ĐẦU TIÊN trong mọi phiên làm việc mới.**
 

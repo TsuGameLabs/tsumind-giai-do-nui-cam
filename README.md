@@ -10,8 +10,8 @@ Một sản phẩm của [TsuMIND](https://tsumind.com) (thương hiệu trò ch
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, chỉ dùng mạng để kiểm và tải bản cập nhật.
 - **Thể loại**: Trò chơi giải đố
 - **Trang giới thiệu**: https://game.tsumind.com/hop-nhat-hinh-tron/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003)
-- **Tải app**: https://github.com/TsuGameLabs/tsumind-giai-do-nui-cam-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
-- **Repo**: `TsuGameLabs/tsumind-giai-do-nui-cam` (Public) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
+- **Tải app**: https://github.com/TsuGameLabs/tsumind-hop-nhat-hinh-tron-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
+- **Repo**: `TsuGameLabs/tsumind-hop-nhat-hinh-tron` (Public) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## App Android (ADR-0002 game-kit)
 

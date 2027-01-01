@@ -12,7 +12,7 @@
 | applicationId, namespace | `com.tsumind.giaidonuicam` | `com.tsumind.hopnhathinhtron` |
 | Gói Dart | `giai_do_nui_cam` | `hop_nhat_hinh_tron` |
 | Khoá updater (chưa tạo) | `giai-do-nui-cam-updater-1` | `hop-nhat-hinh-tron-updater-1` |
-| Repo (chờ chủ dự án hoặc phiên điều phối đổi) | `tsumind-giai-do-nui-cam`, `-releases` | `tsumind-hop-nhat-hinh-tron`, `-releases` |
+| Repo (chủ dự án đã đổi 01/01/2027) | `tsumind-giai-do-nui-cam`, `-releases` | `tsumind-hop-nhat-hinh-tron`, `-releases` |
 
 - **Giữ nguyên**: chủ đề Núi Cấm trong nội dung (tên vật phẩm, vật hỗ trợ), biểu tượng, luật chơi.
 - **Hệ quả**: Android coi bản mang tên mới là app khác; bản thử tên cũ trên máy thử không được cập nhật lên và điểm không chuyển sang.
