@@ -191,7 +191,7 @@ class MucTaiKhoan extends StatelessWidget {
                 context,
                 hoi: 'Ngắt kết nối Google?',
                 noiDung:
-                    'Quyền đã cấp sẽ bị thu hồi, kể cả ở trò chơi khác của TsuMIND dùng cùng tài khoản. '
+                    'Quyền đã cấp cho trò chơi này sẽ bị thu hồi. '
                     'Muốn xoá cả bản sao lưu thì hãy chọn "Xoá bản sao lưu trên Drive" trước.',
                 nut: 'Ngắt kết nối',
                 viec: () => _roi(phien.ngatKetNoi()),
