@@ -6,7 +6,10 @@ import '../loi/vat_pham.dart';
 import 'man_choi.dart';
 import 've_vat.dart';
 
-Future<void> moManChoi(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManChoi()));
+Future<void> moManChoi(BuildContext context) {
+  Future<void> mo() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManChoi()));
+  return DichVuGame.cua(context).phien?.trongVan(mo) ?? mo();
+}
 
 /// Màn chính: mở đầu + lộ trình hợp thành + kỷ lục.
 class ManChinh extends StatefulWidget {

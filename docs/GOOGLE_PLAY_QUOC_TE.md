@@ -8,12 +8,13 @@ nhập thì phải sửa lại mô tả, tờ An toàn dữ liệu và trang ri�
 | Mục | Giá trị |
 | --- | --- |
 | Tên (tối đa 30 ký tự) | `Dew to Peak: Merge Drop` |
-| Tên gói | `com.tsumind.dewtopeak` (không đổi được sau khi tải bản đầu tiên lên) |
+| Tên gói | `com.tsumind.hopnhathinhtron.global` (ADR-0069 của bộ quy ước; không đổi được sau khi tải bản đầu tiên lên) |
 | Ngôn ngữ mặc định | English (United States) |
 | Loại | Game, Puzzle |
 | Mô tả ngắn (tối đa 80 ký tự) | `Drop, merge and climb from a dewdrop to the mountain peak. Plays offline.` |
 | Nước phát hành | New Zealand trước; KHÔNG chọn Việt Nam |
 | Độ tuổi khai | 13 tuổi trở lên |
+| Website trên hồ sơ | `https://game.tsumind.com/` (không dùng `tsumind.com`, để `app-ads.txt` không nằm trên website chính) |
 
 ### Mô tả đầy đủ
 
@@ -56,7 +57,8 @@ FEATURES
 
 - [ ] Trang riêng tư tiếng Anh trên miền TsuMIND
 - [ ] Ảnh kho: biểu tượng 512x512, ảnh nổi bật 1024x500, ít nhất 2 ảnh màn hình tiếng Anh
-- [ ] Khoá tải lên (upload key) và AAB bản quốc tế
+- [ ] Khoá tải lên (upload key) riêng, không dùng khoá của bản Việt Nam, và AAB dựng từ `app-quoc-te/`
+- [ ] Dự án Google Cloud riêng nếu bật đăng nhập Google (ADR-0072)
 - [ ] Chơi thử bản quốc tế trên điện thoại thật
 - [ ] Tra nhãn hiệu "Dew to Peak" (tìm kiếm web ngày 01/01/2027 không thấy trò chơi trùng tên; chưa tra cơ sở dữ liệu nhãn hiệu)
-- [ ] Bộ quy ước nhận bản tiếng Anh (phiếu #65)
+- [ ] Danh sách tên miền của SDK quảng cáo (phiếu #65) trước khi gắn quảng cáo

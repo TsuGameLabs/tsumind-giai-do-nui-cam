@@ -2,13 +2,15 @@ name: hop_nhat_hinh_tron
 description: "Hợp Nhất Hình Tròn - trò chơi giải đố hợp nhất vật lý (TsuMIND, TsuGameLabs)."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.3
   flutter: 3.50.3
 
 dependencies:
+  dang_nhap_google:
+    path: goi/dang_nhap_google
   flutter:
     sdk: flutter
   material_ui: ^1.14.0

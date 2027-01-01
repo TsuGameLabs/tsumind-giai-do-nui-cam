@@ -1,0 +1,27 @@
+name: dew_to_peak
+description: "Dew to Peak - bản quốc tế của Hợp Nhất Hình Tròn, chỉ phát hành trên Google Play (TsuMIND, TsuGameLabs)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: 3.50.3
+
+# Mã trò chơi nằm ở ../app; app này chỉ có tên, cách chơi tiếng Anh và vỏ Android riêng (ADR-0004).
+dependencies:
+  flutter:
+    sdk: flutter
+  hop_nhat_hinh_tron:
+    path: ../app
+  material_ui: ^1.14.0
+  tsumind_game_kit:
+    path: ../app/goi/tsumind_game_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

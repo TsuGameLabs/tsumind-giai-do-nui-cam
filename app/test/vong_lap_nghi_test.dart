@@ -47,10 +47,14 @@ void main() {
     final tay = await t.startGesture(t.getCenter(bang));
     for (var i = 0; i < 10; i++) {
       await tay.moveBy(Offset(i.isEven ? 30 : -30, 0));
+      await chay(0.4);
+      expect(t.binding.hasScheduledFrame, isFalse, reason: 'ngừng kéo thì nghỉ lại');
       choThat();
-      await t.pump();
     }
-    expect(van.thoiGian - truoc, greaterThan(0.9), reason: 'giờ kéo ngắm không được mất');
+    await tay.moveBy(const Offset(30, 0));
+    await t.pump();
+    // Mười lần vẽ nối khoảng 0,3 giây, cộng mười lần nghỉ 0,1 giây giờ thật.
+    expect(van.thoiGian - truoc, greaterThan(3.9), reason: 'giờ kéo ngắm không được mất');
     await tay.cancel();
     await chay(1);
 
@@ -97,7 +101,11 @@ void main() {
     final tay = await t.startGesture(t.getCenter(bang));
     await tay.moveBy(const Offset(60, 0));
     await tay.moveBy(const Offset(20, 0));
-    expect(dangVe(), isTrue, reason: 'đang ngắm');
+    for (var i = 0; i < 20; i++) {
+      await chay(0.1);
+      expect(dangVe(), isTrue, reason: 'đang kéo thì vẽ liền mạch, không nghỉ giữa hai nấc');
+      await tay.moveBy(Offset(i.isEven ? 4 : -4, 0));
+    }
     await chay(0.1);
     await tay.up();
     expect(van.bi.length, 2);

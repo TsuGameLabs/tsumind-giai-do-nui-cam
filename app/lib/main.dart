@@ -1,17 +1,17 @@
+import 'package:dang_nhap_google/dang_nhap_google.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import 'giao_dien/man_phu.dart';
 import 'giao_dien/ve_vat.dart';
+import 'loi/bo_suu_tap.dart';
+import 'loi/vi_hoa.dart';
 
-/// Id giữ nguyên ở cả hai bản: là tiền tố kho lưu, không hiện ra cho người chơi.
-const thongTinGame = banQuocTe ? _banAnh : _banViet;
-
-const _banViet = ThongTinGame(
+const thongTinGame = ThongTinGame(
   id: 'hop-nhat-hinh-tron',
   ten: 'Hợp Nhất Hình Tròn',
   moTa: 'Thả và hợp nhất các vật phẩm Núi Cấm - từ giọt sương đến đỉnh Núi Cấm - đừng để chúng chạm vạch đỏ!',
-  phienBan: '1.0.0',
+  phienBan: '1.0.1',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF2F77B5),
   trangWeb: 'game.tsumind.com/hop-nhat-hinh-tron/',
@@ -22,22 +22,19 @@ const _banViet = ThongTinGame(
   ],
 );
 
-const _banAnh = ThongTinGame(
-  id: 'hop-nhat-hinh-tron',
-  ten: 'Dew to Peak',
-  moTa: 'Drop and merge the treasures of a green mountain, from a dewdrop to the peak. Keep them below the red line!',
-  phienBan: '1.0.0',
-  logo: 'assets/logo.png',
-  mauNhan: Color(0xFF2F77B5),
-  cachChoi: [
-    ('Drop an item', 'Drag sideways to aim, then let go to drop. There is a short pause between drops.', Icons.touch_app_rounded),
-    ('Two of a kind merge', 'Matching items that touch become a bigger one and score points. There are 10 levels, from Dewdrop to The Peak.', Icons.join_inner_rounded),
-    ('Stay below the red line', 'The round ends when an item stays above the red line for 2.5 seconds. Spend Blossoms on boosters: Mountain Spring, Valley Wind and Bamboo Pole.', Icons.warning_amber_rounded),
-  ],
-);
+/// Ba kho được sao lưu. Cài đặt và âm lượng ở lại trên máy.
+const khoTienDo = [
+  KhoTienDo(tienTo: 'hop-nhat-hinh-tron.ky-luc', phienBan: 1, ghep: SoKyLuc.ghep),
+  ViHoa.kho,
+  BoSuuTap.kho,
+];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await napAnhVat();
-  await chayGame(thongTin: thongTinGame, manDau: (_) => const ManChinh());
+  await chayGame(
+    thongTin: thongTinGame,
+    manDau: (_) => const ManChinh(),
+    phien: (noi) => PhienChoi(goc: noi, idGame: thongTinGame.id, kho: khoTienDo, cach: CachDangNhapGoogle(idGame: thongTinGame.id)),
+  );
 }

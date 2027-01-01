@@ -51,13 +51,23 @@
 - [x] P7.1 Cổng cập nhật (gói chung 0.3.0), `app-integrity.json`, `network-egress.json`, CI kiểm quyền và test cổng
   (từ P7.1 app có quyền `INTERNET` chỉ để kiểm và tải bản cập nhật, thay tiêu chí không-INTERNET của P5; vẫn không gửi dữ liệu người chơi)
 - [x] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
-- [ ] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` (`ky-phat-hanh-apk.sh` của game-kit); sau đó đăng ký mã sản phẩm vào bản kê
+- [x] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` 02/01/2027 (dựng từ `5fe8cdf`)
+- [x] P7.6 Đưa 1.0.0 lên trang: `tai-apk.mjs --cap-nhat hop-nhat-hinh-tron 1.0.0` ở game-kit, đăng ký mã sản phẩm vào bản kê, gửi phiếu `WEB`
 - [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
+- [x] P7.7 Bản 1.0.1: vật lý va chạm theo góc, kích thước và tốc độ (`docs/THIET_KE.md` mục 7)
+  - [x] Mã, test va chạm, đo độ yên và cân bằng bằng mô phỏng
+  - [x] Rà độc lập: không có mục chặn, đã bổ sung test theo góp ý
+  - [x] Đo khung hình và xem va chạm trên máy thật
+  - [x] 👤 Chủ dự án đã ký và đăng 1.0.1 ngày 02/01/2027 (dựng từ `bbc158b`); đã nâng trang và bản kê
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật
 - [x] Rà độc lập làn C (opus) trước phát hành 01/01/2027: các lỗi đáng sửa đã sửa, chi tiết ở `logs/STATE.md`
 - [x] Khung chơi vuông góc (hình và vật lý), hình vật phẩm dựng 3D, ba bài nhạc nền CC0 (chủ dự án yêu cầu 01/01/2027)
 - [x] Thử bản đã sửa trên máy thật 01/01/2027 (số đo ở `logs/STATE.md`)
-- [ ] Cổng "không khung > 32 ms trong 60 giây" (TESTING_QUALITY 8.1): CHƯA đạt chắc chắn, còn 1-3 khung 34-35 ms mỗi phút do hệ thống; chờ bộ quy ước xem lại ngưỡng cho màn 90 Hz hoặc chủ dự án chấp nhận
+- [x] Đo khung hình bản cuối 1.0.0: 4 trong 5 lượt đạt, một lượt có khung 57 ms; chấp nhận cho 1.0.0 (agent chọn theo ủy quyền của chủ dự án 01/01/2027), số đo ở `logs/STATE.md`
+- [x] 1.0.1: ĐẠT chắc chắn cổng khung hình cho màn 90 Hz (phiếu KN-0122: không khung > 51 ms, tối đa 0,1% khung > 32 ms; ngưỡng này nằm ở
+  TESTING_QUALITY 8.1 bản mới, bộ quy ước repo đang ghim chưa có)
+- [ ] Sau 1.0.1: mở hộp kết quả lúc hết ván còn mất khoảng 57 ms một lần (TESTING_QUALITY 8.1 đòi sửa khung chậm lặp lại ở cùng thao tác)
+- [x] Gói chung 0.6.0: có bản mới giữa ván thì chờ hết ván mới khoá, tối đa 10 phút (ADR-0006 game-kit)
 - [ ] Dọn `app/build` và `app/.dart_tool` sau khi không cần dựng nữa
 
 ## Quyết định đã tự chọn (chủ dự án ủy quyền 31/12/2026, có thể đảo lại)

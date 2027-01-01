@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
+import '../loi/tai_nguyen.dart';
+
 /// Nhạc nền phát lần lượt (nguồn và giấy phép: `NOTICE.md`). Nhiều bài khác nhau, xen khoảng lặng, để chơi lâu không thấy lặp.
 const List<String> baiNhacNen = ['nen_1.ogg', 'nen_2.ogg', 'nen_3.ogg'];
 
@@ -15,6 +17,8 @@ const List<String> tenHieuUng = ['tha', 'gop', 'combo', 'thang', 'thua'];
 
 /// Kênh tới `AmThanh.kt`, xử lý ở LUỒNG NỀN. Không dùng `audioplayers`: gói đó gọi MediaPlayer/SoundPool ngay trên luồng giao diện,
 /// mỗi lệnh chiếm tới 87 ms trên máy tầm trung nên trò chơi khựng ở mỗi lần thả và gộp.
+String _duong(String tep) => '$gocTaiNguyen/am_thanh/$tep';
+
 const MethodChannel kenhAmThanh = MethodChannel('hop_nhat_hinh_tron/am_thanh');
 
 class AmThanhGame {
@@ -70,7 +74,7 @@ class AmThanhGame {
   Future<void> chuanBi({bool choPhep = true}) async {
     if (!_hieuUng || !choPhep || _loiHieuUng || _daDong) return;
     try {
-      await (_viecNapHieuUng ??= kenhAmThanh.invokeMethod('napHieuUng', [for (final t in tenHieuUng) '$t.wav']));
+      await (_viecNapHieuUng ??= kenhAmThanh.invokeMethod('napHieuUng', [for (final t in tenHieuUng) _duong('$t.wav')]));
     } catch (_) {
       _loiHieuUng = true; // thiết bị/ môi trường không có âm thanh: tắt hẳn, không ảnh hưởng ván chơi
     }
@@ -82,7 +86,7 @@ class AmThanhGame {
     await chuanBi();
     if (_loiHieuUng || _daDong) return;
     try {
-      await kenhAmThanh.invokeMethod('hieuUng', {'tep': '$ten.wav', 'toc': toc, 'am': 0.8});
+      await kenhAmThanh.invokeMethod('hieuUng', {'tep': _duong('$ten.wav'), 'toc': toc, 'am': 0.8});
     } catch (_) {
       _loiHieuUng = true;
     }
@@ -114,7 +118,7 @@ class AmThanhGame {
         if (!_daNapBai) {
           final tep = baiNhacNen[_bai];
           _bai = (_bai + 1) % baiNhacNen.length; // tăng trước khi nạp: bài hỏng thì lần sau thử bài kế
-          await kenhAmThanh.invokeMethod('napNen', {'phien': _phien, 'tep': tep, 'am': 0.45});
+          await kenhAmThanh.invokeMethod('napNen', {'phien': _phien, 'tep': _duong(tep), 'am': 0.45});
           _daNapBai = true;
         }
         if (_muonNen) await kenhAmThanh.invokeMethod('phatNen', _phien);

@@ -4,10 +4,10 @@ name: App Android
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'app-quoc-te/**', '.github/workflows/android.yml']
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'app-quoc-te/**', '.github/workflows/android.yml']
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
   android:
     name: App Android - phân tích, test, dựng
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: app
@@ -53,6 +53,8 @@ jobs:
             app/android/gradle.properties
             app/android/gradle/wrapper/gradle-wrapper.properties
             app/pubspec.lock
+            app-quoc-te/android/**/*.gradle*
+            app-quoc-te/pubspec.lock
 
       # Cài Flutter bằng git, không qua subosito/flutter-action: action đó có bước con `actions/cache@v5` theo thẻ, mà org
       # TsuGameLabs buộc MỌI action (kể cả action con) ghim SHA - job bị chặn ngay lúc dựng, dù đặt `cache: false`.
@@ -77,6 +79,15 @@ jobs:
 
       - name: Test (lõi luật chơi + giao diện)
         run: flutter test
+
+      # Gói có pubspec riêng nên `flutter test` ở app/ không chạy tới. Không có pubspec.lock riêng: bản khoá dùng thật là của app/.
+      - name: Test gói đăng nhập Google (ADR-0003)
+        working-directory: app/goi/dang_nhap_google
+        run: flutter test
+
+      - name: Test chế độ khách, đăng nhập, ghép bản sao lưu (gói chung)
+        working-directory: app/goi/tsumind_game_kit
+        run: flutter test test/tai_khoan_test.dart
 
       - name: Test cổng cập nhật (gói chung, APP_INTEGRITY.md 2.2, 2.3, 2.7)
         run: flutter test goi/tsumind_game_kit/test/cap_nhat_test.dart goi/tsumind_game_kit/test/mo_lai_test.dart goi/tsumind_game_kit/test/mo_ta_goi_cong_cu_test.dart
@@ -118,18 +129,22 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14
 
-      # Bản quốc tế cho Google Play (ADR-0008 game-kit). Dựng SAU khi đã lưu APK bản Việt Nam vì dùng chung thư mục đầu ra.
-      - name: Bản quốc tế - test
-        run: flutter test --dart-define=TSU_BAN_QUOC_TE=true test/ban_quoc_te_test.dart
-
-      - name: Bản quốc tế - dựng APK và rà tên gói, nhãn, quyền
+      # App quốc tế cho Google Play (ADR-0004): gói riêng, dùng lại mã ở app/.
+      - name: Bản quốc tế - phân tích, test
+        working-directory: app-quoc-te
         run: |
-          rm -rf build/app/outputs/flutter-apk
-          flutter build apk --release --split-per-abi --target-platform android-arm64 --obfuscate --split-debug-info=build/ky-hieu-quoc-te --dart-define=TSU_BAN_QUOC_TE=true
+          flutter pub get --enforce-lockfile
+          flutter analyze --fatal-infos
+          flutter test --dart-define=TSU_BAN_QUOC_TE=true
+
+      - name: Bản quốc tế - dựng APK, rà tên gói, nhãn, quyền, tài nguyên
+        working-directory: app-quoc-te
+        run: |
+          flutter build apk --release --split-per-abi --target-platform android-arm64 --obfuscate --split-debug-info=build/ky-hieu --dart-define=TSU_BAN_QUOC_TE=true
           AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           mota=$("$AAPT2" dump badging "$apk")
-          grep -q "^package: name='com.tsumind.dewtopeak'" <<<"$mota" || { echo "::error::sai tên gói bản quốc tế"; exit 1; }
+          grep -q "^package: name='com.tsumind.hopnhathinhtron.global'" <<<"$mota" || { echo "::error::sai tên gói bản quốc tế"; exit 1; }
           grep -q "^application-label:'Dew to Peak'" <<<"$mota" || { echo "::error::sai nhãn bản quốc tế"; exit 1; }
           quyen=$("$AAPT2" dump permissions "$apk" | awk '/uses-permission/ {print $2}' | sed "s/name='//; s/'//")
           echo "${quyen:-(không quyền)}"
@@ -139,10 +154,17 @@ jobs:
               *) echo "::error::bản quốc tế xin quyền ngoài danh sách: $q"; exit 1 ;;
             esac
           done
+          # Mã gọi tài nguyên theo đường dẫn của gói phụ thuộc; sai đường dẫn thì mất hình và tiếng mà không báo lỗi.
+          danhsach=$(unzip -l "$apk")
+          for t in logo.png vat_pham.webp am_thanh/; do
+            grep -q "flutter_assets/packages/hop_nhat_hinh_tron/assets/$t" <<<"$danhsach" || { echo "::error::thiếu tài nguyên $t"; exit 1; }
+          done
+          tai=$(gzip -9 -c "$apk" | wc -c); echo "tải $((tai / 1024)) KiB"
+          [ "$tai" -le "$TRAN_TAI" ] || { echo "::error::tải vượt $((TRAN_TAI / 1048576)) MiB"; exit 1; }
 
       - name: Bản quốc tế - lưu APK để chơi thử (ký debug)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dew-to-peak-apk-thu
-          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          path: app-quoc-te/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14

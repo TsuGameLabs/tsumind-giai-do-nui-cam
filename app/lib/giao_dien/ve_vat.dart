@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../loi/tai_nguyen.dart';
 import '../loi/vat_pham.dart';
 import 'o_anh_vat.dart';
 
@@ -18,7 +19,7 @@ Image? _tam;
 Future<void> napAnhVat() async {
   if (_tam != null) return;
   try {
-    final dem = await ImmutableBuffer.fromUint8List(Uint8List.sublistView(await rootBundle.load('assets/vat_pham.webp')));
+    final dem = await ImmutableBuffer.fromUint8List(Uint8List.sublistView(await rootBundle.load('$gocTaiNguyen/vat_pham.webp')));
     final bo = await instantiateImageCodecFromBuffer(dem);
     _tam = (await bo.getNextFrame()).image;
     bo.dispose();

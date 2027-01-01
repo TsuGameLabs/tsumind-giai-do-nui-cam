@@ -1,8 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Thư viện đăng nhập của Google chèn hai quyền này; trò chơi không dùng sinh trắc học. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
     <application
-        android:label="${nhanApp}"
+        android:label="Hợp Nhất Hình Tròn"
         android:name="${applicationName}"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/khong_sao_luu"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
