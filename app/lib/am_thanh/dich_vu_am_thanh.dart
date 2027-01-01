@@ -14,7 +14,7 @@ const List<String> baiNhacNen = ['nen_1.ogg', 'nen_2.ogg', 'nen_3.ogg'];
 const List<String> tenHieuUng = ['tha', 'gop', 'combo', 'thang', 'thua'];
 
 /// Kênh tới `AmThanh.kt`, xử lý ở LUỒNG NỀN. Không dùng `audioplayers`: gói đó gọi MediaPlayer/SoundPool ngay trên luồng giao diện,
-/// mỗi lệnh chiếm tới 55 ms trên máy tầm trung nên trò chơi khựng ở mỗi lần thả và gộp.
+/// mỗi lệnh chiếm tới 87 ms trên máy tầm trung nên trò chơi khựng ở mỗi lần thả và gộp.
 const MethodChannel kenhAmThanh = MethodChannel('hop_nhat_hinh_tron/am_thanh');
 
 class AmThanhGame {
@@ -39,7 +39,7 @@ class AmThanhGame {
   final Duration nghiGiuaBai;
   final KhoLuu _kho;
   late bool _nhac, _hieuUng;
-  int _bai;
+  int _bai; // bài sẽ nạp kế tiếp
   bool _daNapBai = false;
   bool _muonNen = false; // ý muốn mới nhất: tắt nhạc trong lúc đang nạp thì nạp xong không được phát
   bool _daDong = false;
@@ -60,6 +60,7 @@ class AmThanhGame {
 
   Future<void> datHieuUng(bool v) async {
     _hieuUng = v;
+    if (v) unawaited(chuanBi()); // vào màn lúc đang tắt thì chưa nạp; nạp ngay để tiếng đầu không bị câm
     await _luu();
   }
 
@@ -111,7 +112,9 @@ class AmThanhGame {
         }
         if (_loiNen) return;
         if (!_daNapBai) {
-          await kenhAmThanh.invokeMethod('napNen', {'phien': _phien, 'tep': baiNhacNen[_bai], 'am': 0.45});
+          final tep = baiNhacNen[_bai];
+          _bai = (_bai + 1) % baiNhacNen.length; // tăng trước khi nạp: bài hỏng thì lần sau thử bài kế
+          await kenhAmThanh.invokeMethod('napNen', {'phien': _phien, 'tep': tep, 'am': 0.45});
           _daNapBai = true;
         }
         if (_muonNen) await kenhAmThanh.invokeMethod('phatNen', _phien);
@@ -122,7 +125,6 @@ class AmThanhGame {
   }
 
   void _hetBai() {
-    _bai = (_bai + 1) % baiNhacNen.length;
     _daNapBai = false;
     _henBaiSau?.cancel();
     if (_muonNen && !_daDong) _henBaiSau = Timer(nghiGiuaBai, () => unawaited(_dongBoNen()));

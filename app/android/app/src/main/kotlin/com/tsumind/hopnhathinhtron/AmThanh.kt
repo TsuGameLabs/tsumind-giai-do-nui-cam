@@ -13,7 +13,7 @@ import io.flutter.plugin.common.StandardMethodCodec
 import kotlin.concurrent.thread
 
 // Phát âm thanh trong gói ở LUỒNG NỀN. Flutter chạy giao diện trên luồng chính của Android, nên một lệnh SoundPool/MediaPlayer gọi từ
-// đó (tới 55 ms trên SM-M325FV) làm khựng đúng lúc vật đang rơi. Không xin quyền, không giành tiêu điểm âm thanh của app khác.
+// đó (tới 87 ms trên SM-M325FV) làm khựng đúng lúc vật đang rơi. Không xin quyền, không giành tiêu điểm âm thanh của app khác.
 class AmThanh(private val boiCanh: Context, kenhNhi: BinaryMessenger) : MethodChannel.MethodCallHandler {
     private val kenh =
         MethodChannel(kenhNhi, "hop_nhat_hinh_tron/am_thanh", StandardMethodCodec.INSTANCE, kenhNhi.makeBackgroundTaskQueue())

@@ -126,6 +126,27 @@ void main() {
       await am.giaiPhong();
     });
 
+    test('bật hiệu ứng giữa ván thì nạp ngay, không đợi tới lần phát đầu', () async {
+      final am = AmThanhGame(NoiLuuBoNho());
+      await am.datHieuUng(false);
+      await am.chuanBi();
+      expect(nhatKy, isEmpty);
+      await am.datHieuUng(true);
+      expect(nhatKy, ['napHieuUng']);
+      await am.giaiPhong();
+    });
+
+    test('bài không nạp được thì lần bật sau thử bài kế', () async {
+      final am = AmThanhGame(NoiLuuBoNho(), baiDau: 0);
+      lenhHong = 'napNen';
+      await am.batNen();
+      expect(nhatKy, isEmpty);
+      lenhHong = null;
+      await am.batNen();
+      expect(nhatKy, ['nen_2.ogg', 'phatNen']);
+      await am.giaiPhong();
+    });
+
     test('sự kiện hết bài đến muộn của màn cũ không động tới màn mới', () async {
       final cu = AmThanhGame(NoiLuuBoNho(), baiDau: 0);
       await cu.batNen();
