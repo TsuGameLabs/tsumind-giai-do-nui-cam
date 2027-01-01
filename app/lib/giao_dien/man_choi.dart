@@ -471,21 +471,20 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                                 );
                               },
                               child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF7A4B26),
-                                  borderRadius: BorderRadius.vertical(
-                                    top: const Radius.circular(12),
-                                    bottom: Radius.circular(boGocDay * k + beDayKhung),
-                                  ),
-                                ),
+                                // Khung góc vuông: mép nhìn thấy trùng đúng vùng vật lý nên dễ căn vật sát góc.
+                                decoration: const BoxDecoration(color: Color(0xFF7A4B26)),
                                 child: Padding(
                                   padding: const EdgeInsets.all(beDayKhung),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.vertical(top: const Radius.circular(5), bottom: Radius.circular(boGocDay * k)),
-                                    child: CustomPaint(
-                                      key: const ValueKey('long-khung'),
-                                      size: size,
-                                      painter: VeBang(van: _van, hieuUng: _hieuUng, dangXoa: _dangXoa, tick: _tick, giamChuyenDong: giam),
+                                  child: CustomPaint(
+                                    key: const ValueKey('long-khung'),
+                                    size: size,
+                                    painter: VeBang(
+                                      van: _van,
+                                      hieuUng: _hieuUng,
+                                      dangXoa: _dangXoa,
+                                      tick: _tick,
+                                      giamChuyenDong: giam,
+                                      matDoMan: MediaQuery.devicePixelRatioOf(context),
                                     ),
                                   ),
                                 ),

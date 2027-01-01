@@ -74,7 +74,7 @@ nền tĩnh, không tương tác, không bị phá huỷ.
 
 Tên vật hỗ trợ "Nước Hồ Thủy Liêm" trùng cấp 9: nếu cấp 9 đổi thành Hồ Thủy Liêm thì đổi tên vật hỗ trợ (đề xuất **Nước Suối Núi Cấm**).
 
-Ràng buộc nội dung (không đổi): hình, âm thanh, tên là của riêng mình; không dùng tên, nhân vật, hình, nhạc của trò chơi thương mại
+Ràng buộc nội dung (không đổi): hình, hiệu ứng âm thanh, tên là của riêng mình, nhạc nền phạm vi công cộng (CC0); không dùng tên, nhân vật, hình, nhạc của trò chơi thương mại
 khác. Ảnh chụp "Đấu Trí Hoàng Cung" chỉ để tham khảo bố cục và cảm giác, không sao chép hình, chữ, biểu tượng. Ảnh `level-*` có dấu
 sao nhỏ ở góc (nguồn sinh ảnh): phải cắt bỏ hoặc vẽ lại, không dùng nguyên bản làm tài nguyên phát hành.
 
@@ -89,7 +89,7 @@ rõ ràng khi không đủ.
 - **Hợp nhất**: cánh hoa/đốm sáng bắn ra theo màu cấp; cấp >= 7 rung màn hình nhẹ (tắt khi bật giảm chuyển động).
 - **Cảnh báo thua**: viền vạch đỏ nhấp nháy khi có vật ở trên vạch quá 1 s; không dùng nhấp nháy quá 3 lần/giây (an toàn ánh sáng).
 - **Combo**: hợp nhất liên tiếp trong 1,2 s tăng cao độ âm; hiển thị "x2, x3" nhỏ cạnh điểm.
-- **Âm thanh riêng**: tiếng thả, va chạm, hợp nhất theo cấp, thua; nhạc nền nhẹ nền tre trúc, có nút tắt riêng (nhạc / hiệu ứng).
+- **Âm thanh riêng**: tiếng thả, va chạm, hợp nhất theo cấp, thua; ba bài nhạc nền dịu phát nối nhau, nghỉ 4 giây giữa bài để nghe lâu không chán, có nút tắt riêng (nhạc / hiệu ứng).
   Tự tạo hoặc nguồn giấy phép rõ ràng ghi vào `NOTICE.md`; tổng dung lượng âm thanh <= 1,5 MiB để giữ ngân sách APK.
 - Rung xúc giác nhẹ khi hợp nhất cấp cao và khi thua; tôn trọng cài đặt rung.
 
@@ -103,7 +103,7 @@ rõ ràng khi không đủ.
 | Run rẩy, trôi chậm khi chất đống | Cản lăn 0,10, va chạm chậm không nảy | `khung_vat_ly_test.dart` đo độ dịch trong 1 s |
 | Tự xoay mãi tại chỗ khi bị kẹp | Vật dời chậm hơn 1 đơn vị/giây và mép xoay chậm hơn 16 đơn vị/giây thì dừng xoay | `dung_yen_test.dart` |
 | Vẽ 90 lần/giây dù không gì chuyển động | Cả bảng dời dưới 0,5 đơn vị trong nửa giây thì vòng lặp nghỉ, chạm là chạy lại | `vong_lap_nghi_test.dart` |
-| Vật sát thành bị che một phần | Thành vẽ ngoài vùng vật lý; góc bo của hình trùng góc bo vật lý; rung thì rung cả khung | `khung_giao_dien_test.dart`, thử máy thật |
+| Vật sát thành bị che một phần | Thành vẽ ngoài vùng vật lý; khung góc vuông cả hình lẫn vật lý; rung thì rung cả khung | `khung_giao_dien_test.dart`, thử máy thật |
 | Thua oan do vật nảy qua vạch | Ân hạn sau thả/gộp (đã có) | Test ân hạn |
 | Khác biệt giữa máy nhanh/chậm | Bộ tích luỹ thời gian, kẹp 50 ms mỗi khung (đã có) | Tất định cùng hạt giống |
 

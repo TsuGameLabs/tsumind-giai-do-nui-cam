@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -24,7 +25,7 @@ class HieuUng {
 }
 
 class VeBang extends CustomPainter {
-  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong})
+  VeBang({required this.van, required this.hieuUng, required this.dangXoa, required this.tick, required this.giamChuyenDong, this.matDoMan = 2})
       : super(repaint: tick);
 
   final VanChoi van;
@@ -33,11 +34,16 @@ class VeBang extends CustomPainter {
   final Listenable tick;
   final bool giamChuyenDong;
 
+  /// Điểm ảnh thật trên một dp, để chọn cách lọc ảnh.
+  final double matDoMan;
+
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / beRongBang;
     canvas.save();
     canvas.scale(k);
+    datTiLeVe(k * matDoMan);
+    _paintNen.filterQuality = locAnh(k * matDoMan, _matDoNen);
     canvas.drawImageRect(_anhNen(), const Rect.fromLTWH(0, 0, beRongBang * _matDoNen, chieuCaoBang * _matDoNen), _khung, _paintNen);
     _vach(canvas);
     // Nội suy giữa hai bước vật lý: màn 90 Hz không chia hết cho 120 bước/giây, vẽ thẳng vị trí mới sẽ giật nhẹ.
@@ -57,6 +63,8 @@ class VeBang extends CustomPainter {
       }
     }
     _ngam(canvas);
+    // Chỉ hiệu ứng mới có thể tràn ra ngoài lòng khung; cắt chữ nhật gần như không tốn gì.
+    if (hieuUng.isNotEmpty) canvas.clipRect(_khung);
     for (final h in hieuUng) {
       final t = (h.tuoi / 0.7).clamp(0.0, 1.0);
       final r = dsVatPham[h.cap].banKinh * (1 + t * 0.9);
@@ -98,7 +106,7 @@ class VeBang extends CustomPainter {
 
   static const Rect _khung = Rect.fromLTWH(0, 0, beRongBang, chieuCaoBang);
   static const double _matDoNen = 2;
-  static final Paint _paintNen = Paint()..filterQuality = FilterQuality.medium;
+  static final Paint _paintNen = Paint();
   static ui.Image? _khoNen;
 
   /// Nền không đổi (gradient và gần 60 nét đan tre) chỉ vẽ một lần ra ảnh.
@@ -124,11 +132,8 @@ class VeBang extends CustomPainter {
     return anh;
   }
 
-  /// Dựng trước nền và ảnh vật để khung đầu và lần đầu gặp mỗi cấp không khựng.
-  static void chuanBi() {
-    _anhNen();
-    chuanBiAnhVat();
-  }
+  /// Dựng trước nền để khung đầu không khựng.
+  static void chuanBi() => _anhNen();
 
   static void _nen(Canvas canvas) {
     canvas.drawRect(_khung, Paint()
@@ -147,12 +152,26 @@ class VeBang extends CustomPainter {
   void _vach(Canvas canvas) {
     final nguy = van.mucNguy;
     final mau = Color.lerp(const Color(0x88D32F2F), const Color(0xFFD32F2F), nguy)!;
-    final p = Paint()
-      ..color = mau
-      ..strokeWidth = 3 + nguy * 3;
-    for (var x = 0.0; x < beRongBang; x += 24) {
-      canvas.drawLine(Offset(x, yVachNguyHiem), Offset(x + 12, yVachNguyHiem), p);
+    final day = (3 + nguy * 3) / 2;
+    _netDut(canvas, [
+      for (var x = 0.0; x < beRongBang; x += 24) Rect.fromLTRB(x, yVachNguyHiem - day, x + 12, yVachNguyHiem + day),
+    ], mau);
+  }
+
+  /// Vẽ cả đường nét đứt bằng một lệnh: mỗi lệnh vẽ riêng tốn thời gian của cả luồng giao diện lẫn luồng vẽ.
+  static void _netDut(Canvas canvas, List<Rect> net, Color mau) {
+    if (net.isEmpty) return;
+    final d = Float32List(net.length * 12);
+    var i = 0;
+    for (final r in net) {
+      for (final (x, y) in [(r.left, r.top), (r.right, r.top), (r.left, r.bottom), (r.right, r.top), (r.right, r.bottom), (r.left, r.bottom)]) {
+        d[i++] = x;
+        d[i++] = y;
+      }
     }
+    final v = ui.Vertices.raw(VertexMode.triangles, d);
+    canvas.drawVertices(v, BlendMode.srcOver, Paint()..color = mau);
+    v.dispose();
   }
 
   void _ngam(Canvas canvas) {
@@ -161,15 +180,12 @@ class VeBang extends CustomPainter {
     final r = van.banKinhDangCam;
     final sanSang = van.sanSang;
     // Bóng mờ điểm rơi
-    final yRoiDay = yDayKhung(x, r);
+    final yRoiDay = yDayKhung(r);
     var yRoi = yRoiDay;
     // Đường dóng thẳng xuống
-    final p = Paint()
-      ..color = const Color(0x553A2A18)
-      ..strokeWidth = 2;
-    for (var y = yThaVat + r; y < yRoiDay + r; y += 16) {
-      canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 7, yRoiDay + r)), p);
-    }
+    _netDut(canvas, [
+      for (var y = yThaVat + r; y < yRoiDay + r; y += 16) Rect.fromLTRB(x - 1, y, x + 1, math.min(y + 7, yRoiDay + r)),
+    ], const Color(0x553A2A18));
     for (final b in van.bi) {
       final dx = (b.x - x).abs(), tong = b.banKinh + r;
       if (dx < tong) yRoi = math.min(yRoi, b.y - math.sqrt(tong * tong - dx * dx));
@@ -184,7 +200,7 @@ class VeBang extends CustomPainter {
           ..color = const Color(0x553A2A18),
       );
     }
-    veVatNhanh(canvas, van.capDangCam, Offset(x, yThaVat), r, vanNang: van.vanNangDangCam, doDuc: (90 + 165 * sanSang) / 255);
+    veVat(canvas, van.capDangCam, Offset(x, yThaVat), r, vanNang: van.vanNangDangCam, doDuc: (90 + 165 * sanSang) / 255);
   }
 
   @override

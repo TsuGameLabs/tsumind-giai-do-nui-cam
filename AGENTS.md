@@ -65,6 +65,6 @@ npm run kiem-tra && npm run check-standards
 
 - Game ĐỘC LẬP: không gọi API của hệ thống khác, không dùng chung DB / phiên / build; nơi khác tích hợp bằng LIÊN KẾT.
 - Không tải tài nguyên ngoài (CDN, phông web, analytics). Không thu dữ liệu cá nhân.
-- Đồ hoạ, âm thanh, tên gọi phải là của riêng mình: không dùng tên, nhân vật, hình ảnh, âm nhạc của trò chơi
+- Đồ hoạ, âm thanh, tên gọi phải là của riêng mình hoặc tài nguyên miễn phí có giấy phép rõ (ưu tiên CC0, ghi `NOTICE.md`): không dùng tên, nhân vật, hình ảnh, âm nhạc của trò chơi
   thương mại khác (cơ chế chơi theo thể loại thì được).
 - GitHub: trước `gh` / push chạy `gh api user -q .login` (tài khoản `gh` dùng chung giữa các phiên).

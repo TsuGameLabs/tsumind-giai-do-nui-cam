@@ -8,7 +8,7 @@
 - [x] **P6**: game đã có trong danh mục game-kit (PR #72), trang `game.tsumind.com/hop-nhat-hinh-tron/` đã mở ở trạng thái sắp ra mắt.
 - [x] **P7.4**: đã chép gói `tsumind_game_kit` 0.4.0 (câu "Quyền riêng tư" đã sửa) và khung mới nhất của game-kit.
 - [x] 👤 **P7.2**: chủ dự án đã tạo khoá ký APK và khoá updater 01/01/2027; hai giá trị công khai đã ghim ở `android.yml` (PR #13).
-- [ ] **Thử máy thật bản tối ưu vẽ** (điện thoại đang khoá màn hình): FPS lúc chơi, vật vạn năng, Gió, Gậy Tre, hết ván, nghỉ vẽ khi bảng yên, chụp lại ảnh.
+- [ ] **Thử máy thật bản khung vuông + hình 3D + nhạc mới** (SM-M325FV nay cắm ở máy LM, trao đổi ở phiếu kênh #46): FPS 5 chặng (giảm <= 5%), không khung > 32 ms, PSS, vật vạn năng, Gió, Gậy Tre, hết ván, nghỉ vẽ, chuyển bài nhạc, chụp lại ảnh.
 - [ ] 👤 **P7.3**: chủ dự án ký và đăng 1.0.0, rồi gửi phiếu `WEB`.
 
 ## Đang thực hiện
@@ -18,6 +18,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/01/2027 - Theo yêu cầu chủ dự án: khung chơi bỏ hết bo góc (hình và vật lý); hình 10 vật phẩm + vật vạn năng dựng 3D bằng Blender (`tools/vat-pham/`), đóng thành một tấm ảnh 165 KB; ba bài nhạc nền CC0 phát nối nhau, nghỉ 4 giây giữa bài (nguồn ở `NOTICE.md`). Bỏ góc bo làm chồng vật trôi chậm (đo 120 thế chồng: 4 thế trôi, tối đa 6,6 đơn vị/giây): thêm giữ chỗ dưới 0,07 đơn vị mỗi bước nhưng giữ đà, đo lại 0 thế trôi, vật vẫn lăn trên dốc từ 15 độ, 40/40 ván yên sau 4 giây (trước 21/40). Mô phỏng 60 ván: trung vị ngẫu nhiên 4222, khéo 6022, giữ ngưỡng sao. CHƯA chạy trên máy thật. Số đo bản trước (`132d7b6`, SM-M325FV): 86,7 xuống 80,5 FPS sau 68 lần thả, 2 khung 34 ms, CHƯA đạt cổng 5%.
 - 01/01/2027 - Tối ưu vẽ và sửa vật lý sau khi đo trên SM-M325FV. Bản cũ: 87,3 FPS lúc mới vào, 80,8 sau 390 lần thả, khung khựng 126-183 ms lúc hợp nhất; PSS đứng ở khoảng 150 MB (không rò). Sửa: gộp vẽ vật thành một lệnh, chữ điểm dựng một lần, trình phát không hỏi vị trí mỗi khung, vòng lặp nghỉ khi mọi vật nằm yên. Lỗi có sẵn đã sửa: gradient của vật vạn năng thiếu mốc màu làm vật đang cầm và ba nút hỗ trợ biến mất; vật bị kẹp tự xoay mãi tại chỗ. Bản gộp vẽ + âm thanh đo lại: lúc đang thả 82-87 FPS, còn 1 khung 57 ms. Đạt trên máy thật: Quay lại giữa ván, nhạc sau khi rời app, vật vạn năng. Phần nghỉ vẽ và hãm xoay CHƯA chạy trên máy thật. Rà độc lập (opus): không mục chặn, đã sửa cả bốn phát hiện (giờ kéo ngắm bị mất, vật đang lăn bị coi là yên, gọi vòng lặp sau khi rời màn, test thiếu điều kiện). 59 test game + 33 test cổng đạt.
 - 01/01/2027 - Rà độc lập (opus) trước 1.0.0, đã sửa: nút Quay lại giữa ván có thể thoát thẳng và mất ván (`canPop` tính từ lần dựng cũ, test tái hiện được trên mã cũ), nhạc nền không phát lại sau khi rời app ở hộp kết quả/hướng dẫn, nút Nước Suối sáng quá lâu, hộp kết quả tràn ngang ở màn hẹp. Khai `version_raise`, nâng bộ quy ước lên v13.185.2. Rà lần hai trên PR #14 thêm một lỗi đã sửa: Quay lại ngay lúc hết ván thì hộp kết quả đè lên màn chính. 41 test game đạt. SM-M325FV: gỡ app tên cũ, cài bản đã sửa, mở được màn chính, khởi động 0,86 s; điện thoại ngắt kết nối nên CHƯA thử Quay lại, nhạc và FPS trên máy thật.
 - 01/01/2027 - Đổi tên trò chơi thành Hợp Nhất Hình Tròn (ADR-0002, PR #7): tên hiện, mã sản phẩm, `applicationId`, gói Dart.

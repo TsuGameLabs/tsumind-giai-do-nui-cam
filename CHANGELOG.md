@@ -8,13 +8,16 @@
 
 ### Đổi
 - Trò chơi đổi tên từ Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn, gồm cả mã sản phẩm và `applicationId` (ADR-0002).
+- Khung chơi vuông góc hoàn toàn, không còn bo góc, dễ căn vật vào sát góc.
+- Hình mười vật phẩm và vật vạn năng dựng lại bằng mô hình 3D.
+- Nhạc nền mới: ba bài phát nối nhau, nghỉ giữa bài, thay cho đoạn nhạc ngắn lặp mãi.
 
 ### Sửa
 - Bấm Quay lại giữa ván luôn mở hộp Tạm dừng; trước đây có thể thoát thẳng và mất ván.
 - Bấm Quay lại ngay lúc hết ván không còn làm hộp kết quả hiện đè lên màn chính.
 - Nhạc nền phát lại khi chơi tiếp sau lúc rời app ở hộp kết quả hoặc hướng dẫn.
 - Nút Nước Suối Núi Cấm tắt sáng ngay khi đã thả vật vạn năng; hộp kết quả không tràn ngang ở màn hẹp hoặc chữ lớn.
-- Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi, góc đáy bo tròn để vật lăn vào trong.
+- Vật thả sát rìa không còn bị thành khung che: thành nằm ngoài vùng chơi.
 - Vật vạn năng của Nước Suối Núi Cấm hiện đúng; trước đây vật đang cầm và ba nút hỗ trợ có thể biến mất trên máy thật.
 - Chơi lâu không còn khựng khi hợp nhất: mọi vật vẽ bằng một lệnh từ một tấm ảnh chung, chữ điểm dựng một lần, nhạc nền không hỏi vị trí
   phát ở mỗi khung hình.
@@ -28,4 +31,4 @@
 - App Android `app/` (Flutter 3.50.3, `com.tsumind.hopnhathinhtron`, ADR-0002 game-kit): trò chơi giải đố hợp nhất theo vật lý với 10 cấp
   vật phẩm Núi Cấm, vật lý hình tròn bước cố định 1/120 s, hợp nhất chống gộp đúp, vạch nguy hiểm (2,5 s, ân hạn sau thả/gộp), 3 vật
   hỗ trợ (Nước Suối Núi Cấm, Gió Bảy Núi, Gậy Tre) mua bằng Hoa Núi, thưởng quà ngày, kỷ lục 10 ván tốt nhất, tạm dừng/tự dừng khi
-  rời app, hướng dẫn lần đầu, cài đặt âm thanh/rung/giảm chuyển động/Sáng-Tối. Đồ họa vẽ bằng mã. CI `android.yml`.
+  rời app, hướng dẫn lần đầu, cài đặt âm thanh/rung/giảm chuyển động/Sáng-Tối. CI `android.yml`.

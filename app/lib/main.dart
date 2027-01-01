@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import 'giao_dien/man_phu.dart';
+import 'giao_dien/ve_vat.dart';
 
 const thongTinGame = ThongTinGame(
   id: 'hop-nhat-hinh-tron',
@@ -18,4 +19,8 @@ const thongTinGame = ThongTinGame(
   ],
 );
 
-Future<void> main() => chayGame(thongTin: thongTinGame, manDau: (_) => const ManChinh());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await napAnhVat();
+  await chayGame(thongTin: thongTinGame, manDau: (_) => const ManChinh());
+}
