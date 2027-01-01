@@ -34,7 +34,7 @@ class _Khoa {
   }
 }
 
-Uint8List _banKe({String? latest, DateTime? ra, DateTime? het, String sp = 'chu-chim-vo-canh', bool khongNenTang = false}) {
+Uint8List _banKe({String? latest, Object? min, DateTime? ra, DateTime? het, String sp = 'chu-chim-vo-canh', bool khongNenTang = false}) {
   final r = ra ?? _bay.subtract(const Duration(hours: 2));
   final h = het ?? r.add(const Duration(days: 7));
   return utf8.encode(
@@ -47,9 +47,10 @@ Uint8List _banKe({String? latest, DateTime? ra, DateTime? het, String sp = 'chu-
           'channels': {
             'github': {
               'latest': latest ?? '1.1.1',
+              'min': ?min,
               if (!khongNenTang)
                 'platforms': {
-                  'android': {'latest': latest ?? '1.1.1'},
+                  'android': {'latest': latest ?? '1.1.1', 'min': ?min},
                 },
             },
           },
@@ -69,6 +70,13 @@ class _Nguon implements NguonBanKe {
     if (loi || nd == null) throw Exception('mất mạng');
     return (noiDung: nd!, chuKy: await khoa.ky(nd!));
   }
+}
+
+class _KhoCham extends NoiLuuBoNho {
+  _KhoCham(this.xuong);
+  final Future<void> xuong;
+  @override
+  Future<void> choGhi() => xuong;
 }
 
 class _May implements MayCai {
@@ -127,7 +135,7 @@ void main() {
     String vanTay = '',
     Map<String, String> khoaCN = const {},
     TaiMoTa? taiMoTa,
-    DateTime Function()? bayGio,
+    DateTime Function()? bayGio, Duration Function()? dongHo,
   }) => CongCapNhat(
     sanPham: 'chu-chim-vo-canh',
     phienBan: phienBan,
@@ -137,7 +145,7 @@ void main() {
     khoa: khoa.ds,
     khoaCapNhat: khoaCN,
     taiMoTa: taiMoTa,
-    bayGio: bayGio ?? () => _bay,
+    bayGio: bayGio ?? () => _bay, dongHo: dongHo,
     vanTayChinhThuc: vanTay,
   );
 
@@ -526,6 +534,231 @@ void main() {
       expect(find.byType(FilledButton), findsOneWidget);
       expect(find.byType(OutlinedButton), findsOneWidget);
       expect(find.byType(TextButton), findsNothing);
+    });
+
+    // Hoãn khoá khi đang giữa ván (ADR-0006). [ban] là trạng thái màn chơi báo.
+    Future<(CongCapNhat, ValueNotifier<bool>)> dungVan(
+      WidgetTester t,
+      _Nguon n, {
+      required bool ban,
+      _May? may,
+      String vanTay = '',
+      DateTime Function()? gio,
+      Duration Function()? dongHo,
+      NoiLuu? kho,
+      Future<void> Function()? ghi,
+    }) async {
+      final c = tao(nguon: n, kho: kho ?? NoiLuuBoNho(), may: may, vanTay: vanTay, bayGio: gio, dongHo: dongHo);
+      final v = ValueNotifier(ban);
+      addTearDown(v.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: const SizedBox(),
+          builder: (ctx, child) => LopCongCapNhat(
+            cong: c,
+            child: ValueListenableBuilder(valueListenable: v, builder: (_, b, _) => GiuVan(ban: b, ghi: ghi, child: const Text('GAME DANG CHOI'))),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      return (c, v);
+    }
+
+    testWidgets('đang giữa ván: chưa khoá; hết ván là khoá ngay, báo bận lại không mở được', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final (c, v) = await dungVan(t, n, ban: true);
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pumpAndSettle();
+      expect(c.canLen?.chu, '1.1.1');
+      expect(c.dangHoan, isTrue);
+      expect(find.text('GAME DANG CHOI'), findsOneWidget);
+      v.value = false;
+      await t.pumpAndSettle();
+      expect(find.text('GAME DANG CHOI'), findsNothing);
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+      c.datBan(Object(), true);
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('chơi mãi không hết ván: quá hạn hoãn vẫn khoá', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final (c, _) = await dungVan(t, n, ban: true);
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pump(c.hoanToiDa - const Duration(seconds: 1));
+      expect(c.daKhoa, isFalse);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    Uint8List moi({Object? min, String? latest}) => _banKe(ra: _bay.subtract(const Duration(hours: 1)), min: min, latest: latest);
+    _Nguon cu() => _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+
+    testWidgets('quay lại từ nền sau hạn hoãn: khoá theo đồng hồ máy, lùi giờ máy không kéo dài được', (t) async {
+      var gio = _bay;
+      var may = const Duration(hours: 5);
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true, gio: () => gio, dongHo: () => may);
+      n.nd = moi();
+      await c.kiem();
+      gio = gio.subtract(const Duration(minutes: 30));
+      may += const Duration(minutes: 9);
+      c.khiQuayLai();
+      await t.pump();
+      expect(c.daKhoa, isFalse);
+      may += const Duration(minutes: 2);
+      c.khiQuayLai();
+      await t.pump();
+      await t.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('có thêm bản mới hơn nữa: giữ hạn 10 phút cũ', (t) async {
+      var may = Duration.zero;
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true, dongHo: () => may);
+      n.nd = moi();
+      await c.kiem();
+      may = const Duration(minutes: 6);
+      n.nd = moi(latest: '1.1.2');
+      await c.kiem();
+      expect(c.canLen?.chu, '1.1.2');
+      expect(c.daKhoa, isFalse);
+      may = const Duration(minutes: 11);
+      c.khiQuayLai();
+      await t.pump();
+      await t.pump();
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('bản đang chạy thấp hơn min: không hoãn, ghi ván dở rồi khoá', (t) async {
+      var daGhi = 0;
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true, ghi: () async => daGhi++);
+      n.nd = moi(min: '1.1.1');
+      await c.kiem();
+      await t.pumpAndSettle();
+      expect(daGhi, 1);
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('đang hoãn mà min được nâng: khoá, không chờ hết ván', (t) async {
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true);
+      n.nd = moi(min: '1.1.0');
+      await c.kiem();
+      await t.pump();
+      expect(c.dangHoan, isTrue);
+      n.nd = moi(min: '1.1.1');
+      await c.kiem();
+      await t.pumpAndSettle();
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('min sai kiểu: bỏ qua, vẫn hoãn', (t) async {
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true);
+      n.nd = moi(min: 7);
+      await c.kiem();
+      await t.pump();
+      expect(c.dangHoan, isTrue);
+      c.dung();
+    });
+
+    testWidgets('hết hạn: ghi xong xuống máy rồi mới khoá, lúc chờ không chạm được', (t) async {
+      var may = Duration.zero;
+      final ghi = Completer<void>(), xuong = Completer<void>();
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true, dongHo: () => may, ghi: () => ghi.future, kho: _KhoCham(xuong.future));
+      n.nd = moi();
+      await c.kiem();
+      may = const Duration(minutes: 10);
+      c.khiQuayLai();
+      await t.pump(const Duration(seconds: 1));
+      expect(c.daKhoa, isFalse);
+      expect(c.dangGhi, isTrue);
+      expect(t.widget<AbsorbPointer>(find.ancestor(of: find.byType(GiuVan), matching: find.byType(AbsorbPointer)).first).absorbing, isTrue);
+      ghi.complete();
+      await t.pump(const Duration(seconds: 1));
+      expect(c.daKhoa, isFalse, reason: 'kho chưa xuống máy');
+      xuong.complete();
+      await t.pump();
+      await t.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('hết ván: cũng chờ kho ghi xong; quá 3 giây thì vẫn khoá', (t) async {
+      final n = cu();
+      final (c, v) = await dungVan(t, n, ban: true, kho: _KhoCham(Completer<void>().future));
+      n.nd = moi();
+      await c.kiem();
+      v.value = false;
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 2900));
+      expect(c.daKhoa, isFalse);
+      await t.pump(const Duration(milliseconds: 200));
+      await t.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('ghi ván dở bị lỗi: vẫn khoá', (t) async {
+      final n = cu();
+      final (c, _) = await dungVan(t, n, ban: true, ghi: () async => throw StateError('đầy bộ nhớ'));
+      n.nd = moi(min: '1.1.1');
+      await c.kiem();
+      await t.pumpAndSettle();
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('đang hoãn: ván mới không được tính, hết ván cũ là khoá', (t) async {
+      final n = cu();
+      final (c, v) = await dungVan(t, n, ban: true);
+      n.nd = moi();
+      await c.kiem();
+      c.datBan(Object(), true);
+      v.value = false;
+      await t.pumpAndSettle();
+      expect(c.daKhoa, isTrue);
+    });
+
+    test('đồng hồ máy chạy tới, không lùi', () async {
+      final a = dongHoMay();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(dongHoMay() - a, greaterThanOrEqualTo(const Duration(milliseconds: 15)));
+    });
+
+    testWidgets('rời màn chơi (màn bị gỡ) cũng là hết bận', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final c = tao(nguon: n, kho: NoiLuuBoNho());
+      final chu = ValueNotifier(true);
+      addTearDown(chu.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: const SizedBox(),
+          builder: (ctx, child) => LopCongCapNhat(
+            cong: c,
+            child: ValueListenableBuilder(valueListenable: chu, builder: (_, co, _) => co ? const GiuVan(ban: true, child: Text('VAN')) : const Text('MAN CHINH')),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pump();
+      expect(find.text('VAN'), findsOneWidget);
+      chu.value = false;
+      await t.pumpAndSettle();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('bản không chính thức: khoá ngay dù đang giữa ván', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final may = _May()..loiKy = true;
+      final (c, _) = await dungVan(t, n, ban: true, may: may, vanTay: 'aabb');
+      expect(c.khongChinhThuc, isTrue);
+      expect(find.text('Phiên bản không chính thức'), findsOneWidget);
     });
 
     testWidgets('chữ ký khác: modal "Phiên bản không chính thức" đúng câu chữ, hai nút', (t) async {

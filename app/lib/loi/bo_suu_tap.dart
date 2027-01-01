@@ -4,7 +4,9 @@ library;
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 /// Giới thiệu ngắn từng cấp (khớp thứ tự `dsVatPham`).
-const List<String> gioiThieuCap = [
+const List<String> gioiThieuCap = banQuocTe ? _gioiThieuAnh : _gioiThieuViet;
+
+const _gioiThieuViet = [
   'Giọt sương đọng trên lá buổi sớm ở sườn núi.',
   'Trái trâm tím, vị chua chát đặc trưng vùng núi.',
   'Trái dâu đỏ mọng, mùa nào cũng làm người ta thèm.',
@@ -15,6 +17,19 @@ const List<String> gioiThieuCap = [
   'Hồ Thanh Long lặng gió, cáp treo lướt qua sườn đồi.',
   'Hồ Thủy Liêm trong xanh, cá koi bơi lội.',
   'Đỉnh Núi Cấm, nơi mây trắng ôm lấy rừng xanh.',
+];
+
+const _gioiThieuAnh = [
+  'Morning dew resting on a leaf high on the mountainside.',
+  'A dark purple wild plum, tart enough to make you blink.',
+  'Ripe, red and hard to resist in any season.',
+  'Sweet and fragrant, a favourite of the Seven Mountains in southern Vietnam.',
+  'Rice turning gold in the fields at the foot of the mountain.',
+  'Green olives in brine, sour and crunchy, a snack from the Mekong Delta.',
+  'Tangy bamboo shoots, a mountain side dish for a bowl of hot rice.',
+  'A still lake where cable cars glide past the hills.',
+  'Clear water, a waterfall and koi drifting below.',
+  'The summit, where white clouds wrap around the green forest.',
 ];
 
 class BoSuuTap {

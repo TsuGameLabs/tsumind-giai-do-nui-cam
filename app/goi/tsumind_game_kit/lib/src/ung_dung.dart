@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'am_thanh.dart';
+import 'ban_phat_hanh.dart';
 import 'cai_dat.dart';
 import 'cap_nhat/cong.dart';
 import 'cap_nhat/man_khoa.dart';
@@ -78,13 +79,14 @@ Future<void> chayGame({
   }
   AmThanh.nap();
   final n = noi ?? await NoiLuuSharedPreferences.mo();
+  // Bản quốc tế do Google Play cài và cập nhật: Play cấm app tự tải APK nên không dựng cổng.
   // Cổng cập nhật chỉ chạy ở app thật (chayGame); test dựng UngDungGame thẳng nên không gọi mạng.
   runApp(
     UngDungGame(
       thongTin: thongTin,
       noi: n,
       manDau: manDau,
-      cong: cong ?? CongCapNhat(sanPham: thongTin.id, phienBan: thongTin.phienBan, kho: n),
+      cong: banQuocTe ? null : cong ?? CongCapNhat(sanPham: thongTin.id, phienBan: thongTin.phienBan, kho: n),
     ),
   );
 }
@@ -136,8 +138,8 @@ class _UngDungGameState extends State<UngDungGame> {
             CheDoSang.sang => ThemeMode.light,
             CheDoSang.toi => ThemeMode.dark,
           },
-          locale: const Locale('vi'),
-          supportedLocales: const [Locale('vi')],
+          locale: const Locale(banQuocTe ? 'en' : 'vi'),
+          supportedLocales: const [Locale(banQuocTe ? 'en' : 'vi')],
           // Một locale duy nhất, không dò ngôn ngữ máy (ADR-0021). `GlobalMaterialLocalizations.delegates` của material_ui
           // đã gồm chuỗi Material, Cupertino, Widgets.
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

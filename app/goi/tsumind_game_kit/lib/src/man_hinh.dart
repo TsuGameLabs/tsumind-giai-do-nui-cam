@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'ban_phat_hanh.dart';
 import 'cai_dat.dart';
 import 'chu_de.dart';
 import 'nen_tang.dart';
@@ -40,7 +41,7 @@ class ManMoDau extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Semantics(
-                          label: 'Biểu tượng ${t.ten}',
+                          label: dich('Biểu tượng ${t.ten}', '${t.ten} icon'),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(32),
                             child: Image.asset(t.logo, width: 132, height: 132, fit: BoxFit.cover),
@@ -86,17 +87,17 @@ class ManMoDau extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             IconButton(
-                              tooltip: 'Cách chơi',
+                              tooltip: dich('Cách chơi', 'How to play'),
                               onPressed: () => moHuongDan(context),
                               icon: const Icon(Icons.help_outline_rounded),
                             ),
                             IconButton(
-                              tooltip: 'Cài đặt',
+                              tooltip: dich('Cài đặt', 'Settings'),
                               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManCaiDat())),
                               icon: const Icon(Icons.settings_outlined),
                             ),
                             IconButton(
-                              tooltip: 'Giới thiệu',
+                              tooltip: dich('Giới thiệu', 'About'),
                               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManGioiThieu())),
                               icon: const Icon(Icons.info_outline_rounded),
                             ),
@@ -120,7 +121,7 @@ Future<void> moHuongDan(BuildContext context) {
   final dv = DichVuGame.cua(context);
   return showModalBottomSheet<void>(
     context: context,
-    barrierLabel: 'Đóng hướng dẫn', // bản tiếng Việt của Flutter để nguyên chữ "Scrim", trình đọc màn hình sẽ đọc ra
+    barrierLabel: dich('Đóng hướng dẫn', 'Close guide'), // bản tiếng Việt của Flutter để nguyên chữ "Scrim", trình đọc màn hình sẽ đọc ra
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _HuongDan(thongTin: dv.thongTin),
@@ -156,7 +157,7 @@ class _HuongDanState extends State<_HuongDan> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Cách chơi', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(dich('Cách chơi', 'How to play'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             SizedBox(
               // Chữ hệ thống lớn: cao thêm theo cỡ chữ (tối đa nửa màn), phần dư cuộn được.
               height: (MediaQuery.textScalerOf(context).scale(240)).clamp(240, MediaQuery.sizeOf(context).height * 0.5).toDouble(),
@@ -206,7 +207,7 @@ class _HuongDanState extends State<_HuongDan> {
                 onPressed: () => cuoi
                     ? Navigator.of(context).pop()
                     : _trang.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
-                child: Text(cuoi ? 'Bắt đầu' : 'Tiếp'),
+                child: Text(cuoi ? dich('Bắt đầu', 'Start') : dich('Tiếp', 'Next')),
               ),
             ),
           ],
@@ -233,27 +234,27 @@ class ManCaiDat extends StatelessWidget {
     final dv = DichVuGame.cua(context);
     final cd = dv.caiDat;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
+      appBar: AppBar(title: Text(dich('Cài đặt', 'Settings'))),
       body: ListenableBuilder(
         listenable: cd,
         builder: (context, _) => ListView(
           padding: _leGiua(context, 8),
           children: [
             SwitchListTile(
-              title: const Text('Âm thanh'),
+              title: Text(dich('Âm thanh', 'Sound')),
               secondary: const Icon(Icons.volume_up_outlined),
               value: cd.amThanh,
               onChanged: (v) => cd.amThanh = v,
             ),
             if (!laWindows) SwitchListTile(
-              title: const Text('Rung khi chạm'),
+              title: Text(dich('Rung khi chạm', 'Vibrate on touch')),
               secondary: const Icon(Icons.vibration),
               value: cd.rung,
               onChanged: (v) => cd.rung = v,
             ),
             SwitchListTile(
-              title: const Text('Giảm chuyển động'),
-              subtitle: const Text('Tắt hoạt ảnh lật, rung lắc'),
+              title: Text(dich('Giảm chuyển động', 'Reduce motion')),
+              subtitle: Text(dich('Tắt hoạt ảnh lật, rung lắc', 'Turns off flip and shake animations')),
               secondary: const Icon(Icons.motion_photos_off_outlined),
               value: cd.giamChuyenDong,
               onChanged: (v) => cd.giamChuyenDong = v,
@@ -261,15 +262,15 @@ class ManCaiDat extends StatelessWidget {
             const Divider(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text('Giao diện', style: Theme.of(context).textTheme.titleSmall),
+              child: Text(dich('Giao diện', 'Appearance'), style: Theme.of(context).textTheme.titleSmall),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SegmentedButton<CheDoSang>(
-                segments: const [
-                  ButtonSegment(value: CheDoSang.theoMay, label: Text('Theo máy'), icon: Icon(Icons.brightness_auto)),
-                  ButtonSegment(value: CheDoSang.sang, label: Text('Sáng'), icon: Icon(Icons.light_mode_outlined)),
-                  ButtonSegment(value: CheDoSang.toi, label: Text('Tối'), icon: Icon(Icons.dark_mode_outlined)),
+                segments: [
+                  ButtonSegment(value: CheDoSang.theoMay, label: Text(dich('Theo máy', 'System')), icon: const Icon(Icons.brightness_auto)),
+                  ButtonSegment(value: CheDoSang.sang, label: Text(dich('Sáng', 'Light')), icon: const Icon(Icons.light_mode_outlined)),
+                  ButtonSegment(value: CheDoSang.toi, label: Text(dich('Tối', 'Dark')), icon: const Icon(Icons.dark_mode_outlined)),
                 ],
                 selected: {cd.cheDoSang},
                 onSelectionChanged: (s) => cd.cheDoSang = s.first,
@@ -280,14 +281,14 @@ class ManCaiDat extends StatelessWidget {
               const Divider(),
               ListTile(
                 leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-                title: const Text('Xoá tiến độ và kỷ lục'),
+                title: Text(dich('Xoá tiến độ và kỷ lục', 'Delete progress and records')),
                 onTap: () async {
                   final dongY = await xacNhan(context,
-                      tieuDe: 'Xoá tiến độ?', noiDung: 'Mọi sao, kỷ lục và cấp đã mở sẽ mất. Không hoàn tác được.', nutDongY: 'Xoá');
+                      tieuDe: dich('Xoá tiến độ?', 'Delete progress?'), noiDung: dich('Mọi sao, kỷ lục và cấp đã mở sẽ mất. Không hoàn tác được.', 'All stars, records and unlocked levels will be lost. This cannot be undone.'), nutDongY: dich('Xoá', 'Delete'));
                   if (dongY && context.mounted) {
                     await khiXoaTienDo!();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã xoá tiến độ')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(dich('Đã xoá tiến độ', 'Progress deleted'))));
                     }
                   }
                 },
@@ -308,7 +309,7 @@ class ManGioiThieu extends StatelessWidget {
     final t = DichVuGame.cua(context).thongTin;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Giới thiệu')),
+      appBar: AppBar(title: Text(dich('Giới thiệu', 'About'))),
       body: ListView(
         padding: _leGiua(context, 24, ngang: 24),
         children: [
@@ -320,26 +321,28 @@ class ManGioiThieu extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(t.ten, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-          Text('Phiên bản ${t.phienBan}', style: tt.bodyMedium, textAlign: TextAlign.center),
+          Text(dich('Phiên bản ${t.phienBan}', 'Version ${t.phienBan}'), style: tt.bodyMedium, textAlign: TextAlign.center),
           const SizedBox(height: 24),
           Text(t.moTa, style: tt.bodyLarge),
           const SizedBox(height: 24),
-          Text('Quyền riêng tư', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(dich('Quyền riêng tư', 'Privacy'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
-            'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
+            banQuocTe
+                ? 'Works offline. This app has no ads, collects no data and needs no account. Your progress and records are stored only on your device; uninstalling the game deletes them.'
+                : 'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
             'Không quảng cáo, không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
             '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),
           const SizedBox(height: 24),
-          Text('Một sản phẩm của TsuMIND (TsuGameLabs)', style: tt.bodyMedium, textAlign: TextAlign.center),
+          Text(dich('Một sản phẩm của TsuMIND (TsuGameLabs)', 'Made by TsuMIND (TsuGameLabs)'), style: tt.bodyMedium, textAlign: TextAlign.center),
           if (t.trangWeb != null) Text(t.trangWeb!, style: tt.bodySmall, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Center(
             child: TextButton(
               onPressed: () => showLicensePage(context: context, applicationName: t.ten, applicationVersion: t.phienBan),
-              child: const Text('Giấy phép mã nguồn mở'),
+              child: Text(dich('Giấy phép mã nguồn mở', 'Open source licences')),
             ),
           ),
         ],
@@ -348,15 +351,15 @@ class ManGioiThieu extends StatelessWidget {
   }
 }
 
-Future<bool> xacNhan(BuildContext context, {required String tieuDe, required String noiDung, String nutDongY = 'Đồng ý'}) async {
+Future<bool> xacNhan(BuildContext context, {required String tieuDe, required String noiDung, String? nutDongY}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
       title: Text(tieuDe),
       content: Text(noiDung),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Huỷ')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(nutDongY)),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(dich('Huỷ', 'Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(nutDongY ?? dich('Đồng ý', 'OK'))),
       ],
     ),
   );
@@ -372,7 +375,7 @@ class HangSao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$sao trên 3 sao',
+      label: dich('$sao trên 3 sao', '$sao out of 3 stars'),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -431,7 +434,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
     barrierDismissible: false,
     builder: (c) => AlertDialog(
       scrollable: true,
-      title: const Text('Tạm dừng', textAlign: TextAlign.center),
+      title: Text(dich('Tạm dừng', 'Paused'), textAlign: TextAlign.center),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -442,7 +445,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
               autofocus: laWindows,
               onPressed: () => Navigator.pop(c, LuaChonTamDung.tiepTuc),
               icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Tiếp tục'),
+              label: Text(dich('Tiếp tục', 'Resume')),
             ),
           ),
           const SizedBox(height: 12),
@@ -451,7 +454,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.pop(c, LuaChonTamDung.choiLai),
               icon: const Icon(Icons.replay_rounded),
-              label: const Text('Chơi lại'),
+              label: Text(dich('Chơi lại', 'Play again')),
             ),
           ),
           const SizedBox(height: 12),
@@ -460,7 +463,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.pop(c, LuaChonTamDung.veManChinh),
               icon: const Icon(Icons.home_outlined),
-              label: const Text('Về màn chính'),
+              label: Text(dich('Về màn chính', 'Main menu')),
             ),
           ),
         ],
@@ -496,7 +499,7 @@ Future<LuaChonKetQua> moKetQua(
             if (sao != null) HangSao(sao: sao, co: 44),
             if (kyLucMoi) ...[
               const SizedBox(height: 8),
-              Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
+              Text(dich('Kỷ lục mới!', 'New record!'), style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
             ],
             const SizedBox(height: 16),
             for (final (nhan, gt) in soLieu)
@@ -515,7 +518,7 @@ Future<LuaChonKetQua> moKetQua(
                 child: FilledButton.icon(
                   onPressed: () => Navigator.pop(c, LuaChonKetQua.capTiep),
                   icon: const Icon(Icons.skip_next_rounded),
-                  label: const Text('Cấp tiếp theo'),
+                  label: Text(dich('Cấp tiếp theo', 'Next level')),
                 ),
               ),
             const SizedBox(height: 12),
@@ -524,13 +527,13 @@ Future<LuaChonKetQua> moKetQua(
               child: (coCapTiep ? OutlinedButton.icon : FilledButton.icon)(
                 onPressed: () => Navigator.pop(c, LuaChonKetQua.choiLai),
                 icon: const Icon(Icons.replay_rounded),
-                label: const Text('Chơi lại'),
+                label: Text(dich('Chơi lại', 'Play again')),
               ),
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: const Text('Về màn chính')),
+              child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: Text(dich('Về màn chính', 'Main menu'))),
             ),
           ],
         )),

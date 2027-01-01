@@ -2,9 +2,11 @@
 library;
 
 export 'src/am_thanh.dart';
+export 'src/ban_phat_hanh.dart';
 export 'src/cap_nhat/ban_ke.dart';
 export 'src/cap_nhat/chu_ky.dart' show LoiBanKe;
 export 'src/cap_nhat/nguon.dart';
+export 'src/cap_nhat/dong_ho.dart';
 export 'src/cap_nhat/cong.dart';
 export 'src/cap_nhat/man_khoa.dart';
 export 'src/cap_nhat/may_cai.dart';

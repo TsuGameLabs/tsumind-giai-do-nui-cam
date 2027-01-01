@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bản quốc tế (Google Play): chơi không cần mạng, không tự cập nhật. Gỡ phần cổng cập nhật do gói chung thêm vào. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <application android:allowBackup="false">
+        <activity android:name="com.tsumind.gamekit.TrungChuyenActivity" tools:node="remove" />
+        <receiver android:name="com.tsumind.gamekit.SauCapNhatReceiver" tools:node="remove" />
+    </application>
+</manifest>

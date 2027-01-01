@@ -19,7 +19,7 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
     builder: (c) {
       final tt = Theme.of(c).textTheme;
       return AlertDialog(
-        title: const Text('Hết chỗ rồi!', textAlign: TextAlign.center),
+        title: Text(dich('Hết chỗ rồi!', 'Out of room!'), textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -27,7 +27,7 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
               HangSao(sao: sao, co: 44),
               if (kyLucMoi) ...[
                 const SizedBox(height: 8),
-                Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
+                Text(dich('Kỷ lục mới!', 'New record!'), style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),
               ],
               const SizedBox(height: 16),
               for (final (nhan, gt) in soLieu)
@@ -50,7 +50,7 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
                 child: FilledButton.icon(
                   onPressed: () => Navigator.pop(c, LuaChonKetQua.choiLai),
                   icon: const Icon(Icons.replay_rounded),
-                  label: const Text('Chơi lại'),
+                  label: Text(dich('Chơi lại', 'Play again')),
                 ),
               ),
               const SizedBox(height: 12),
@@ -62,18 +62,18 @@ Future<LuaChonKetQua> moKetQuaGiaiDo(
                       await chiaSeTheKetQua(diem: diem, sao: sao, capCaoNhat: capCaoNhat, soLanGop: soLanGop);
                     } catch (_) {
                       if (c.mounted) {
-                        ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('Không tạo được thẻ ảnh trên máy này.')));
+                        ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(dich('Không tạo được thẻ ảnh trên máy này.', 'Could not create the result card on this device.'))));
                       }
                     }
                   },
                   icon: const Icon(Icons.ios_share_rounded),
-                  label: const Text('Chia sẻ thẻ kết quả'),
+                  label: Text(dich('Chia sẻ thẻ kết quả', 'Share result card')),
                 ),
               ),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: const Text('Về màn chính')),
+                child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: Text(dich('Về màn chính', 'Main menu'))),
               ),
             ],
           ),
