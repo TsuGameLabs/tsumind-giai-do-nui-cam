@@ -4,7 +4,7 @@
 
 ## [Chưa phát hành]
 
-## [1.0.0] - chờ ký và đăng
+## [1.0.0] - 02/01/2027
 
 ### Đổi
 - Trò chơi đổi tên từ Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn, gồm cả mã sản phẩm và `applicationId` (ADR-0002).
