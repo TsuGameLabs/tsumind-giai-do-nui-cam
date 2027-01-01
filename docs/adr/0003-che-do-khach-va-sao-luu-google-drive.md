@@ -1,6 +1,6 @@
 # ADR-0003 - Chế độ khách và sao lưu vào Google Drive của người chơi
 
-- **Trạng thái**: Đề xuất. Chờ ADR-0072 của bộ quy ước có hiệu lực; trước đó không phát hành.
+- **Trạng thái**: Đề xuất. ADR-0072 của bộ quy ước đã gộp, chờ bản phát hành để đồng bộ; trước đó không phát hành trò chơi.
 - **Ngày**: 02/01/2027
 - **Liên quan**: ADR-0070 và ADR-0072 của bộ quy ước (`.standards/docs/adr/`), ADR-0007 của `tsumind-game-kit`.
 
@@ -18,6 +18,10 @@ Người chơi đổi máy thì mất kỷ lục, Hoa Núi và bộ sưu tập. 
 5. Ghép tự động: kỷ lục hợp lại và giữ 10 lượt tốt nhất; bộ sưu tập lấy cấp cao hơn; Hoa Núi lấy bản có nhiều lần đổi hơn (`lan`), vì lấy số lớn
    hơn thì Hoa đã tiêu sẽ quay lại.
 6. Tắt sao lưu và chép máy của Android (`allowBackup`, `dataExtractionRules`), để câu "gỡ trò chơi là mất" của chế độ khách là đúng.
+
+7. Dự án Google Cloud `tsumind-games` chỉ dùng cho trò chơi này. Trò khác và bản quốc tế dùng dự án riêng (ADR-0072 mục 2.3), để không
+   đọc được bản sao lưu của nhau.
+8. Gỡ quyền `USE_BIOMETRIC` và `USE_FINGERPRINT` mà thư viện Google chèn vào APK.
 
 ## 3. Hệ quả
 
