@@ -7,7 +7,7 @@
 - [x] **Đổi tên repo** (ADR-0002): xong 01/01/2027 - hai repo, remote, thư mục, liên kết README và danh mục game-kit đều dùng `tsumind-hop-nhat-hinh-tron`.
 - [x] **P6**: game đã có trong danh mục game-kit (PR #72), trang `game.tsumind.com/hop-nhat-hinh-tron/` đã mở ở trạng thái sắp ra mắt.
 - [x] **P7.4**: đã chép gói `tsumind_game_kit` 0.4.0 (câu "Quyền riêng tư" đã sửa) và khung mới nhất của game-kit.
-- [ ] 👤 **P7.2**: chủ dự án tạo khoá ký APK và khoá updater theo mã MỚI `hop-nhat-hinh-tron`; agent ghim hai giá trị công khai ở `android.yml`. KHÔNG phát hành khi còn trống.
+- [x] 👤 **P7.2**: chủ dự án đã tạo khoá ký APK và khoá updater 01/01/2027; hai giá trị công khai đã ghim ở `android.yml` (PR #13).
 - [ ] 👤 **P7.3**: chủ dự án ký và đăng 1.0.0, rồi gửi phiếu `WEB`.
 
 ## Đang thực hiện

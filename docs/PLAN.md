@@ -50,7 +50,7 @@
 
 - [x] P7.1 Cổng cập nhật (gói chung 0.3.0), `app-integrity.json`, `network-egress.json`, CI kiểm quyền và test cổng
   (từ P7.1 app có quyền `INTERNET` chỉ để kiểm và tải bản cập nhật, thay tiêu chí không-INTERNET của P5; vẫn không gửi dữ liệu người chơi)
-- [ ] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
+- [x] P7.2 👤 Chủ dự án tạo khoá ký + khoá updater; ghim `TSU_APK_CERT_SHA256` và `TSU_UPDATER_KEY` (đều công khai) ở `android.yml`
 - [ ] P7.3 👤 Chủ dự án ký và đăng 1.0.0 ở repo `-releases` (`ky-phat-hanh-apk.sh` của game-kit); sau đó đăng ký mã sản phẩm vào bản kê
 - [x] P7.4 Trước khi ký: game-kit sửa câu "Quyền riêng tư" ở màn Giới thiệu và chép lại gói (phiếu LO-0126); trang tải `game.tsumind.com/hop-nhat-hinh-tron/` đã mở (P6)
 - [ ] P7.5 ⏰ Chỉ khi nộp Google Play: tách bản AAB không có `REQUEST_INSTALL_PACKAGES` và bộ tự cập nhật

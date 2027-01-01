@@ -21,11 +21,11 @@ env:
   # trình duyệt tải về) <= 10 MiB; APK thô <= 20 MiB vì engine Flutter libflutter.so đã 11,3 MB và Android >= 6.0 lưu .so không nén.
   TRAN_TAI: 10485760
   TRAN_THO: 20971520
-  # Vân tay SHA-256 của chứng chỉ ký phát hành: app tự so với chứng chỉ của chính nó (APP_INTEGRITY.md 2.3). Trống = chưa có khoá,
-  # KHÔNG được phát hành: chủ dự án tạo khoá rồi ghim ở đây trước bản đầu tiên (docs/PLAN.md P7).
-  TSU_APK_CERT_SHA256: ''
+  # Vân tay SHA-256 của chứng chỉ ký phát hành: app tự so với chứng chỉ của chính nó (APP_INTEGRITY.md 2.3). Chủ dự án tạo
+  # khoá ngoại tuyến 01/01/2027.
+  TSU_APK_CERT_SHA256: 598a522742543d9374797fd252a787e40ada50aee7fbd1a62f1f8f52aaac69f9
   # Khoá CÔNG KHAI updater '<kid>:<base64url>' (tsumind-game-kit docs/PHAT_HANH.md 2.3). Trống = app chỉ có 'Tải thủ công'.
-  TSU_UPDATER_KEY: ''
+  TSU_UPDATER_KEY: 'hop-nhat-hinh-tron-updater-1:NezSPB3uHKKAfBmeFWG-V_9tM6b6YDY_zlQra52WBjY'
 
 jobs:
   android:
