@@ -11,7 +11,9 @@
 - [x] **Thử máy thật bản khung vuông + hình 3D + nhạc mới**: xong 01/01/2027 trên SM-M325FV, số đo ở mục Đã hoàn thành.
 - [x] 👤 **P7.3**: chủ dự án đã ký và đăng 1.0.0 ngày 02/01/2027.
 - [x] **P7.6**: 1.0.0 đã lên trang game và bản kê 02/01/2027 (game-kit PR #87); phiếu `WEB-0074` đã gửi website chính.
-- [ ] **P7.7**: bản 1.0.1 (vật lý va chạm), nhánh `dell/feat/vat-ly-va-cham`. Chờ: 👤 chủ dự án ký và đăng trên máy `lm`, rồi nâng trang và bản kê.
+- [x] **P7.7**: 1.0.1 (vật lý va chạm) đã ký, lên trang game (game-kit PR #88) và bản kê 02/01/2027.
+- [ ] Thử bản 1.0.1 ĐÃ KÝ trên máy thật. Chờ: 👤 mở khoá điện thoại và đồng ý gỡ bản thử ký khoá khác (mất kỷ lục của bản thử).
+- [ ] Khung khoảng 57 ms khi mở hộp kết quả (`docs/PLAN.md`), chuyển sang bản sau 1.0.1.
 
 ## Đang thực hiện
 
@@ -20,6 +22,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 02/01/2027 - Phát hành 1.0.1 (arm64-v8a, armeabi-v7a), dựng từ `bbc158b`. Kiểm độc lập bản tải về: SHA-256 khớp, chứng chỉ ký khớp `TSU_APK_CERT_SHA256`, mô tả gói cập nhật đúng chữ ký khoá đã ghim, gzip 9.872.803 và 9.418.528 byte (trần 10.485.760). Tệp trên trang đã tải lại và khớp. CHƯA thử bản đã ký trên máy thật, CHƯA thử cập nhật một chạm từ 1.0.0. Dọn build: ~0 GB (thư mục build còn mới, công cụ giữ lại).
 - 02/01/2027 - Vật lý va chạm 1.0.1: vật bị trúng văng theo góc, kích thước và tốc độ của vật rơi, rồi lăn chậm dần. Số đo mô phỏng: vật bị trúng văng ngang trung bình 148 đơn vị/giây; dốc 8-10 độ trước bị kẹt nay tự lăn, dốc tới khoảng 6 độ vẫn đứng (chủ ý). 360 thế chồng không rung, 120 ván đều tự nằm yên (lâu nhất 4,2 giây). Một bước với 60 vật 83 µs (trước 151), 30 vật 38 µs (trước 34). Cân bằng, trung vị điểm: ngẫu nhiên 4118 (trước 4202), khéo 5710 (trước 5770), 60 ván ngẫu nhiên và 120 ván khéo. Rà độc lập: không có mục chặn; đã thêm test cho góc lúc vừa chạm, chiều xoay của vật bị trúng và cản lăn khi va mạnh. 93 test game đạt. Đo SM-M325FV (33 độ), ba lượt 61 giây: 85,4 / 82,2 / 81,3 FPS, khung > 32 ms lần lượt 2, 2, 3 và đều 34 ms (đạt ngưỡng), PSS 133 MB, không lỗi. Ảnh chụp liên tiếp: vật rơi lệch phải văng phải, vật bị trúng văng trái, cả hai lăn tới thành rồi yên. APK arm64 bản thử nén 10.294.961 byte (trần 10.485.760).
 - 02/01/2027 - Phát hành 1.0.0 (Android, arm64-v8a và armeabi-v7a), dựng từ `5fe8cdf`. Kiểm độc lập bản tải về: SHA-256 khớp, chứng chỉ ký khớp `TSU_APK_CERT_SHA256`, mô tả gói cập nhật đúng chữ ký khoá đã ghim, gzip 9.848.439 và 9.393.997 byte (trần 10.485.760). CHƯA cài bản đã ký lên máy thật: điện thoại đang có bản thử ký khoá khác, phải gỡ trước. Số đo khung hình là của bản dựng trên máy từ cùng mã.
 - 01/01/2027 - Kéo ngắm trên bảng đã yên không còn nghỉ rồi thức lại vòng vẽ ở từng nấc kéo (có lúc hụt hai nhịp quét, 34 ms): vòng vẽ chạy thêm 0,3 giây sau lần ngắm cuối, có test. Đo bằng bản tạm in mốc nghỉ vẽ trên SM-M325FV, trước khi sửa: ba lượt khoảng 62 giây 80,0-81,4 FPS, lần lượt 1, 4, 2 khung > 32 ms, đều 34 ms; khung của lượt đầu đúng vào lúc nghỉ/thức khi ngắm, sáu khung kia xảy ra khi game không nghỉ vẽ. Bốn lượt của bản tạm trước còn có khung 45, 46 và 69 ms; hai khung 45 và 46 ms khớp với luồng vẽ vọt 30-39 ms, khung 69 ms chưa rõ nguyên nhân. Luồng vẽ chậm không bám theo lúc thả hay hợp nhất (34% khung chậm trong 24% thời gian). Đo bản đã sửa 02/01/2027 (33-36 độ), năm lượt khoảng 61 giây: 78,9-85,4 FPS, khung > 32 ms lần lượt [46, 34], [45, 34, 34], [57, 34, 34], [34, 34], [34, 34, 34]: bốn lượt đạt ngưỡng mới, một lượt trượt vì khung 57 ms; không sập, PSS 138 MB. Lượt thứ sáu hết ván ở giây 14 (14 giây, 67,7 FPS, không tính vào đợt) có khung 57 ms đúng lúc hộp kết quả mở, khi bảng đã đứng yên: lặp lại với số 58 ms từng đo, để 1.0.1. Khung 57 ms của lượt thứ ba chưa xác định được lúc xảy ra.
