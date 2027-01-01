@@ -15,6 +15,9 @@ const double chiuTrenVachGiay = 2.5;
 const double _anHanSauTha = 1.0;
 const double _anHanSauGop = 0.5;
 
+/// Cửa sổ xét đứng yên: nửa giây.
+const int _buocXetYen = 60;
+
 enum LoaiSuKien { gop, haiCapCuoi, tha, thua }
 
 class SuKien {
@@ -48,6 +51,8 @@ class VanChoi {
   double _hoiDen = 0;
   double _tren = 0;
   bool _ketThuc = false;
+  int _demYen = 0;
+  bool _yen = false;
 
   int diem = 0;
   int luotTha = 0;
@@ -66,6 +71,19 @@ class VanChoi {
   /// Phần bước chưa mô phỏng (0..1): tầng vẽ nội suy giữa hai bước để mượt ở 60/90/120 Hz.
   double get phanBuoc => (_tichLuy / buocMoPhong).clamp(0.0, 1.0);
   bool get ketThuc => _ketThuc;
+
+  /// Mọi vật đã nằm yên, hồi thả xong và không ai nằm trên vạch: mô phỏng thêm cũng không có gì để thấy, tầng vẽ được nghỉ.
+  bool get dungYen => _yen && _hoiDen <= 0 && _tren == 0;
+
+  /// Tầng vẽ nghỉ [giay] giây vì [dungYen]: vẫn tính vào thời gian chơi.
+  void nghi(double giay) {
+    if (!_ketThuc) _thoiGian += giay;
+  }
+
+  void _dong() {
+    _yen = false;
+    _demYen = 0;
+  }
 
   /// Tỉ lệ thời gian nằm trên vạch (0..1) - UI dùng để cảnh báo.
   double get mucNguy => (_tren / chiuTrenVachGiay).clamp(0.0, 1.0);
@@ -107,6 +125,7 @@ class VanChoi {
     final b = Bi(id: _idKe++, cap: cap, x: _xNham, y: yThaVat, vanNang: van, anHan: _anHanSauTha);
     b.vy = 120;
     _the.danhSach.add(b);
+    _dong();
     luotTha++;
     _hoiDen = hoiThaGiay;
     if (van) {
@@ -140,6 +159,14 @@ class VanChoi {
     _the.buoc();
     _xuLyGop();
     _kiemTraVach();
+    if (++_demYen >= _buocXetYen) {
+      _demYen = 0;
+      _yen = true;
+      // Phải đi hết danh sách để vật nào cũng có mốc mới.
+      for (final b in _the.danhSach) {
+        if (!b.yenTuMoc()) _yen = false;
+      }
+    }
   }
 
   void _xuLyGop() {
@@ -157,6 +184,7 @@ class VanChoi {
   void _gop(Bi a, Bi b) {
     _the.danhSach.remove(a);
     _the.danhSach.remove(b);
+    _dong();
     soLanGop++;
     if (!a.vanNang && !b.vanNang && a.cap == soCap - 1) {
       diem += diemHaiCapCuoi;
@@ -251,6 +279,7 @@ class VanChoi {
     final i = _the.danhSach.indexWhere((b) => b.id == id);
     if (i < 0) return false;
     _the.danhSach.removeAt(i);
+    _dong();
     return true;
   }
 
