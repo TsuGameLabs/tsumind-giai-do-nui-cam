@@ -1,8 +1,8 @@
 # ARCHITECTURE.md - tsumind-hop-nhat-hinh-tron
 
 - **Loại**: app Android Flutter 3.50.3 (ADR-0002 game-kit). Hạng C, dữ liệu D0; chỉ dùng mạng để kiểm và tải bản cập nhật.
-- **Cổng cập nhật**: gói `tsumind_game_kit` 0.3.0 (`lib/src/cap_nhat/`), `chayGame` tự bật. Mất mạng vẫn chơi; bản kê báo có bản mới thì khoá bản
-  cũ. Quyền và máy chủ được phép: `network-egress.json`, `app-integrity.json`, CI `android.yml`.
+- **Cổng cập nhật**: gói `tsumind_game_kit` 0.6.0 (`lib/src/cap_nhat/`), `chayGame` tự bật. Mất mạng vẫn chơi; bản kê báo có bản mới thì khoá bản
+  cũ. Đang giữa ván thì chờ hết ván, tối đa 10 phút (`GiuVan` ở `man_choi`, ADR-0006 của game-kit); hết hạn thì ghi kết quả ván dở rồi khoá. Quyền và máy chủ được phép: `network-egress.json`, `app-integrity.json`, CI `android.yml`.
 - **Lõi** `app/lib/loi/` (Dart thuần, không import Flutter): `vat_pham` (bảng 10 cấp), `vat_ly` (vật lý tròn bước cố định),
   `van_choi` (ván: thả, hợp nhất, vạch, vật hỗ trợ), `vi_hoa` (ví lưu qua `KhoLuu` của khung).
 - **Giao diện** `app/lib/giao_dien/`: `man_choi` (Ticker + bộ tích luỹ thời gian trong lõi), `ve_bang`/`ve_vat` (`CustomPainter`),

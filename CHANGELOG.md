@@ -10,6 +10,7 @@
 - Trò chơi đổi tên từ Giải Đố Núi Cấm thành Hợp Nhất Hình Tròn, gồm cả mã sản phẩm và `applicationId` (ADR-0002).
 - Khung chơi vuông góc hoàn toàn, không còn bo góc, dễ căn vật vào sát góc.
 - Hình mười vật phẩm và vật vạn năng dựng lại bằng mô hình 3D.
+- Có bản mới khi đang giữa ván thì chờ hết ván mới yêu cầu cập nhật, tối đa 10 phút; hết hạn thì ghi kết quả ván dở rồi mới khoá.
 - Nhạc nền mới: ba bài phát nối nhau, nghỉ giữa bài, thay cho đoạn nhạc ngắn lặp mãi.
 
 ### Sửa

@@ -9,6 +9,7 @@ import '../kho_luu.dart';
 import '../nen_tang.dart';
 import 'ban_ke.dart';
 import 'chu_ky.dart';
+import 'dong_ho.dart';
 import 'may_cai.dart';
 import 'may_cai_windows.dart';
 import 'mo_ta_goi.dart';
@@ -37,7 +38,7 @@ const _trangGame = 'https://game.tsumind.com';
 /// Khoá khi bản kê (vừa tải hoặc đã đệm) có `latest` mới hơn bản đang chạy trên kênh của nền tảng đang chạy
 /// (Android: `github`; Windows: `windows`, ADR-0004), hoặc khi chứng thư
 /// ký APK khác vân tay đã ghim. Tải bản kê mới trước; chỉ khi không tải được bản nào dùng được mới xét bản đệm. Máy chủ hạ `latest`
-/// (nâng nhầm) thì lượt kiểm sau tự mở khoá.
+/// (nâng nhầm) thì lượt kiểm sau tự mở khoá. Có bản mới khi đang giữa ván thì chờ hết ván, tối đa [hoanToiDa] (ADR-0006).
 class CongCapNhat extends ChangeNotifier {
   CongCapNhat({
     required this.sanPham,
@@ -49,9 +50,11 @@ class CongCapNhat extends ChangeNotifier {
     Map<String, String> khoa = khoaBanKe,
     Map<String, String>? khoaCapNhat,
     DateTime Function()? bayGio,
+    Duration Function()? dongHo,
     String vanTayChinhThuc = vanTayKyGhim,
     String? kenh,
     String? nenTang,
+    this.hoanToiDa = const Duration(minutes: 10),
   }) : kenh = kenh ?? (laWindows ? 'windows' : 'github'),
        nenTang = nenTang ?? (laWindows ? 'windows' : 'android'),
        dangChay = PhienBan.thu(phienBan),
@@ -62,6 +65,7 @@ class CongCapNhat extends ChangeNotifier {
        _khoa = khoa,
        _khoaCapNhat = khoaCapNhat ?? docKhoaCapNhat(khoaCapNhatGhim),
        _bayGio = bayGio ?? DateTime.now,
+       _dongHo = dongHo ?? dongHoMay,
        _vanTay = docVanTay(vanTayChinhThuc);
 
   static const khoaDem = 'tsu.ban_ke';
@@ -81,6 +85,7 @@ class CongCapNhat extends ChangeNotifier {
   final Map<String, String> _khoa;
   final Map<String, String> _khoaCapNhat;
   final DateTime Function() _bayGio;
+  final Duration Function() _dongHo;
   final Set<String> _vanTay;
 
   PhienBan? _can;
@@ -97,12 +102,89 @@ class CongCapNhat extends ChangeNotifier {
   String? _loi;
   double? _tienDo;
 
-  /// Bản phải cập nhật lên; khác `null` là app đang bị khoá.
+  /// Đang giữa ván thì màn khoá CẬP NHẬT chờ tới hết ván, nhưng không quá chừng này kể từ lúc biết có bản mới (APP_INTEGRITY 2.2.3).
+  /// Không áp dụng cho "Phiên bản không chính thức" và khi bản đang chạy thấp hơn `min`.
+  final Duration hoanToiDa;
+
+  /// Trần chờ ghi kết quả và tiến độ xuống máy trước khi hiện màn khoá.
+  static const choGhiToiDa = Duration(seconds: 3);
+
+  /// Màn đang giữa ván → việc ghi của màn đó.
+  final _dangBan = <Object, Future<void> Function()?>{};
+  Duration? _bietLuc;
+  Timer? _henKhoa;
+  bool _hetHoan = false;
+  bool _duoiMin = false;
+  bool _dangGhi = false;
+
+  /// Bản phải cập nhật lên; khác `null` là phải khoá (đang giữa ván thì hoãn, xem [daKhoa]).
   PhienBan? get canLen => _can;
 
   /// Gói app không ký bằng khoá chính thức, hoặc không đọc được chữ ký (2.3). Chỉ khi đã ghim vân tay lúc dựng.
   bool get khongChinhThuc => _khongChinhThuc;
-  bool get daKhoa => _can != null || _khongChinhThuc;
+  bool get daKhoa => _khongChinhThuc || (_can != null && !dangHoan);
+
+  /// Có bản mới nhưng chưa khoá: người chơi đang dở ván, hoặc đang ghi kết quả xuống máy.
+  bool get dangHoan => _can != null && !_hetHoan && (_dangBan.isNotEmpty || _dangGhi);
+
+  /// Đang ghi trước khi khoá: lớp phủ chặn chạm để không mở được ván mới.
+  bool get dangGhi => _dangGhi && !daKhoa;
+
+  /// Màn chơi báo bận/rảnh; [chu] là chính màn đó, [ghi] lưu kết quả và tiến độ của ván dở. Dùng `GiuVan` thay vì gọi thẳng.
+  /// Đã biết có bản mới thì ván bắt đầu sau đó không được tính: không hoãn thêm, không mở khoá.
+  void datBan(Object chu, bool ban, {Future<void> Function()? ghi}) {
+    if (_huy || ban == _dangBan.containsKey(chu)) return;
+    if (ban) {
+      if (_can == null && !_khongChinhThuc) _dangBan[chu] = ghi;
+      return;
+    }
+    _dangBan.remove(chu);
+    if (_can != null && _dangBan.isEmpty) unawaited(_ghiRoiKhoa());
+  }
+
+  /// Ghi kết quả và tiến độ xuống máy rồi khoá; lỗi hoặc quá [choGhiToiDa] thì vẫn khoá.
+  Future<void> _ghiRoiKhoa() async {
+    if (_huy || _dangGhi || _hetHoan || _khongChinhThuc) return;
+    _henKhoa?.cancel();
+    _dangGhi = true;
+    notifyListeners();
+    try {
+      await _ghiHet().timeout(choGhiToiDa);
+    } on Object catch (e) {
+      debugPrint('Cổng cập nhật: chưa ghi xong trước khi khoá (${e.runtimeType})');
+    }
+    _dangGhi = false;
+    if (_huy) return;
+    _hetHoan = _can != null;
+    notifyListeners();
+  }
+
+  Future<void> _ghiHet() async {
+    await Future.wait([
+      for (final g in _dangBan.values)
+        if (g != null)
+          Future.sync(g).catchError((Object e) => debugPrint('Cổng cập nhật: lỗi ghi ván dở (${e.runtimeType})')),
+    ]);
+    await _kho.choGhi();
+  }
+
+  void _datHoan() {
+    _hetHoan = false;
+    _bietLuc = _can == null ? null : _dongHo();
+    _henHoan();
+  }
+
+  void _henHoan() {
+    _henKhoa?.cancel();
+    final b = _bietLuc;
+    if (b == null || !dangHoan || _dangGhi) return;
+    final con = hoanToiDa - (_dongHo() - b);
+    if (_duoiMin || con <= Duration.zero) {
+      unawaited(_ghiRoiKhoa());
+      return;
+    }
+    _henKhoa = Timer(con, () => unawaited(_ghiRoiKhoa()));
+  }
 
   BuocCapNhat get buoc => _buoc;
   String? get loi => _loi;
@@ -119,16 +201,20 @@ class CongCapNhat extends ChangeNotifier {
   /// Bắt đầu: kiểm một lượt rồi hẹn kiểm mỗi 6 giờ. Gọi lại khi app quay lại sau ≥ 30 phút bằng [khiQuayLai].
   void batDau() {
     unawaited(kiem());
+    _henHoan();
     _hen ??= Timer.periodic(const Duration(hours: 6), (_) => unawaited(kiem()));
   }
 
   /// Dừng hẹn giờ kiểm (khi lớp phủ rời cây widget). Gọi [batDau] lại được.
   void dung() {
+    _henKhoa?.cancel();
     _hen?.cancel();
     _hen = null;
   }
 
   void khiQuayLai() {
+    // Hẹn giờ đứng khi máy ngủ: tính lại theo đồng hồ máy.
+    _henHoan();
     final l = _lanKiemCuoi;
     if (l == null || _bayGio().difference(l) >= const Duration(minutes: 30)) unawaited(kiem());
   }
@@ -206,8 +292,18 @@ class CongCapNhat extends ChangeNotifier {
   void _ap(BanKe m) {
     final v = m.moiNhat(sanPham: sanPham, kenh: kenh, nenTang: nenTang);
     final moi = v != null && v.compareTo(dangChay!) > 0 ? v : null;
-    if (_huy || moi == _can) return;
+    final thapNhat = m.toiThieu(sanPham: sanPham, kenh: kenh, nenTang: nenTang);
+    final duoiMin = moi != null && thapNhat != null && thapNhat.compareTo(dangChay!) > 0;
+    if (_huy || (moi == _can && duoiMin == _duoiMin)) return;
+    final tu = _can;
     _can = moi;
+    _duoiMin = duoiMin;
+    // Đổi từ bản mới này sang bản mới hơn nữa thì giữ nguyên hạn cũ.
+    if (tu == null || moi == null) {
+      _datHoan();
+    } else {
+      _henHoan();
+    }
     notifyListeners();
   }
 
@@ -304,6 +400,7 @@ class CongCapNhat extends ChangeNotifier {
   void dispose() {
     _huy = true;
     _hen?.cancel();
+    _henKhoa?.cancel();
     super.dispose();
   }
 }

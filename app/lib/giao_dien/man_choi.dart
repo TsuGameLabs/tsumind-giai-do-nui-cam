@@ -38,6 +38,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   final ValueNotifier<int> _tick = ValueNotifier<int>(0);
   /// Chỉ đổi khi điểm hoặc vật kế tiếp đổi: ô số liệu và thanh sao khỏi dựng lại mỗi khung.
   final ValueNotifier<int> _soLieu = ValueNotifier<int>(0);
+
+  /// Từ lần thả đầu tới khi hộp kết quả đóng: màn khoá cập nhật chờ hết ván (`GiuVan`). Báo riêng, không dựng lại màn giữa lúc chơi.
+  final ValueNotifier<bool> _giuVan = ValueNotifier<bool>(false);
+  Future<(bool, int)>? _dangGhi;
   int _diemCu = -1, _capKeCu = -1;
   bool _vanNangCu = false;
   final List<HieuUng> _hieuUng = [];
@@ -139,7 +143,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   void _tha() {
-    _van.tha();
+    if (_van.tha()) _giuVan.value = true;
     _thuc();
   }
 
@@ -201,11 +205,14 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     unawaited(_am?.giaiPhong());
     _tick.dispose();
     _soLieu.dispose();
+    _giuVan.dispose();
     super.dispose();
   }
 
   void _batDauLai() {
     _batLaiNhac();
+    _giuVan.value = false;
+    _dangGhi = null;
     setState(() {
       _van = VanChoi();
       _hieuUng.clear();
@@ -224,16 +231,23 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   /// Đã bấm Quay lại thì màn còn `mounted` tới hết hoạt ảnh thoát: không mở hộp nữa, kẻo hộp đè lên màn chính.
   bool get _conMo => ModalRoute.of(context)?.isActive ?? false;
 
-  Future<void> _ketThuc() async {
+  /// Ghi kỷ lục, bộ sưu tập và Hoa Núi của ván, đúng một lần; trả (kỷ lục mới, Hoa nhận được).
+  Future<(bool, int)> _ghiVan() => _dangGhi ??= () async {
     final dv = DichVuGame.cua(context);
+    final vi = _vi!;
+    final diem = _van.diem, cap = _van.capCaoNhat;
+    final kq = KetQuaLuot(diem: diem, sao: saoTheoDiem(diem), giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
+    final moi = await dv.kyLuc.ghi(0, kq);
+    await BoSuuTap(dv.noi).ghiNhan(cap);
+    return (moi, await vi.thuongCuoiVan(diem));
+  }();
+
+  Future<void> _ketThuc() async {
     // Ghi kết quả TRƯỚC khi chờ: cổng cập nhật có thể gỡ màn chơi ngay trong 700 ms này.
     final cho = Future<void>.delayed(const Duration(milliseconds: 700));
     final diem = _van.diem;
     final sao = saoTheoDiem(diem);
-    final kq = KetQuaLuot(diem: diem, sao: sao, giay: _van.thoiGian.round(), luot: _van.luotTha, ngay: DateTime.now());
-    final moi = await dv.kyLuc.ghi(0, kq);
-    await BoSuuTap(dv.noi).ghiNhan(_van.capCaoNhat);
-    final hoa = await _vi!.thuongCuoiVan(diem);
+    final (moi, hoa) = await _ghiVan();
     await cho;
     if (!mounted || !_conMo) return;
     setState(() => _hoaHienThi = _vi!.hoa);
@@ -300,6 +314,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (vi.hoa < giaVatPham) return _thieuHoa();
     final ok = loai == _VatPhamHoTro.vanNang ? _van.datVanNang() : _van.doiVat();
     if (!ok) return;
+    _giuVan.value = true; // đã trừ Hoa Núi thì cũng là đang giữa ván
     _thuc();
     final traDuoc = await vi.tieu();
     if (!mounted) return;
@@ -351,6 +366,14 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final tt = Theme.of(context).textTheme;
     final dv = DichVuGame.cua(context);
     final kl = dv.kyLuc.tot(0);
+    return ValueListenableBuilder<bool>(
+      valueListenable: _giuVan,
+      builder: (_, ban, con) => GiuVan(ban: ban, ghi: _ghiVan, child: con!),
+      child: _man(context, tt, dv, kl),
+    );
+  }
+
+  Widget _man(BuildContext context, TextTheme tt, DichVuGame dv, KetQuaLuot? kl) {
     return TuTamDung(
       khiAn: () {
         unawaited(_am?.tatNen());
