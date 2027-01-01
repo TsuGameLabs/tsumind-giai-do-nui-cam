@@ -14,7 +14,7 @@ const double buocMoPhong = 1 / 120;
 
 const double _trongLuc = 1900;
 const double _vanTocToiDa = 1500;
-const int _soLanLap = 6;
+
 
 /// Va chạm chậm hơn mức này (đơn vị/giây) thì không nảy, để chồng vật nằm yên.
 const double _nguongNay = 120;
@@ -23,7 +23,11 @@ const double _nguongNay = 120;
 const double _bamKhung = 0.45;
 
 /// Hệ số cản lăn: vật lăn chậm dần rồi dừng thay vì trôi mãi.
-const double _canLan = 0.10;
+double pCanLan = 0.05;
+double get _canLan => pCanLan;
+double pCham = 8, pBam = 0.6, pNay = 1.3, pMu = 2;
+int pLap = 8, pGiu = 12;
+double pBamDap = 0.5;
 
 /// Thời gian vật mới hợp nhất lớn dần tới đủ cỡ (giây); vật xung quanh bị đẩy ra từ từ, không giật.
 const double _giayLon = 0.12;
@@ -36,6 +40,9 @@ const double _xoayTaiCho = 16;
 /// Quãng dời trong một bước (đơn vị) dưới mức này thì giữ nguyên chỗ, như ma sát nghỉ: chồng vật không trôi, không rung vì phần dư
 /// của bộ giải va chạm. Đà vẫn giữ, nên vật trên dốc đủ nghiêng (khoảng 15 độ) tích đà rồi lăn xuống như thường.
 const double _giuCho = 0.07;
+
+/// Khe hở (đơn vị) vẫn coi là gần: lớn hơn quãng các vòng giải đẩy vật trong một bước.
+const double _leGan = 12;
 
 /// Dời ít hơn mức này (đơn vị, khoảng 1 điểm ảnh) trong cả cửa sổ xét thì mắt không thấy.
 const double _lechYen = 0.5;
@@ -60,7 +67,7 @@ class Bi {
         banKinh = tuBanKinh ?? dsVatPham[cap].banKinh,
         nay = dsVatPham[cap].nay,
         bam = dsVatPham[cap].bam,
-        nghichKhoi = 1 / (dsVatPham[cap].banKinh * dsVatPham[cap].banKinh) {
+        nghichKhoi = 1 / math.pow(dsVatPham[cap].banKinh, pMu).toDouble() {
     tocLon = (banKinhDu - banKinh) / _giayLon;
     luuViTriTruoc();
   }
@@ -100,6 +107,9 @@ class Bi {
     return yen;
   }
 
+  /// Số bước liền đã giữ nguyên chỗ.
+  int _soBuocGiu = 0;
+
   /// Vật vạn năng: hợp nhất được với mọi vật chạm vào (trừ cấp cuối).
   final bool vanNang;
 
@@ -109,7 +119,7 @@ class Bi {
   /// Nghịch đảo khối lượng (khối lượng tỉ lệ diện tích).
   final double nghichKhoi;
 
-  double get khoiLuong => banKinhDu * banKinhDu;
+  double get khoiLuong => 1 / nghichKhoi;
 
   void luuViTriTruoc() {
     xTruoc = x;
@@ -132,6 +142,10 @@ class ThePhysics {
 
   final List<Bi> danhSach = [];
   final List<CapGop> hangDoiGop = [];
+
+  /// Cặp gần nhau của bước hiện tại, xếp liền từng đôi; dùng lại giữa các bước để không cấp phát.
+  final List<Bi> _capGan = [];
+  int _soCapGan = 0;
 
   bool _coTheGop(Bi a, Bi b) {
     if (a.vanNang && b.vanNang) return false;
@@ -168,11 +182,10 @@ class ThePhysics {
       if (b.anHan > 0) b.anHan = math.max(0, b.anHan - dt);
     }
     hangDoiGop.clear();
-    for (var lap = 0; lap < _soLanLap; lap++) {
-      for (var i = 0; i < danhSach.length; i++) {
-        for (var j = i + 1; j < danhSach.length; j++) {
-          _giaiQuyet(danhSach[i], danhSach[j], lap == 0);
-        }
+    _timCapGan();
+    for (var lap = 0; lap < pLap; lap++) {
+      for (var i = 0; i < _soCapGan; i += 2) {
+        _giaiQuyet(_capGan[i], _capGan[i + 1], lap == 0);
       }
       for (final b in danhSach) {
         _khung(b);
@@ -180,7 +193,7 @@ class ThePhysics {
     }
     for (final b in danhSach) {
       // Dập rung lắc ở vận tốc rất nhỏ để chồng vật nằm yên (không làm kẹt vật đang lăn xuống dốc).
-      if (b.vx * b.vx + b.vy * b.vy < 900) {
+      if (b.vx * b.vx + b.vy * b.vy < pCham * pCham) {
         b.vx *= 0.94;
         b.vy *= 0.94;
         b.vGoc *= 0.94;
@@ -189,11 +202,34 @@ class ThePhysics {
       if (b.tocLon == 0 && dx * dx + dy * dy < _giuCho * _giuCho) {
         b.x = b.xTruoc;
         b.y = b.yTruoc;
-        b.vGoc = 0;
+        if (++b._soBuocGiu >= pGiu) b.vGoc = 0;
         continue;
       }
+      b._soBuocGiu = 0;
       if (dx * dx + dy * dy < (_dungYen * dt) * (_dungYen * dt) && b.vGoc.abs() * b.banKinh < _xoayTaiCho) b.vGoc = 0;
       b.goc += b.vGoc * dt;
+    }
+  }
+
+  /// Gom các cặp đủ gần để chạm nhau trong bước này, giữ nguyên thứ tự duyệt: các vòng giải sau không phải duyệt lại mọi cặp.
+  void _timCapGan() {
+    _soCapGan = 0;
+    final n = danhSach.length;
+    for (var i = 0; i < n; i++) {
+      final a = danhSach[i];
+      final ax = a.x, ay = a.y, ra = a.banKinh + _leGan;
+      for (var j = i + 1; j < n; j++) {
+        final b = danhSach[j];
+        final dx = b.x - ax, dy = b.y - ay, tong = ra + b.banKinh;
+        if (dx * dx + dy * dy >= tong * tong) continue;
+        if (_soCapGan == _capGan.length) {
+          _capGan..add(a)..add(b);
+        } else {
+          _capGan[_soCapGan] = a;
+          _capGan[_soCapGan + 1] = b;
+        }
+        _soCapGan += 2;
+      }
     }
   }
 
@@ -227,9 +263,21 @@ class ThePhysics {
     b.y += ny * dich * imb;
     final rvx = b.vx - a.vx, rvy = b.vy - a.vy;
     // Mặt vật đang lớn cũng đang tiến ra ngoài, nên cộng tốc độ lớn vào vận tốc tiếp cận.
-    final vn = rvx * nx + rvy * ny - a.tocLon - b.tocLon;
+    var vn = rvx * nx + rvy * ny - a.tocLon - b.tocLon;
     if (vn >= 0) return;
-    final e = vn < -_nguongNay ? math.max(a.nay, b.nay) : 0.0;
+    final dap = vn < -_nguongNay;
+    if (dap) {
+      // Vật rơi nhanh đã lấn vào nhau tới 12 đơn vị khi bước này thấy va chạm: lùi về đúng lúc vừa chạm để lấy góc va chạm thật.
+      final v2 = rvx * rvx + rvy * rvy, dv = dx * rvx + dy * rvy;
+      final t = (dv + math.sqrt(math.max(0, dv * dv + v2 * (tong * tong - d2)))) / v2;
+      if (t > 0 && t <= buocMoPhong * 1.5) {
+        nx = (dx - rvx * t) / tong;
+        ny = (dy - rvy * t) / tong;
+        vn = rvx * nx + rvy * ny - a.tocLon - b.tocLon;
+        if (vn >= 0) return;
+      }
+    }
+    final e = dap ? pNay * math.max(a.nay, b.nay) : 0.0;
     final j = -(1 + e) * vn / tongIm;
     a.vx -= j * nx * ima;
     a.vy -= j * ny * ima;
@@ -238,16 +286,17 @@ class ThePhysics {
     // Ma sát tại điểm chạm: kể cả tốc độ bề mặt do xoay. Đĩa đặc nên khối lượng hiệu dụng theo tiếp tuyến là 1/(3·tổng nghịch khối).
     final tx = -ny, ty = nx;
     final vt = rvx * tx + rvy * ty - a.vGoc * ra - b.vGoc * rb;
-    final gioiHan = math.sqrt(a.bam * b.bam) * j;
-    final jt = (-vt / (3 * tongIm)).clamp(-gioiHan, gioiHan);
+    final gioiHan = (dap ? pBamDap : 1) * pBam * math.sqrt(a.bam * b.bam) * j;
+    final jt = (-vt / (3.5 * tongIm)).clamp(-gioiHan, gioiHan);
     a.vx -= jt * tx * ima;
     a.vy -= jt * ty * ima;
     b.vx += jt * tx * imb;
     b.vy += jt * ty * imb;
-    a.vGoc -= 2 * jt * ima / ra;
-    b.vGoc -= 2 * jt * imb / rb;
+    a.vGoc -= 2.5 * jt * ima / ra;
+    b.vGoc -= 2.5 * jt * imb / rb;
+    if (dap) return;
     // Cản lăn: mô-men ngược chiều xoay tương đối, tỉ lệ lực ép.
-    final ia = 2 * ima / (ra * ra), ib = 2 * imb / (rb * rb);
+    final ia = 2.5 * ima / (ra * ra), ib = 2.5 * imb / (rb * rb);
     final ganLan = _canLan * j * math.min(ra, rb);
     final jl = ((a.vGoc - b.vGoc) / (ia + ib)).clamp(-ganLan, ganLan);
     a.vGoc -= jl * ia;
@@ -276,17 +325,19 @@ class ThePhysics {
     final vn = b.vx * nx + b.vy * ny;
     if (vn >= 0) return;
     final r = b.banKinh;
-    final j = -(1 + (vn < -_nguongNay ? b.nay : 0.0)) * vn;
+    final dap = vn < -_nguongNay;
+    final j = -(1 + (dap ? pNay * b.nay : 0.0)) * vn;
     b.vx += j * nx;
     b.vy += j * ny;
     final tx = -ny, ty = nx;
     final vt = b.vx * tx + b.vy * ty - b.vGoc * r;
-    final gioiHan = math.sqrt(b.bam * _bamKhung) * j;
-    final jt = (-vt / 3).clamp(-gioiHan, gioiHan);
+    final gioiHan = (dap ? pBamDap : 1) * math.sqrt(b.bam * _bamKhung) * j;
+    final jt = (-vt / 3.5).clamp(-gioiHan, gioiHan);
     b.vx += jt * tx;
     b.vy += jt * ty;
-    b.vGoc -= 2 * jt / r;
-    final ganLan = 2 * _canLan * j / r;
+    b.vGoc -= 2.5 * jt / r;
+    if (dap) return;
+    final ganLan = 2.5 * _canLan * j / r;
     b.vGoc -= b.vGoc.clamp(-ganLan, ganLan);
   }
 }
