@@ -13,7 +13,8 @@
 - [x] **P7.6**: 1.0.0 đã lên trang game và bản kê 02/01/2027 (game-kit PR #87); phiếu `WEB-0074` đã gửi website chính.
 - [x] **P7.7**: 1.0.1 (vật lý va chạm) đã ký, lên trang game (game-kit PR #88) và bản kê 02/01/2027.
 - [x] **P7.8**: đã thử bản đã ký trên máy thật 02/01/2027, cập nhật 1.0.0 lên 1.0.1 ngay trong game đạt (số đo ở mục Đã hoàn thành).
-- [ ] Khung chậm khi mở hộp kết quả (`docs/PLAN.md`): đã đo trên máy thật 02/01/2027, sửa ở PR #22 KHÔNG hết. Bước tiếp: giảm chi phí dựng và vẽ hộp (`app/lib/giao_dien/ket_qua.dart`), đo lại bằng nhật ký thời gian khung.
+- [ ] Khung chậm khi mở hộp kết quả (`docs/PLAN.md`): PR #26 giảm còn 1/12 ván có một khung 56 ms; chưa đạt hẳn ngưỡng 51 ms.
+- [ ] 👤 Ký và đăng 1.0.2: ở `tsumind-game-kit`, terminal riêng, `bash tools/ky-phat-hanh-apk.sh hop-nhat-hinh-tron`; sau đó agent đưa lên trang và bản kê.
 
 ## Đang thực hiện
 
