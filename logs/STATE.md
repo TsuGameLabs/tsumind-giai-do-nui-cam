@@ -16,7 +16,8 @@
 - [ ] Khung chậm khi mở hộp kết quả (`docs/PLAN.md`): PR #26 giảm còn 1/12 ván có một khung 56 ms; chưa đạt hẳn ngưỡng 51 ms.
 - [x] **P7.9**: 1.0.2 (thả thẳng đứng, hộp kết quả) đã ký, lên trang game (game-kit PR #91) và bản kê 02/01/2027. Ký trên máy `lm`: máy `dell` không có tệp khoá ký; `ky-phat-hanh-apk.sh` báo "Chưa có khoá" thì đổi máy, KHÔNG chạy `tao-khoa-ky-apk.sh` (khoá mới làm máy đã cài không cập nhật được).
 
-- [ ] 👤 Ký và đăng 1.0.3 trên máy `lm`; sau đó agent đưa lên trang và bản kê.
+- [ ] Thử cập nhật 1.0.2 lên 1.0.3 và giao diện công cụ mới trên điện thoại thật (khi điện thoại nối lại máy `dell`).
+- Dọn build: chưa dọn 0.2 GB ở `app/build`, công cụ giữ vì mới ghi chưa quá 120 phút (02/01/2027).
 
 ## Đang thực hiện
 
@@ -25,6 +26,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 02/01/2027 - 1.0.3 đã phát hành: chủ dự án ký trên `lm`, chứng chỉ, mã băm và chữ ký mô tả gói đều khớp; trang và bản kê đã ở 1.0.3 (game-kit #92).
 - 02/01/2027 - 1.0.3: chủ dự án thấy "5 Hoa" không đổi khi dùng công cụ; đó là GIÁ trên nút, ví vẫn trừ đúng. Nút nay ghi "Giá 5", có tên và biểu tượng riêng; ô Hoa Núi đổi ngay, không chờ ghi xuống máy. Sửa kèm đường vượt 3 lượt qua Gậy Tre. CHƯA thử trên máy thật.
 - 02/01/2027 - Phát hành 1.0.2 (dựng từ `75f1b37`): chứng chỉ, SHA-256 và chữ ký mô tả gói khớp bản ghim; 6 tệp tải được ở game.tsumind.com; bản kê công khai `latest = 1.0.2`. CHƯA thử cập nhật 1.0.1 lên 1.0.2 trên máy thật. Dọn build: ~1,24 GB.
 - 02/01/2027 - Chuẩn bị 1.0.2 (PR #27), chờ chủ dự án ký. Dọn build: 0 GB (`app/build` và `app/.dart_tool`, khoảng 1,2 GB, vừa ghi dưới 120 phút nên công cụ giữ lại; chạy lại sau).
