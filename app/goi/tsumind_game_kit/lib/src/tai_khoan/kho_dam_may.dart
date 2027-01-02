@@ -5,8 +5,11 @@ abstract interface class KhoDamMay {
   Future<String?> doc();
   Future<void> ghi(String noiDung);
 
-  /// Xoá mọi bản của trò chơi này. Chưa có bản nào cũng là thành công.
-  Future<void> xoa();
+  /// Xoá mọi bản của trò chơi này, kể cả lịch sử của chúng. Chưa có bản nào cũng là thành công.
+  ///
+  /// Có [thayBang] thì sau khi xoá chỉ còn đúng một bản mang nội dung đó. Phải ghi bản thay TRƯỚC rồi mới xoá bản cũ: đứt giữa
+  /// chừng thì gọi lại được, không mất mã nhận kho.
+  Future<void> xoa({String? thayBang});
 }
 
 /// Một cách đăng nhập. Không trả về danh tính: trò chơi không cần email, tên hay ảnh (ADR-0070 mục 2.2).

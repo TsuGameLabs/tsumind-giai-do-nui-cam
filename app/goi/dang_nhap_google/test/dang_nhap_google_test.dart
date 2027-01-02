@@ -82,6 +82,22 @@ void main() {
     await expectLater(k.xoa(), throwsA(isA<LoiDrive>()));
   });
 
+  test('xoá có bản thay: tạo tệp mới trước, rồi xoá mọi tệp cũ, không sửa đè', () async {
+    tra = [tep(['a', 'b']), loi(200, {'id': 'x'}), loi(204), loi(204)];
+    final k = (await cach().moKho(hoi: true))!;
+    await k.xoa(thayBang: '{"da_xoa":true}');
+    expect(goi.map((g) => g.cach), ['GET', 'POST', 'DELETE', 'DELETE']);
+    expect(goi[1].than, contains('{"da_xoa":true}'));
+    expect([for (final g in goi.skip(2)) g.u.pathSegments.last], ['a', 'b']);
+  });
+
+  test('tạo bản thay lỗi thì ném ra, chưa xoá tệp nào', () async {
+    tra = [tep(['a']), loi(500)];
+    final k = (await cach().moKho(hoi: true))!;
+    await expectLater(k.xoa(thayBang: '{}'), throwsA(isA<LoiDrive>()));
+    expect(goi.any((g) => g.cach == 'DELETE'), isFalse);
+  });
+
   test('401: bỏ thẻ cũ, lấy thẻ mới, thử lại đúng một lần', () async {
     q.the = ['t1', 't2'];
     tra = [loi(401), tep([]), tep([])];

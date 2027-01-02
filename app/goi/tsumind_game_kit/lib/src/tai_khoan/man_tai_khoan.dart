@@ -15,6 +15,76 @@ Future<bool> _hoiGhep(BuildContext context) => xacNhan(
   nutDongY: 'Chép vào',
 );
 
+/// Drive trống mà máy còn kho: app không lưu email hay tên nên chỉ chỉ ra được ngày dùng cuối, người chơi tự nhận kho của mình.
+Future<ChonKho?> _hoiKho(BuildContext context, List<KhoTrenMay> co) => showDialog<ChonKho>(
+  context: context,
+  builder: (c) => AlertDialog(
+    title: const Text('Dùng lại tiến độ trên máy?'),
+    scrollable: true,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('Google Drive của bạn chưa có bản sao lưu, nhưng máy này còn tiến độ của tài khoản đã đăng nhập trước đây. Chỉ chọn nếu đó là của bạn.'),
+        const SizedBox(height: 8),
+        for (final k in co)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.history),
+            title: const Text('Dùng lại tiến độ này'),
+            subtitle: Text(switch (k.dungCuoi) {
+              null => 'Không rõ ngày dùng cuối',
+              final d => 'Dùng lần cuối ${'${d.day}'.padLeft(2, '0')}/${'${d.month}'.padLeft(2, '0')}/${d.year}',
+            }),
+            onTap: () => Navigator.pop(c, (ma: k.ma)),
+          ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.add),
+          title: const Text('Bắt đầu tiến độ mới'),
+          subtitle: const Text('Tiến độ cũ vẫn còn trên máy'),
+          onTap: () => Navigator.pop(c, (ma: null)),
+        ),
+      ],
+    ),
+    actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Huỷ'))],
+  ),
+);
+
+/// Trả về `null` khi thôi, không thì có xoá cả mã nhận kho hay không.
+Future<bool?> _hoiXoaDrive(BuildContext context) {
+  var caMa = false;
+  return showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, dat) => AlertDialog(
+        title: const Text('Xoá bản sao lưu?'),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Tiến độ và kỷ lục của trò chơi này trong Google Drive sẽ bị xoá và ngừng sao lưu. Tiến độ trên máy này vẫn còn.\n\n'
+              'Drive còn giữ một mã ngẫu nhiên, không chứa thông tin của bạn, để lần đăng nhập sau mở đúng tiến độ trên máy.',
+            ),
+            const SizedBox(height: 8),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: caMa,
+              onChanged: (v) => dat(() => caMa = v ?? false),
+              title: const Text('Xoá cả mã này'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Huỷ')),
+          FilledButton(onPressed: () => Navigator.pop(c, caMa), child: const Text('Xoá')),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Giải thích, mở trang của Google, rồi báo kết quả. Dùng chung cho màn đầu và Cài đặt.
 Future<void> dangNhapGoogle(BuildContext context, PhienChoi phien) async {
   final tb = ScaffoldMessenger.of(context);
@@ -29,7 +99,10 @@ Future<void> dangNhapGoogle(BuildContext context, PhienChoi phien) async {
     nutDongY: 'Tiếp tục',
   );
   if (!dongY || !context.mounted) return;
-  final kq = await phien.dangNhap(hoiGhep: () async => context.mounted && await _hoiGhep(context));
+  final kq = await phien.dangNhap(
+    hoiGhep: () async => context.mounted && await _hoiGhep(context),
+    hoiKho: (co) async => context.mounted ? await _hoiKho(context, co) : null,
+  );
   final chu = switch (kq) {
     KetQuaDangNhap.xong => phien.loiLanCuoi ? 'Đã đăng nhập, nhưng chưa sao lưu được' : 'Đã đăng nhập và sao lưu',
     KetQuaDangNhap.tuChoi => 'Chưa đăng nhập. Bạn vẫn chơi được như khách',
@@ -172,15 +245,16 @@ class MucTaiKhoan extends StatelessWidget {
               leading: Icon(Icons.cloud_off_outlined, color: loi),
               title: const Text('Xoá bản sao lưu trên Drive'),
               subtitle: const Text('Tiến độ trên máy này vẫn còn'),
-              onTap: () => _lam(
-                context,
-                hoi: 'Xoá bản sao lưu?',
-                noiDung: 'Bản sao lưu của trò chơi này trong Google Drive sẽ bị xoá và ngừng sao lưu. Tiến độ trên máy này vẫn còn.',
-                nut: 'Xoá',
-                viec: () => _roi(phien.xoaBanTrenDrive()),
-                xong: 'Đã xoá bản sao lưu trên Drive',
-                loi: 'Chưa xoá được. Bản sao lưu vẫn còn trên Drive',
-              ),
+              onTap: () async {
+                final caMa = await _hoiXoaDrive(context);
+                if (caMa == null || !context.mounted) return;
+                await _lam(
+                  context,
+                  viec: () => _roi(phien.xoaBanTrenDrive(caMa: caMa)),
+                  xong: caMa ? 'Đã xoá bản sao lưu và mã trên Drive' : 'Đã xoá bản sao lưu trên Drive',
+                  loi: 'Chưa xoá xong. Kiểm tra mạng rồi thử lại',
+                );
+              },
             ),
             ListTile(
               enabled: !ban,
@@ -191,7 +265,7 @@ class MucTaiKhoan extends StatelessWidget {
                 context,
                 hoi: 'Ngắt kết nối Google?',
                 noiDung:
-                    'Quyền đã cấp cho trò chơi này sẽ bị thu hồi. '
+                    'Quyền đã cấp cho trò chơi này sẽ bị thu hồi. Tiến độ trên máy này vẫn còn. '
                     'Muốn xoá cả bản sao lưu thì hãy chọn "Xoá bản sao lưu trên Drive" trước.',
                 nut: 'Ngắt kết nối',
                 viec: () => _roi(phien.ngatKetNoi()),

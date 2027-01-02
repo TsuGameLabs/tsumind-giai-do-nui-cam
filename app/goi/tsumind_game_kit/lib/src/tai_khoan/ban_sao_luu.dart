@@ -21,7 +21,7 @@ class KhoTienDo {
 
 /// Bản sao lưu: dữ liệu KHÔNG tin cậy khi tải về, chỉ dựng được qua [BanSaoLuu.mo] đã kiểm.
 class BanSaoLuu {
-  const BanSaoLuu({required this.ma, required this.du});
+  const BanSaoLuu({required this.ma, required this.du, this.daXoa = false});
 
   static const phienBan = 1;
   static const toiDaKyTu = 256 * 1024;
@@ -31,6 +31,9 @@ class BanSaoLuu {
 
   /// `tienTo` của kho -> dữ liệu đã kiểm.
   final Map<String, Map<String, Object?>> du;
+
+  /// Người chơi đã xoá bản sao lưu nhưng giữ [ma] (ADR-0072 mục 2.2). Máy nào gặp dấu này thì ngừng tự sao lưu.
+  final bool daXoa;
 
   static String maMoi([Random? r]) {
     final n = r ?? Random.secure();
@@ -43,6 +46,7 @@ class BanSaoLuu {
     'v': phienBan,
     'game': idGame,
     'ma': ma,
+    if (daXoa) 'da_xoa': true,
     'kho': {
       for (final k in kho)
         if (du[k.tienTo] case final d?) k.tienTo: {'v': k.phienBan, 'du': d},
@@ -58,7 +62,7 @@ class BanSaoLuu {
     if (!maHopLe(ma) || ds is! Map<String, Object?>) throw const FormatException('bản sao lưu thiếu trường');
     // Kho lạ là của app mới hơn: ghép tiếp sẽ làm mất nó khi ghi lại, nên dừng.
     if (ds.keys.any((t) => !kho.any((k) => k.tienTo == t))) throw const FormatException('bản sao lưu từ app mới hơn');
-    return BanSaoLuu(ma: ma! as String, du: {
+    return BanSaoLuu(ma: ma! as String, daXoa: goc['da_xoa'] == true, du: {
       for (final k in kho)
         if (ds.containsKey(k.tienTo)) k.tienTo: _moKho(ds[k.tienTo], k),
     });

@@ -30,9 +30,9 @@ class DriveGia implements KhoDamMay {
   }
 
   @override
-  Future<void> xoa() async {
+  Future<void> xoa({String? thayBang}) async {
     await _vao();
-    du = null;
+    du = thayBang;
   }
 }
 
@@ -80,6 +80,8 @@ void main() {
   List<int> diem(PhienChoi p) => [for (final k in so(p).top(0)) k.diem];
   Future<bool> khongGhep() async => false;
   Future<bool> coGhep() async => true;
+  Future<ChonKho?> khoMoi(List<KhoTrenMay> co) async => (ma: null);
+  Map<String, Object?> tren(DriveGia d) => jsonDecode(d.du!) as Map<String, Object?>;
 
   setUp(() {
     may = NoiLuuBoNho();
@@ -116,14 +118,14 @@ void main() {
       final p = phien();
       final truoc = Map.of(may.du);
       cach.tuChoi = true;
-      expect(await p.dangNhap(hoiGhep: coGhep), KetQuaDangNhap.tuChoi);
+      expect(await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi), KetQuaDangNhap.tuChoi);
       cach.tuChoi = false;
       drive.matMang = true;
-      expect(await p.dangNhap(hoiGhep: coGhep), KetQuaDangNhap.loi);
+      expect(await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi), KetQuaDangNhap.loi);
       drive
         ..matMang = false
         ..du = 'hỏng';
-      expect(await p.dangNhap(hoiGhep: coGhep), KetQuaDangNhap.khongDocDuoc);
+      expect(await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi), KetQuaDangNhap.khongDocDuoc);
       expect(drive.du, 'hỏng');
       expect(may.du, truoc);
       expect(p.loiVao, LoiVao.chuaChon);
@@ -132,7 +134,7 @@ void main() {
     test('không đồng ý ghép thì tài khoản bắt đầu trống, bản khách còn nguyên', () async {
       await SoKyLuc(may, 'g').ghi(0, luot(7));
       final p = phien();
-      expect(await p.dangNhap(hoiGhep: khongGhep), KetQuaDangNhap.xong);
+      expect(await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi), KetQuaDangNhap.xong);
       expect(diem(p), isEmpty);
       await p.dangXuat();
       expect(diem(p), [7]);
@@ -142,38 +144,38 @@ void main() {
     test('ghép thì ván khách không có dấu tài khoản, ván sau khi đăng nhập thì có; dấu sống qua sao lưu', () async {
       await SoKyLuc(may, 'g').ghi(0, luot(7));
       final p = phien();
-      await p.dangNhap(hoiGhep: coGhep);
+      await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi);
       await p.trongVan(() => so(p).ghi(0, luot(9)));
       await p.saoLuu();
       final m2 = NoiLuuBoNho();
       final p2 = phien(m2, CachGia(drive));
-      await p2.dangNhap(hoiGhep: khongGhep);
+      await p2.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       expect([for (final k in so(p2).top(0)) (k.diem, k.coTaiKhoan)], [(9, true), (7, false)]);
     });
 
     test('tài khoản khác không trộn dữ liệu, đăng xuất không biến thành của khách', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p).ghi(0, luot(100));
       await p.saoLuu();
       await p.dangXuat();
       expect(diem(p), isEmpty);
       expect(p.khachCoDuLieu, isFalse);
       cach.drive = DriveGia();
-      await p.dangNhap(hoiGhep: coGhep);
+      await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi);
       expect(diem(p), isEmpty);
       await p.dangXuat();
       cach.drive = drive;
-      await p.dangNhap(hoiGhep: coGhep);
+      await p.dangNhap(hoiGhep: coGhep, hoiKho: khoMoi);
       expect(diem(p), [100]);
     });
 
     test('Drive bỗng là của tài khoản khác: không ghi, không trộn', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p).ghi(0, luot(100));
       final la = DriveGia();
-      await phien(NoiLuuBoNho(), CachGia(la)).dangNhap(hoiGhep: khongGhep);
+      await phien(NoiLuuBoNho(), CachGia(la)).dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       final truoc = la.du;
       cach.drive = la;
       expect(await p.saoLuu(), isFalse);
@@ -184,12 +186,65 @@ void main() {
     });
   });
 
+  group('Drive trống mà máy còn kho của tài khoản', () {
+    late PhienChoi p;
+    late String maCu;
+    setUp(() async {
+      p = phien();
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
+      await so(p).ghi(0, luot(50));
+      await p.saoLuu();
+      maCu = tren(drive)['ma']! as String;
+      await p.dangXuat();
+      cach.drive = DriveGia();
+    });
+
+    test('hỏi người chơi; dùng lại thì giữ đúng mã và tiến độ cũ', () async {
+      List<KhoTrenMay>? hoi;
+      final sau = phien();
+      expect(
+        await sau.dangNhap(hoiGhep: khongGhep, hoiKho: (co) async {
+          hoi = co;
+          return (ma: co.single.ma);
+        }),
+        KetQuaDangNhap.xong,
+      );
+      expect(hoi!.single.ma, maCu);
+      expect(hoi!.single.dungCuoi, isNotNull, reason: 'ngày dùng cuối sống qua lần mở lại app');
+      expect(diem(sau), [50]);
+      expect(tren(cach.drive)['ma'], maCu);
+    });
+
+    test('mở kho mới thì mã khác, kho cũ còn nguyên', () async {
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
+      expect(diem(p), isEmpty);
+      expect(tren(cach.drive)['ma'], isNot(maCu));
+      expect(p.khoTrenMay.map((k) => k.ma), contains(maCu));
+    });
+
+    test('thôi thì không ghi gì lên Drive, vẫn là khách', () async {
+      final truoc = Map.of(may.du);
+      expect(await p.dangNhap(hoiGhep: khongGhep, hoiKho: (_) async => null), KetQuaDangNhap.tuChoi);
+      expect(cach.drive.du, isNull);
+      expect(cach.viec.last, 'xuat');
+      expect(may.du, truoc);
+      expect(p.loiVao, LoiVao.khach);
+    });
+
+    test('Drive đã có bản, hoặc máy chưa có kho nào: không hỏi', () async {
+      Future<ChonKho?> cam(List<KhoTrenMay> _) => throw TestFailure('không được hỏi');
+      cach.drive = drive;
+      expect(await p.dangNhap(hoiGhep: khongGhep, hoiKho: cam), KetQuaDangNhap.xong);
+      expect(await phien(NoiLuuBoNho(), CachGia(DriveGia())).dangNhap(hoiGhep: khongGhep, hoiKho: cam), KetQuaDangNhap.xong);
+    });
+  });
+
   group('Sao lưu', () {
     test('hai máy cùng chơi lúc mất mạng: ghép đủ, chạy lại không đổi', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       final p2 = phien(NoiLuuBoNho(), CachGia(drive));
-      await p2.dangNhap(hoiGhep: khongGhep);
+      await p2.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p).ghi(0, luot(10));
       await so(p2).ghi(0, luot(20));
       await p.saoLuu();
@@ -204,9 +259,9 @@ void main() {
 
     test('đang trong ván thì không ghép xen vào; xong ván mới ghép', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       final p2 = phien(NoiLuuBoNho(), CachGia(drive));
-      await p2.dangNhap(hoiGhep: khongGhep);
+      await p2.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p2).ghi(0, luot(20));
       await p2.saoLuu();
       drive.cho = Completer();
@@ -225,7 +280,7 @@ void main() {
 
     test('bản trên Drive hỏng, sai khoảng, hay từ app mới hơn: giữ máy, không ghi đè', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p).ghi(0, luot(10));
       await p.saoLuu();
       final tot = jsonDecode(drive.du!) as Map<String, Object?>;
@@ -250,7 +305,7 @@ void main() {
 
     test('bản sao lưu không mang cài đặt, định danh hay khoá ngoài danh sách', () async {
       final p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       CaiDat(p.noi, 'g').rung = false;
       await so(p).ghi(0, luot(10));
       await p.saoLuu();
@@ -266,25 +321,45 @@ void main() {
     setUp(() async {
       await SoKyLuc(may, 'g').ghi(0, luot(3));
       p = phien();
-      await p.dangNhap(hoiGhep: khongGhep);
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(p).ghi(0, luot(10));
       await p.saoLuu();
     });
 
     test('xoá bản trên Drive: máy còn, không tự tạo lại ở máy này lẫn máy khác', () async {
       final p2 = phien(NoiLuuBoNho(), CachGia(drive));
-      await p2.dangNhap(hoiGhep: khongGhep);
+      await p2.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
+      final ma = tren(drive)['ma'];
       await p.xoaBanTrenDrive();
-      expect(drive.du, isNull);
+      final daXoa = drive.du;
+      expect(tren(drive), {'v': 1, 'game': 'g', 'ma': ma, 'da_xoa': true, 'kho': <String, Object?>{}}, reason: 'chỉ còn mã nhận kho');
       await p.saoLuu();
       await phien().moApp();
       await p2.saoLuu();
-      expect(drive.du, isNull);
+      expect(drive.du, daXoa);
       expect(p2.tamNgung, isTrue);
       expect(diem(p), [10]);
       expect(await p.saoLuu(chuDong: true), isTrue);
-      expect(drive.du, isNotNull);
+      expect(tren(drive).containsKey('da_xoa'), isFalse);
       expect(p.tamNgung, isFalse);
+    });
+
+    test('xoá bản trên Drive rồi đăng nhập lại: mở đúng kho cũ trên máy', () async {
+      await p.xoaBanTrenDrive();
+      await p.dangXuat();
+      await p.dangNhap(hoiGhep: khongGhep, hoiKho: (_) => throw TestFailure('còn mã thì không phải hỏi'));
+      expect(diem(p), [10]);
+    });
+
+    test('xoá cả mã: Drive trống, không máy nào tự tạo lại', () async {
+      final p2 = phien(NoiLuuBoNho(), CachGia(drive));
+      await p2.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
+      await p.xoaBanTrenDrive(caMa: true);
+      await p.saoLuu();
+      await p2.saoLuu();
+      expect(drive.du, isNull);
+      expect((p.tamNgung, p2.tamNgung), (true, true));
+      expect(diem(p), [10]);
     });
 
     test('xoá lỗi thì ném ra, không báo là đã xoá', () async {
@@ -296,6 +371,9 @@ void main() {
     test('bản hỏng vẫn xoá được', () async {
       drive.du = 'hỏng';
       await p.xoaBanTrenDrive();
+      expect(tren(drive)['da_xoa'], isTrue);
+      drive.du = 'hỏng';
+      await p.xoaBanTrenDrive(caMa: true);
       expect(drive.du, isNull);
     });
 
@@ -375,7 +453,7 @@ void main() {
 
     testWidgets('đăng nhập, khôi phục: màn đọc lại kỷ lục; xoá trên máy thì về màn đầu', (t) async {
       final cu = phien(NoiLuuBoNho(), CachGia(drive));
-      await cu.dangNhap(hoiGhep: khongGhep);
+      await cu.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
       await so(cu).ghi(0, luot(42));
       await cu.saoLuu();
       await dung(t);
@@ -394,6 +472,51 @@ void main() {
       await t.tap(find.widgetWithText(FilledButton, 'Xoá'));
       await t.pumpAndSettle();
       expect(find.text('Chơi với tư cách khách'), findsOneWidget);
+    });
+
+    testWidgets('Drive trống, máy còn kho: hộp hỏi nêu ngày dùng cuối, cỡ chữ 2,0 không tràn', (t) async {
+      final cu = phien();
+      await cu.dangNhap(hoiGhep: khongGhep, hoiKho: khoMoi);
+      await so(cu).ghi(0, luot(42));
+      await cu.dangXuat();
+      cach.drive = DriveGia();
+      await dung(t, chu: 2);
+      await t.tap(find.text('mở cài đặt'));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.text('Đăng nhập bằng Google'), 200);
+      await t.ensureVisible(find.text('Đăng nhập bằng Google'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Đăng nhập bằng Google'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Tiếp tục'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Dùng lần cuối'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.ensureVisible(find.text('Dùng lại tiến độ này'));
+      await t.tap(find.text('Dùng lại tiến độ này'));
+      await t.pumpAndSettle();
+      expect(find.text('điểm 42', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('hộp xoá bản trên Drive nói còn giữ mã và cho xoá cả mã', (t) async {
+      await dung(t);
+      await t.tap(find.text('Đăng nhập bằng Google'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Tiếp tục'));
+      await t.pumpAndSettle(const Duration(seconds: 5));
+      await t.tap(find.text('mở cài đặt'));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.text('Xoá bản sao lưu trên Drive'), 200);
+      await t.ensureVisible(find.text('Xoá bản sao lưu trên Drive'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Xoá bản sao lưu trên Drive'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Drive còn giữ một mã ngẫu nhiên'), findsOneWidget);
+      await t.tap(find.text('Xoá cả mã này'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Xoá'));
+      await t.pumpAndSettle();
+      expect(drive.du, isNull);
     });
 
     testWidgets('màn 4,7 inch, cỡ chữ 2,0: màn đầu và hộp giải thích không tràn', (t) async {

@@ -98,10 +98,15 @@ class KhoDriveRieng implements KhoDamMay {
     return utf8.decode(await _chay('GET', Uri.https(_may, '/drive/v3/files/${ds.first}', {'alt': 'media'})));
   }
 
-  @override
-  Future<void> ghi(String noiDung) async {
+  static List<int> _dong(String noiDung) {
     final du = utf8.encode(noiDung);
     if (du.length > toiDaByte) throw const FormatException('bản tiến độ quá lớn');
+    return du;
+  }
+
+  @override
+  Future<void> ghi(String noiDung) async {
+    final du = _dong(noiDung);
     final ds = await _tim();
     if (ds.isNotEmpty) {
       await _chay(
@@ -112,6 +117,10 @@ class KhoDriveRieng implements KhoDamMay {
       );
       return;
     }
+    await _taoTep(du);
+  }
+
+  Future<void> _taoTep(List<int> du) async {
     // Nội dung là JSON một dòng nên không thể chứa dòng ranh giới.
     const ranh = 'tsumind-tien-do';
     final mo = jsonEncode({
@@ -131,9 +140,12 @@ class KhoDriveRieng implements KhoDamMay {
     );
   }
 
+  /// Tạo tệp thay rồi mới xoá tệp cũ, không sửa đè: Drive giữ các phiên bản trước của một tệp bị sửa.
   @override
-  Future<void> xoa() async {
-    for (final id in await _tim()) {
+  Future<void> xoa({String? thayBang}) async {
+    final cu = await _tim();
+    if (thayBang != null) await _taoTep(_dong(thayBang));
+    for (final id in cu) {
       await _chay('DELETE', Uri.https(_may, '/drive/v3/files/$id'), choPhepThieu: true);
     }
   }

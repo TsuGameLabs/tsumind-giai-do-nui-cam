@@ -18,6 +18,12 @@ enum KetQuaDangNhap {
   loi,
 }
 
+/// Kho của một tài khoản còn trên máy. [dungCuoi] là lúc đăng nhập hoặc đăng xuất gần nhất.
+typedef KhoTrenMay = ({String ma, DateTime? dungCuoi});
+
+/// Người chơi chọn gì khi Drive trống mà máy còn kho: dùng lại kho [ma], hoặc mở kho mới khi [ma] là `null`.
+typedef ChonKho = ({String? ma});
+
 /// Ai đang chơi trên máy này, và sao lưu tiến độ của người đó (ADR-0070, ADR-0072 của bộ quy ước).
 ///
 /// Khách: không bao giờ gọi [cach]. Tài khoản: dữ liệu tách riêng, tự sao lưu khi mở app và khi xong ván. Lỗi mạng, bị từ
@@ -27,6 +33,11 @@ class PhienChoi extends ChangeNotifier {
     : _so = KhoLuu(noi: goc, tienTo: '$idGame.phien', phienBan: 1) {
     final d = _so.doc();
     final ma = d['ma'];
+    if (d['cuoi'] case final Map<String, Object?> c) {
+      for (final MapEntry(key: m, value: luc) in c.entries) {
+        if (BanSaoLuu.maHopLe(m) && luc is String && DateTime.tryParse(luc) != null) _cuoi[m] = luc;
+      }
+    }
     if (d['loi_vao'] == 'khach') _loiVao = LoiVao.khach;
     if (d['loi_vao'] == 'tai_khoan' && BanSaoLuu.maHopLe(ma)) {
       _loiVao = LoiVao.taiKhoan;
@@ -40,6 +51,7 @@ class PhienChoi extends ChangeNotifier {
   final List<KhoTienDo> kho;
   final CachDangNhap cach;
   final KhoLuu _so;
+  final Map<String, String> _cuoi = {};
 
   LoiVao _loiVao = LoiVao.chuaChon;
   String? _ma;
@@ -66,7 +78,30 @@ class PhienChoi extends ChangeNotifier {
 
   bool get khachCoDuLieu => kho.any((k) => goc.doc(k.khoa) != null);
 
-  Future<void> _luu() => _so.ghi({'loi_vao': _loiVao == LoiVao.khach ? 'khach' : 'tai_khoan', 'ma': ?_ma, 'tam_ngung': _tamNgung});
+  /// Kho của các tài khoản còn trên máy, dùng gần nhất trước.
+  List<KhoTrenMay> get khoTrenMay {
+    final co = <String>{};
+    for (final khoa in goc.tatCa().keys) {
+      if (!khoa.startsWith(NoiLuuRieng.tienTo)) continue;
+      final i = khoa.indexOf('.', NoiLuuRieng.tienTo.length);
+      if (i < 0) continue;
+      final ma = khoa.substring(NoiLuuRieng.tienTo.length, i);
+      if (BanSaoLuu.maHopLe(ma) && kho.any((k) => khoa.substring(i + 1) == k.khoa)) co.add(ma);
+    }
+    return [for (final ma in co) (ma: ma, dungCuoi: DateTime.tryParse(_cuoi[ma] ?? ''))]
+      ..sort((a, b) => (b.dungCuoi ?? DateTime(0)).compareTo(a.dungCuoi ?? DateTime(0)));
+  }
+
+  Future<void> _luu() => _so.ghi({
+    'loi_vao': _loiVao == LoiVao.khach ? 'khach' : 'tai_khoan',
+    'ma': ?_ma,
+    'tam_ngung': _tamNgung,
+    if (_cuoi.isNotEmpty) 'cuoi': _cuoi,
+  });
+
+  void _ghiLuc() {
+    if (_ma case final ma?) _cuoi[ma] = DateTime.now().toIso8601String();
+  }
 
   void _bao() {
     _doi++;
@@ -95,19 +130,37 @@ class PhienChoi extends ChangeNotifier {
   Future<void> moApp() => saoLuu();
 
   /// [hoiGhep] chỉ được gọi khi máy đang có tiến độ của khách; trả về đúng thì chép vào tài khoản, bản khách vẫn giữ.
-  Future<KetQuaDangNhap> dangNhap({required Future<bool> Function() hoiGhep}) => _mot(() async {
+  ///
+  /// [hoiKho] chỉ được gọi khi Drive chưa có bản nào mà máy còn kho của tài khoản (ADR-0072 mục 2.2): app không biết kho đó có
+  /// phải của người này không, nên phải hỏi. `null` là thôi đăng nhập.
+  Future<KetQuaDangNhap> dangNhap({
+    required Future<bool> Function() hoiGhep,
+    required Future<ChonKho?> Function(List<KhoTrenMay> co) hoiKho,
+  }) => _mot(() async {
     if (!cach.sanSang || coTaiKhoan) return KetQuaDangNhap.loi;
     try {
       final k = await cach.moKho(hoi: true);
       if (k == null) return KetQuaDangNhap.tuChoi;
       final tho = await k.doc();
-      final ma = tho == null ? BanSaoLuu.maMoi() : BanSaoLuu.mo(tho, idGame, kho).ma;
+      final String ma;
+      if (tho != null) {
+        ma = BanSaoLuu.mo(tho, idGame, kho).ma;
+      } else {
+        final co = khoTrenMay;
+        final ChonKho? chon = co.isEmpty ? (ma: null) : await hoiKho(co);
+        if (chon == null) {
+          await _quenCach();
+          return KetQuaDangNhap.tuChoi;
+        }
+        ma = chon.ma ?? BanSaoLuu.maMoi();
+      }
       // Chiếm chỗ trước: chưa ghi được lên Drive thì chưa đổi gì trên máy.
       if (tho == null) await k.ghi(BanSaoLuu(ma: ma, du: const {}).dong(idGame, kho));
       if (khachCoDuLieu && await hoiGhep()) await _ghepVao(_cua(ma), _chup(goc));
       _loiVao = LoiVao.taiKhoan;
       _ma = ma;
       _tamNgung = false;
+      _ghiLuc();
       await _luu();
       _bao();
       try {
@@ -158,18 +211,18 @@ class PhienChoi extends ChangeNotifier {
     }
   }
 
-  /// [tao] sai thì không tạo lại bản đã biến mất: người chơi có thể vừa xoá nó từ máy khác.
+  /// [tao] sai thì không tạo lại bản đã biến mất hoặc mang dấu đã xoá: người chơi có thể vừa xoá nó từ máy khác.
   /// Trả về sai khi chưa sao lưu: bản trên Drive đã bị xoá, hoặc đang trong ván.
   Future<bool> _dongBo(KhoDamMay k, {required bool tao}) async {
     final tho = await k.doc();
-    if (tho == null && !tao) {
+    // Đăng nhập tài khoản Google khác ở ngoài app: bản tải về không phải của người này, không được trộn.
+    final xa = tho == null ? null : BanSaoLuu.mo(tho, idGame, kho);
+    if (xa != null && xa.ma != _ma) throw StateError('bản sao lưu của tài khoản khác');
+    if ((xa == null || xa.daXoa) && !tao) {
       _tamNgung = true;
       await _luu();
       return false;
     }
-    // Đăng nhập tài khoản Google khác ở ngoài app: bản tải về không phải của người này, không được trộn.
-    final xa = tho == null ? null : BanSaoLuu.mo(tho, idGame, kho);
-    if (xa != null && xa.ma != _ma) throw StateError('bản sao lưu của tài khoản khác');
     if (_trongVan) return false;
     if (xa != null) {
       final ghi = _ghepVao(noi, xa.du);
@@ -225,6 +278,7 @@ class PhienChoi extends ChangeNotifier {
   }
 
   Future<void> _veKhach() async {
+    _ghiLuc();
     _loiVao = LoiVao.khach;
     _ma = null;
     _tamNgung = _loi = false;
@@ -234,7 +288,10 @@ class PhienChoi extends ChangeNotifier {
   }
 
   /// Ném lỗi khi chưa xoá được: nơi gọi `MUST NOT` báo là đã xoá. Xong thì ngừng tự sao lưu.
-  Future<void> xoaBanTrenDrive() => _mot(() async {
+  ///
+  /// Mặc định giữ lại mã nhận kho để lần đăng nhập sau mở đúng kho trên máy; [caMa] thì xoá cả mã, Drive không còn gì.
+  Future<void> xoaBanTrenDrive({bool caMa = false}) => _mot(() async {
+    if (!coTaiKhoan) throw StateError('chưa đăng nhập');
     final k = await cach.moKho(hoi: true);
     if (k == null) throw StateError('chưa được cấp quyền');
     final tho = await k.doc();
@@ -245,7 +302,11 @@ class PhienChoi extends ChangeNotifier {
       // Bản hỏng vẫn phải xoá được.
     }
     if (ma != null && ma != _ma) throw StateError('bản sao lưu của tài khoản khác');
-    await k.xoa();
+    if (caMa) {
+      await k.xoa();
+    } else if (tho != null) {
+      await k.xoa(thayBang: BanSaoLuu(ma: _ma!, du: const {}, daXoa: true).dong(idGame, kho));
+    }
     _tamNgung = true;
     await _luu();
   });
@@ -264,6 +325,7 @@ class PhienChoi extends ChangeNotifier {
       if (rieng) await goc.xoa(k);
     }
     await _so.xoaHet();
+    _cuoi.clear();
     _loiVao = LoiVao.chuaChon;
     _ma = null;
     _tamNgung = _loi = false;
