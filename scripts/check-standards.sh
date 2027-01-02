@@ -933,6 +933,33 @@ else
   fi
 fi
 
+# 5t. Lời giới thiệu không dùng "mã nguồn mở", "không quảng cáo", "miễn phí" (PRODUCT_POLICY.md mục 3.7.4). LƯU Ý tới hết 14/02/2027, TRƯỢT từ 15/02/2027.
+#     Logic + test: scripts/check-ba-cum.py, test-check-ba-cum.py.
+echo
+echo "5t. Lời giới thiệu không dùng ba cụm từ đã bỏ (PRODUCT_POLICY.md mục 3.7.4)"
+BC_GATE="$STD_DIR/scripts/check-ba-cum.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không quét chính nơi định nghĩa quy tắc)"
+elif [[ ! -f "$BC_GATE" ]]; then
+  warn "thiếu $BC_GATE - nâng bộ quy ước lên >= v13.200.0 (./scripts/sync-standards.sh)"
+else
+  bc_out="$(python3 -I -X utf8 "$BC_GATE" --root "$ROOT" --han 20270215 2>&1)"; bc_rc=$?
+  bc_mien="$(printf '%s\n' "$bc_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$bc_mien" ]] && warn "ba cụm từ: $bc_mien"
+  if [[ $bc_rc == 0 ]]; then
+    pass "lời giới thiệu không còn ba cụm từ đã bỏ (check-ba-cum.py)"
+  else
+    bc_n="$(printf '%s\n' "$bc_out" | grep -c '^VI PHẠM' || true)"
+    bc_tom="$(printf '%s\n' "$bc_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$bc_tom" ]] || bc_tom="cổng lỗi: $(printf '%s\n' "$bc_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $bc_rc == 3 ]]; then
+      warn "$bc_n chỗ còn dùng cụm từ đã bỏ (hạn 15/02/2027, sau đó chặn merge; chạy python3 -I -X utf8 $BC_GATE --root . xem đủ): $bc_tom"
+    else
+      fail "$bc_n chỗ còn dùng cụm từ đã bỏ (PRODUCT_POLICY.md 3.7.4): $bc_tom"
+    fi
+  fi
+fi
+
 # 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự, tờ khai dữ liệu so network-egress.json. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 #     Phần cần mạng và ngày đối chiếu chính sách chỉ chạy lúc sắp gửi: check-store-declarations.py --truoc-khi-gui.
 echo
@@ -999,6 +1026,35 @@ elif mt_out="$(python3 -I -X utf8 "$MT_GATE" --root "$ROOT" 2>&1)"; then
   pass "$mt_out"
 else
   warn "$mt_out (đổi theo thứ tự ở ADR-0063 mục 2.3)"
+fi
+
+# 5y. Bộ cài Windows phẳng, tối đa 3 lần bấm (PACKAGING.md mục 3.3, ADR-0074, HD-0339). LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+#     Logic + test: scripts/check-bo-cai.py, test-check-bo-cai.py.
+echo
+echo "5y. Bộ cài Windows đúng chuẩn (PACKAGING.md mục 3.3)"
+BI_GATE="$STD_DIR/scripts/check-bo-cai.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không có bộ cài, chỉ có khuôn)"
+elif [[ ! -f "$BI_GATE" ]]; then
+  warn "thiếu $BI_GATE - nâng bộ quy ước lên >= v14.2.0 (./scripts/sync-standards.sh)"
+else
+  bi_out="$(python3 -I -X utf8 "$BI_GATE" --root "$ROOT" --han 20270301 2>&1)"; bi_rc=$?
+  bi_mien="$(printf '%s\n' "$bi_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$bi_mien" ]] && warn "bộ cài: $bi_mien"
+  if [[ $bi_rc == 0 ]]; then
+    pass "$(printf '%s\n' "$bi_out" | tail -1) (check-bo-cai.py)"
+  else
+    bi_n="$(printf '%s\n' "$bi_out" | grep -c '^VI PHẠM' || true)"
+    bi_tom="$(printf '%s\n' "$bi_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$bi_tom" ]] || bi_tom="cổng lỗi: $(printf '%s\n' "$bi_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $bi_n == 0 ]]; then
+      fail "check-bo-cai.py không chạy xong (mã $bi_rc): $bi_tom"
+    elif [[ $bi_rc == 3 ]]; then
+      warn "$bi_n chỗ bộ cài chưa đúng chuẩn (hạn 01/03/2027, sau đó chặn merge; chạy python3 -I -X utf8 $BI_GATE --root . xem đủ; khuôn .standards/templates/bo-cai/): $bi_tom"
+    else
+      fail "$bi_n chỗ bộ cài chưa đúng chuẩn (PACKAGING.md 3.3): $bi_tom"
+    fi
+  fi
 fi
 
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
@@ -1351,6 +1407,15 @@ if [[ $IS_CENTRAL == 1 ]]; then
       warn "tsu-kho.py: máy chưa có age hoặc ssh-keygen nên bỏ qua kiểm thử"
     else
       pass "tsu-kho.py: mã hoá, chữ ký, chống lùi bản, không in giá trị, dọn bộ nhớ tạm - mọi ca đạt (ADR-0060)"
+    fi
+  fi
+  if [[ -f scripts/kho/test-khoi-phuc.py ]]; then
+    if ! kp_ra=$(python3 scripts/kho/test-khoi-phuc.py 2>&1); then
+      fail "khoá khôi phục trượt kiểm thử - chạy: python3 scripts/kho/test-khoi-phuc.py"
+    elif [[ "$kp_ra" == *"BỎ QUA"* ]]; then
+      warn "khoá khôi phục: máy chưa có age hoặc ssh-keygen nên bỏ qua kiểm thử"
+    else
+      pass "khoá khôi phục: ngăn riêng, diễn tập, khôi phục, nhật ký trước khi lấy - mọi ca đạt (ADR-0073)"
     fi
   fi
   if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then

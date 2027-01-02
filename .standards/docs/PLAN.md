@@ -599,7 +599,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 
 ## Phase CT3 - Tầng L1 (`~/projects/CLAUDE.md`), không còn L1b (ADR-0061) - làm ở bước M5
 
-- [ ] Mỗi máy đổi `~/projects/CLAUDE.md` sang mẫu `templates/projects/CLAUDE.workspace.md` (ghi thẳng nội dung), gỡ `~/projects/AGENTS.md` (`dell` xong 28/12/2026; còn `lm`, `vp`)
+- [ ] Mỗi máy đổi `~/projects/CLAUDE.md` sang mẫu `templates/projects/CLAUDE.workspace.md` (ghi thẳng nội dung), gỡ `~/projects/AGENTS.md` (`dell` xong 28/12/2026, `asus` xong 01/01/2027; còn `lm`, `vp`)
 - [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L2, không trùng
 
 ## Phase CT4 - Kế hoạch và thí điểm trên máy chính (M1-M3)
@@ -1190,3 +1190,36 @@ Mỗi tin nhắn một bước, chờ chủ dự án xác nhận. Việc thuộc
 - [ ] Giai đoạn 8
 
 Nghiệm thu: mọi giai đoạn đạt dòng "Xong khi" của phiếu, hoặc có lý do giữ lại được chủ dự án đồng ý.
+
+## Phase XT1 - Xoá 15 token Cloudflare UBND đã vô hiệu hoá (⏰ 16/01/2027, chủ dự án yêu cầu 02/01/2027)
+
+Ngày 02/01/2027 đã vô hiệu hoá (bật lại được), chưa xoá. Phiếu báo các máy: agent-kb #75.
+
+- Đối tượng: các mục đang ở trạng thái vô hiệu hoá trên hai tài khoản Cloudflare của UBND, đối chiếu tên với phiếu agent-kb #75 (kho riêng tư). Không ghi tên hay mã định danh vào repo công khai.
+
+- [ ] Ngay sau khi PR #694 gộp: sửa dòng nhắc hạn trong `AGENTS.md` mục 2 theo `AGENT_PROTOCOL.md` mục 7.5 mới
+- [ ] Từ 16/01/2027: kiểm không có lỗi 401/403, website, CI, sao lưu và đường hầm của UBND chạy bình thường; hỏi phiên điều phối UBND
+- [ ] Token nào phải bật lại thì bật, ghi lý do, không xoá
+- [ ] Xoá phần còn lại: xoá không khôi phục được, chế độ auto chặn thao tác này nên chủ dự án tự bấm hoặc cho phép lúc làm
+- [ ] Đọc lại danh sách token, ghi kết quả vào `logs/STATE.md`
+
+Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lại), dịch vụ UBND vẫn chạy.
+
+## Phase TC0 - Hai lối vào cho trò chơi (ADR-0072, làm ngay, không chờ TC1)
+
+- [ ] `tsumind-game-kit`: màn hình hai lối vào, kho điểm khách, phép thử ở ADR-0072 mục 3. Lớp gọi Google không nằm trong game-kit (ADR-0070 mục 3).
+- [ ] Xác minh bằng văn bản gốc Nghị định 147/2024: trò chơi tải về không có đăng nhập, và trò chơi chỉ có đăng nhập để sao lưu, có phải xin giấy chứng nhận hay giấy xác nhận không. Trình chủ dự án trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
+- [ ] Đọc chính sách Gia đình của Google Play và điều khoản của Google Sign-In (có cho dùng trong dịch vụ hướng tới trẻ em không), chốt nhóm tuổi khai của từng trò chơi, ghi ngày đọc.
+
+Nghiệm thu: test ở ADR-0072 mục 3 đạt trên một trò chơi thật (đăng nhập, khách, đổi tài khoản, xoá bản Drive rồi đăng nhập lại, gỡ cài đặt); `check-network-egress.sh` đạt; chủ dự án đã nhận kết luận pháp lý.
+
+## Phase TC1 - Xếp hạng trò chơi dùng chung (ADR-0072, chủ dự án yêu cầu 02/01/2027)
+
+- [ ] Xác minh Nghị định 147/2024 bằng văn bản gốc; trình chủ dự án kết luận trước khi mở xếp hạng tại Việt Nam.
+- [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu, biệt danh có lọc và báo cáo), `THREAT_MODEL` trước mã.
+- [ ] Sửa `check-network-egress.sh` và test: khối khai máy chủ xếp hạng, cho quyền `openid` chỉ khi có khối đó.
+- [ ] Cách xin đồng ý cho trẻ em; trang xoá dữ liệu; trang quyền riêng tư, An toàn dữ liệu, hồ sơ cửa hàng.
+- [ ] Thời hạn lưu từng loại dữ liệu; cách xoay khoá HMAC mà không mất hạng; giới hạn tần suất; chủ dự án duyệt thiết kế máy chủ trước khi viết mã.
+
+Nghiệm thu: chủ dự án đã duyệt thiết kế và kết luận pháp lý; xoá dữ liệu chạy được từ trò chơi và website; điểm giả bị từ chối trong test; cổng mạng có khối cho máy chủ xếp hạng và test đạt.
+

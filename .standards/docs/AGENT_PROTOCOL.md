@@ -785,7 +785,7 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    trên trình duyệt, và gửi liên kết không thay cho việc chờ chủ dự án bấm.
 7. Dòng `[OWNER]` hoặc 👤 trong STATE, PLAN, phiếu cũng ghi kèm liên kết khi có. Repo Public thì chỉ ghi liên kết không lộ thông tin riêng.
 
-Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
+Mẫu: "Duyệt triển khai Sound dB: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
 
 ### 6.9. Không chủ động gửi hồ sơ cho cơ quan nhà nước (MUST - ADR-0062, chủ dự án 25/12/2026)
 
@@ -908,16 +908,17 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
    chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
-### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
+### 7.5. Xoay token và nhắc hạn (MUST - chủ dự án 02/01/2027; thay HD-0247, HD-0257)
 
-1. **Nơi và lúc nhắc**: chỉ phiên điều phối `tsumind-standards`, khi token còn từ 3 ngày trở xuống, mỗi ngày MỘT lần tính chung mọi phiên. Hook `nhac-han.py` đọc sổ hạn và tự chèn lời nhắc
-   ở lượt nhắn đầu tiên trong ngày (giờ Việt Nam). Quá hạn mà chưa thay thì vẫn nhắc mỗi ngày một lần tới khi sửa sổ.
-2. Agent báo chủ dự án ngay trong câu trả lời đó, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay, tài liệu hướng dẫn. Không lặp ở lượt sau hay ở phần tổng kết.
-3. Phiên khác `MUST NOT` nhắc, hỏi hay liệt kê việc xoay hoặc gia hạn khoá, kể cả trong STATE, phiếu, mô tả PR. Ngày hết hạn chỉ ghi ở sổ hạn; token không có hạn thì không nhắc.
-4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của nguy cơ lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
-   Phiếu `XK` còn MỞ thì mọi phiên của repo đó vẫn nhắc theo mục 12.3 điểm 2, không bị điểm 3 cấm.
-5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
-6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+1. **Áp dụng cho mọi lập trình viên và agent, mọi repo, suốt quá trình xây dựng và phát triển sản phẩm.** Không còn giới hạn ở phiên điều phối.
+2. **Tạo hoặc thay token**: đặt hạn khi nền tảng cho đặt (không để token vĩnh viễn), ghi ngay vào sổ hạn bằng `so-han.py them` (tên trên dashboard, trang quản lý, nơi thay).
+   Nền tảng không đặt được hạn thì vẫn ghi vào sổ một hạn xoay nhân tạo theo `docs/API_ACCESS.md`, không ghi `khong-han` (sổ không nhắc dòng đó). Không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+3. **Kiểm hạn**: đầu phiên và trước việc cần token, xem sổ hạn (`so-han.py kiem`). Dùng token chưa có trong sổ thì bổ sung dòng sổ.
+4. **Nhắc trước ba ngày**: token còn từ 3 ngày trở xuống hoặc đã quá hạn thì agent `MUST` nhắc chủ dự án, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay,
+   tài liệu hướng dẫn. Mỗi ngày một lần trên mỗi máy (hook `nhac-han.py` tự chèn ở lượt nhắn đầu tiên trong ngày), không lặp ở lượt sau; vẫn nhắc hằng ngày tới khi đã thay và sửa sổ.
+5. **Xoay**: token agent tự quản thì tự xoay trước hạn (mục 6.7), kiểm nơi dùng rồi mới thu hồi token cũ. Token chỉ chủ dự án tạo được thì dẫn từng bước (mục 6.8).
+6. **Token không nhận ra hoặc lâu không dùng**: vô hiệu hoá trước (bật lại được), theo dõi ít nhất 14 ngày rồi mới xoá; nền tảng không có nút tạm tắt thì hỏi chủ dự án trước khi thu hồi.
+7. **Vẫn báo NGAY, không đợi lịch nhắc**: dấu hiệu lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), lỗi 401/403 hay thiếu quyền đang chặn việc. Phiếu `XK` còn mở thì nhắc theo mục 12.3 điểm 2.
 
 ### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
 
@@ -977,7 +978,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
    Phiên thi công ở repo có nhiều máy cùng làm cũng `SHOULD` nghe nền trong lúc làm.
 2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
-4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
+4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác. Công cụ chỉ xét phiếu cùng repo với phiếu đang gửi hoặc trả lời, nên phiên của repo khác trên cùng máy không bị chặn lây.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
 6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
    `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
@@ -993,10 +994,10 @@ Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi �
 | Phiên đang mở | `ten-phien thi-cong`, rồi chủ dự án gõ `/rename <tên vừa in>` |
 
 1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
-   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` tự ghi STATE, tự gộp như trước. Có thì báo cho phiên đó.
+   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` làm cả phần việc đó. Có thì báo cho phiên đó.
 2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
 3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
-4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
+4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Giữ nguyên hai trường hợp: zone của khách (ADR-0003) và token con tạo từ token gốc (ADR-0031). Phiếu vẫn ghi repo và nhãn máy.
 
 ### 7.9. Giao việc giữa các máy (MUST - phiếu kênh #64)
 

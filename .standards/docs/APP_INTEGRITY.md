@@ -47,7 +47,7 @@ Chỉ đạo "ngăn can thiệp tuyệt đối" của chủ dự án được th
 
 | # | Luật |
 | :-: | :-- |
-| I1 | **Không tin dữ liệu từ ngoài, chỉ tin chữ ký** (v2.0.0). Không còn máy chủ sản phẩm nhận lượt gọi (ADR-0008). Mọi dữ liệu app nhận từ ngoài - bản kê phiên bản, gói cập nhật, tệp nhập, dữ liệu ghép đôi nội bộ - `MUST` kiểm chữ ký/lược đồ (kiểu, độ dài, miền giá trị) trước khi dùng, từ chối mặc định. Trò chơi có xếp hạng trực tuyến ⇒ không có (cần máy chủ - trái ADR-0008) |
+| I1 | **Không tin dữ liệu từ ngoài, chỉ tin chữ ký** (v2.0.0). Không còn máy chủ sản phẩm nhận lượt gọi (ADR-0008). Mọi dữ liệu app nhận từ ngoài - bản kê phiên bản, gói cập nhật, tệp nhập, dữ liệu ghép đôi nội bộ - `MUST` kiểm chữ ký/lược đồ (kiểu, độ dài, miền giá trị) trước khi dùng, từ chối mặc định. Trò chơi có xếp hạng trực tuyến ⇒ không có (cần máy chủ - trái ADR-0008; trừ xếp hạng theo ADR-0072 mục 2.4, sau Phase TC1) |
 | I2 | **Nguyên tắc vàng - phiên bản mới nhất.** Có bản mới trên kênh của người dùng (theo bản kê có chữ ký) ⇒ bản cũ bị **khoá ngay** bằng modal khoá vùng giao diện sản phẩm (mục 2.2). Không hạn chờ, không nút bỏ qua: `MUST NOT` có "Để sau", "Nhắc lại sau", băng gợi ý đóng được, kể cả khi bản đang dùng chưa dưới mức tối thiểu. Chỉ có hai ngoại lệ: iOS theo mục 2.2.2, trò chơi đang giữa ván theo mục 2.2.3. |
 | I3 | **(Bỏ từ v2.0.0)** Chứng thực app gửi máy chủ (Key Attestation, Play Integrity, App Attest) - không còn tài nguyên máy chủ để bảo vệ, và gửi chứng thư thiết bị đi là đường dữ liệu trái ADR-0008. Mục 3 giữ làm lịch sử. |
 | I4 | **Chỉ cập nhật bằng gói đã ký.** Updater kiểm chữ ký Ed25519/Authenticode/notarization + SHA-256 + phiên bản tăng dần (chống hạ cấp) trước khi cài (`DISTRIBUTION_TRUST` mục 2.5). |
@@ -279,11 +279,13 @@ chưa nhận được bản đó. Cách làm dưới đây do phiên điều ph�
 Chủ dự án đồng ý ngoại lệ này ngày 01/01/2027. Khoá giữa ván làm người chơi mất kết quả đang có. Riêng trò chơi `MAY` lùi modal khoá tới hết ván, khi đủ bốn điều kiện:
 
 1. **Chỉ khi đang giữa ván.** Bản mới được phát hiện trong lúc một ván đang chạy, ở lượt kiểm định kỳ, lượt kiểm lúc quay lại từ nền, hoặc lượt kiểm lúc mở app trả
-   kết quả muộn. Chưa vào ván thì khoá ngay như mục 2.2, kể cả khi chỉ có bản kê đệm.
-2. **Có trần 10 phút.** Khoá khi ván kết thúc hoặc đủ 10 phút, tuỳ cái nào tới trước. Mốc tính từ lần đầu biết có bản mới. Tạm dừng ván, xuống nền, máy ngủ, chỉnh giờ máy
+   kết quả muộn. Chưa vào ván thì khoá ngay như mục 2.2, kể cả khi chỉ có bản kê đệm: `MUST` đọc xong bản kê đệm rồi mới cho vào ván.
+2. **Có trần 10 phút.** Khoá khi ván kết thúc hoặc đủ 10 phút, tuỳ cái nào tới trước. Ván kết thúc khi có kết quả (thắng, thua, hoà, hết giờ...)
+   hoặc người chơi bỏ ván, về màn hình chính của trò chơi; đưa app xuống nền không tính là kết thúc ván. Mốc tính từ lần đầu biết có bản mới. Tạm dừng ván, xuống nền, máy ngủ, chỉnh giờ máy
    hay có thêm bản mới hơn nữa `MUST NOT` kéo dài mốc này. Quay lại từ nền mà đã quá 10 phút thì khoá ngay.
 3. **Không mở ván mới.** Trong lúc lùi `MUST NOT` bắt đầu ván nào khác: chơi lại, màn kế tiếp, mở ván đã lưu và lối vào từ ngoài app đều tính là ván mới. Trò chơi không
    chia ván thì chỉ áp mốc 10 phút.
+   Khởi động lại app (kể cả khi hệ điều hành đã đóng app ở nền) mà đã biết có bản mới thì khoá ngay, dù ván cũ còn dở. Quy tắc này áp cho mọi trò chơi.
 4. **Không lùi khi bản đang chạy thấp hơn `min`** của kênh, nếu bản kê có trường này, hay với modal "Phiên bản không chính thức" (mục 2.3).
 
 Trước khi hiện modal, dù ván đã xong hay hết 10 phút, `MUST` ghi kết quả và tiến độ xuống máy. Việc ghi chờ tối đa 3 giây; lỗi hoặc quá giờ thì vẫn khoá. Từ lúc modal hiện,

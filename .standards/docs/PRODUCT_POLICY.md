@@ -1,7 +1,11 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.4.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.8.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.8.0** (02/01/2027, bộ quy ước v14.1.0, kênh #90): mục 1 - chữ của bộ cài, gỡ cài, hộp cập nhật và thuộc tính tệp `.exe` cũng phải là tiếng Việt.
+> **v8.7.0** (02/01/2027, bộ quy ước v14.0.0, chủ dự án yêu cầu, [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): mục 3.8, 6 - trò chơi có đăng nhập Google và chế độ khách.
+> **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
+> **v8.5.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
 > **v8.4.0** (01/01/2027, bộ quy ước v13.199.0, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
 > **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
 > **v8.2.0** (26/12/2026, bộ quy ước v13.161.0, chủ dự án duyệt, [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md)): mục 7 N2 - La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký.
@@ -105,6 +109,9 @@
      `hreflang`, không trang `/en`. Hồ sơ cửa hàng, winget, Scoop: ngôn ngữ mặc định `vi-VN`.
    - Chuỗi giao diện nằm trong **một tệp chuỗi `vi`** (ARB, `.resx`, `.ts` của Qt, JSON i18n...), `MUST NOT` viết cứng trong mã -
      thêm ngôn ngữ sau này chỉ là thêm một tệp.
+   - **Gồm cả chữ ngoài app** (từ `v14.1.0`): bộ cài, trình gỡ cài, hộp cập nhật, lối tắt và phần mô tả (`FileDescription`) của tệp `.exe`
+     `MUST` là tiếng Việt có dấu, không hiện hộp chọn ngôn ngữ. Giữ nguyên tên sản phẩm, tên tệp, văn bản giấy phép gốc và hộp thoại do
+     Windows tự hiện. Bản đã phát hành sửa ở lần phát hành kế. Cách làm: [`PACKAGING.md`](PACKAGING.md) mục 3.2.
    - Sản phẩm đã phát hành có vi/en: gỡ EN ở **lần phát hành kế** (PR riêng `refactor(i18n)`); chuỗi mới không dịch EN; lựa chọn đã lưu
      `en` ⇒ coi như tiếng Việt. Repo fork giữ bản dịch kế thừa nguyên văn từ upstream, chỉ đổi mặc định sang tiếng Việt (ADR-0021 3.2).
    - Ngoại lệ: bản quốc tế của trò chơi có tên ở mục 4 [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) dùng ngôn ngữ của nước mở bán; bản Việt Nam vẫn chỉ tiếng Việt.
@@ -174,7 +181,13 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 #### 3.7.4. Không khai sai về pháp lý
 
 - `MUST NOT` dùng trong nội dung công khai (website, app, cửa hàng, README) khi TsuMIND chưa có pháp nhân tương ứng: "tổ chức phi lợi nhuận", "non-profit organization",
-  "quỹ từ thiện". Được dùng: "miễn phí", "mã nguồn mở" (chỉ dự án OPEN), "không quảng cáo", "không thu thập dữ liệu".
+  "quỹ từ thiện". Được dùng: "không thu thập dữ liệu" khi khớp mã.
+- **Không dùng ba cụm từ** (v13.200.0, chủ dự án 02/01/2027): nội dung giới thiệu (website, app, README, trang cửa hàng, siêu dữ liệu, dữ liệu có cấu trúc) `MUST NOT` dùng
+  "mã nguồn mở", "không quảng cáo", "miễn phí" hay cách nói tương đương, kể cả tiếng Anh, `isAccessibleForFree`, giá `0` trong `offers`. Giới thiệu bằng việc sản phẩm làm được.
+  Chỉ đổi cách nói: chính sách không SDK quảng cáo, không bán gì ở mục 3 giữ nguyên, trừ ngoại lệ ADR-0069.
+  - Cách viết thay: "Giấy phép AGPL-3.0", "Không thu tiền", "Không gắn mã của bên quảng cáo" (chỉ ở trang quyền riêng tư và điều khoản, nơi phải cam kết rõ).
+  - Giữ nguyên: văn bản giấy phép, NOTICE, ghi công; tờ khai bắt buộc của cửa hàng (giá, có chứa quảng cáo); hồ sơ SignPath, OpenSSF; tài liệu cho người làm dự án.
+  - Cổng `.standards/scripts/check-ba-cum.py` (mục 5t): LƯU Ý tới hết 14/02/2027, TRƯỢT từ 15/02/2027. Miễn theo dòng `BACUM-MAY: <lý do>` hoặc tệp `.standards-ba-cum-bo-qua`.
 
 #### 3.7.5. Nghĩa vụ pháp lý (Việt Nam)
 
@@ -199,7 +212,7 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
 
 | Repo GitHub | Nhãn | Được hiện | `MUST NOT` |
 | --- | --- | --- | --- |
-| **Public** | **OPEN** | Tên giấy phép, chữ "mã nguồn mở", số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
+| **Public** | **OPEN** | Tên giấy phép, số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
 | **Private** | **PRIVATE** | Chỉ phần **giới thiệu**: tên, mô tả, ảnh, nền tảng, website sản phẩm, lệnh cài/tải từ kênh công khai (repo `*-releases` công khai, `PACKAGING.md`) | Nút/liên kết tới repo nguồn hay tổ chức chứa repo private (và mọi liên kết GitHub của hệ, mục 3.10), chữ "mã nguồn mở"/"open source", tệp mã nguồn đính kèm, liên kết studio/nội bộ |
 
 - Nguồn sự thật là GitHub, **không khai tay**: build đọc `visibility` của từng repo (`gh api repos/<owner>/<repo>
@@ -208,10 +221,10 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
   OPEN được liên kết repo). Repo đổi trạng thái ⇒ build kế tiếp tự đổi nhãn.
 - Chuyển repo private → public là quyết định của chủ dự án (rà bí mật/lịch sử trước - `SECURITY_BASELINE`).
 - Nhãn là thông tin, không phải nút: chữ hiển thị tiếng Anh `OPEN` / `PRIVATE`, nhãn đọc màn hình tiếng Việt ("mã nguồn
-  mở" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
+  công khai" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
   kính), ở cả Sáng/Tối; hiệu ứng kính/bóng/chuyển động tắt khi `prefers-reduced-transparency`, `prefers-reduced-motion`,
   `prefers-contrast: more` (`ACCESSIBILITY.md`).
-- Mọi câu "mã nguồn mở" chỉ được nói về dự án mang nhãn **OPEN**.
+- Chữ "mã nguồn công khai" chỉ được nói về dự án mang nhãn **OPEN**; không dùng "mã nguồn mở" (mục 3.7.4).
 ### 3.8. Không thông báo làm phiền (v3.0.0 - chủ dự án 26/11/2026, phiếu `20261126-LG4`)
 
 **Định hướng:** mọi sản phẩm TsuMIND không quảng cáo (mục 3) **và không làm phiền**: người dùng mở app là để làm việc của
@@ -221,6 +234,7 @@ họ, sản phẩm không tự chen vào để xin gì.
    tài khoản ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) 14.4), mời mua bất cứ thứ gì, xin đánh giá app
    (kể cả In-App Review API của Play/App Store), giới thiệu tính năng mới bằng hộp thoại tự bật, mời theo dõi mạng xã
    hội/bản tin, khảo sát.
+   Ngoại lệ: màn hình chọn lối vào của trò chơi ở lần mở đầu ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.1), chỉ hiện đến khi người chơi đã chọn.
 2. Lối vào cho các việc trên chỉ ở **chỗ cố định, thụ động** (Cài đặt, trang Giới thiệu, menu) hoặc **phản hồi cú bấm**
    của người dùng. "Có gì mới" chỉ ở ghi chú phát hành và mục Giới thiệu.
 3. Thông báo hệ điều hành chỉ cho việc **người dùng đã tự bật** và gắn với dữ liệu của chính họ (vd. nhắc lịch họ tự đặt,
@@ -384,7 +398,9 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
   mã đọc dữ liệu không tin cậy, cảnh báo = lỗi, crypto-agility): [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.2.
 - Dữ liệu nhạy cảm mã hoá khi lưu (Keystore/Keychain/DPAPI); đồng bộ chỉ trực tiếp giữa thiết bị (`LOCAL_SYNC.md`);
   chỉ TLS; ghim khoá ký cập nhật; chống can thiệp và bắt buộc cập nhật theo [`APP_INTEGRITY.md`](APP_INTEGRITY.md).
-- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ: app có tên ở mục 4 ADR-0044, trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
+- **Trò chơi** ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách"; khách chỉ lưu điểm trên máy,
+  không xếp hạng, không đồng bộ, gỡ trò chơi là mất.
+- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ: app có tên ở mục 4 ADR-0044, trò chơi theo ADR-0072, website lớp học có tên ở mục 4 ADR-0071); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
   trắng URL ghim trong mã (mục 3.9).
 - Chuỗi cung ứng: phụ thuộc ghim phiên bản + lockfile, Dependabot, cổng audit trong CI, gitleaks, CodeQL, SBOM,
   Sigstore, chứng thực nguồn gốc dựng.
@@ -397,7 +413,7 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
 ## 7. Dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (v2.0.0)
 
 Quyết định của chủ dự án ngày **25/11/2026** (thay quyết định 19/11/2026 "đồng bộ/sao lưu đám mây là Pro", phiếu
-`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (ngoại lệ duy nhất: trò chơi có tên ở
+`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (ngoại lệ đích danh: app của tổ chức có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md); website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md); trò chơi có tên ở
 mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md), người chơi tự bật sao lưu ván chơi vào Drive của chính mình). Đồng
 bộ giữa các thiết bị qua cùng Wi-Fi/Bluetooth/mã QR theo [`LOCAL_SYNC.md`](LOCAL_SYNC.md), **miễn phí cho mọi người**.
 Quyền lợi Pro Q3 "đồng bộ + sao lưu đám mây" và dịch vụ TsuDEV Sync bị **bỏ**. Mọi sản phẩm chưa có người dùng thật trên
@@ -409,7 +425,7 @@ thử nghiệm trên máy chủ sản phẩm (nếu có).
 | # | Nguyên tắc | Cụ thể |
 | --- | --- | --- |
 | N1 | **Cục bộ trước** | Dữ liệu chính ở thiết bị: SQLite/SQLCipher (app), IndexedDB/OPFS (web), tệp cục bộ (desktop). Mọi thao tác ghi cục bộ rồi cập nhật giao diện ngay. Mục tiêu: phản hồi thao tác < 100 ms, cuộn/hoạt ảnh 60 khung/giây; việc nặng (mật mã, nhập tệp, báo cáo, đồng bộ) chạy ở isolate/worker/luồng nền |
-| N2 | **Dữ liệu tuyệt đối ở thiết bị** (v5.0.0) | Áp cho MỌI người dùng. Mạng chỉ dùng cho danh sách đóng E1-E5 của [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md): kiểm bản kê phiên bản, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ, ngoại lệ chức năng chính có ADR. Riêng app có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (hiện chỉ `tsutmylink`) được tải bộ dữ liệu dùng chung, công khai, có chữ ký, không gửi gì đi; app có tên ở mục 4 [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) (hiện chỉ La bàn) được tải ô bản đồ từ máy chủ riêng không lưu nhật ký; app có tên ở mục 4 [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hiện không có) được đăng nhập với máy chủ của đơn vị chủ quản; app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ `tsutmylink`) được đồng bộ dữ liệu công việc của tổ chức qua tài khoản tổ chức cấp. Ngoài đúng các phần vừa nêu, **mọi app kể cả các app đó** `MUST NOT` tài khoản, telemetry, báo lỗi qua mạng, tải dữ liệu/tệp/ảnh/danh bạ/vị trí lên máy chủ TsuMIND hay dịch vụ bên thứ ba (Drive, iCloud, OneDrive, Dropbox, GitHub...). Dữ liệu nhập từ ngoài (gói cấu hình kể cả đã ký, tệp, QR) `MUST NOT` tự bật tính năng có mạng - chỉ gợi ý, người dùng tự chọn (ADR-0008 mục 2.3 điểm 3) |
+| N2 | **Dữ liệu tuyệt đối ở thiết bị** (v5.0.0) | Áp cho MỌI người dùng. Mạng chỉ dùng cho danh sách đóng E1-E5 của [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md): kiểm bản kê phiên bản, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ, ngoại lệ chức năng chính có ADR. Trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được sao lưu vào Drive của chính người chơi khi họ đăng nhập; xếp hạng theo [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), chưa mở. Riêng app có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (hiện chỉ `tsutmylink`) được tải bộ dữ liệu dùng chung, công khai, có chữ ký, không gửi gì đi; app có tên ở mục 4 [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) (hiện chỉ La bàn) được tải ô bản đồ từ máy chủ riêng không lưu nhật ký; app có tên ở mục 4 [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hiện không có) được đăng nhập với máy chủ của đơn vị chủ quản; app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ `tsutmylink`) được đồng bộ dữ liệu công việc của tổ chức qua tài khoản tổ chức cấp; website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) (hiện chỉ `tsuclass`) được giữ dữ liệu lớp học ở máy chủ với tài khoản giáo viên. Ngoài đúng các phần vừa nêu, **mọi app kể cả các app đó** `MUST NOT` tài khoản, telemetry, báo lỗi qua mạng, tải dữ liệu/tệp/ảnh/danh bạ/vị trí lên máy chủ TsuMIND hay dịch vụ bên thứ ba (Drive, iCloud, OneDrive, Dropbox, GitHub...). Dữ liệu nhập từ ngoài (gói cấu hình kể cả đã ký, tệp, QR) `MUST NOT` tự bật tính năng có mạng - chỉ gợi ý, người dùng tự chọn (ADR-0008 mục 2.3 điểm 3) |
 | N3 | **Đồng bộ = TsuLink** | Giữa hai thiết bị của người dùng, hai app đang mở, cùng mạng nội bộ; ghép đôi bằng QR/so mã số/BLE; TLS 1.3 hai chiều ghim vân tay (`LOCAL_SYNC.md`). Không máy chủ, không relay |
 | N4 | **Không quyền lợi để kiểm** (v7.0.0, ADR-0030) | Không bán gì nên không còn kiểm quyền lợi (bỏ Play Billing, Microsoft Store add-on, `.tsulic`). Không có gì trên máy chủ để bảo vệ |
 | N5 | **Mang dữ liệu đi tự do** | Xuất/nhập **ra tệp** `.tsubak` (định dạng mở, mã hoá tuỳ chọn - `LOCAL_SYNC.md` mục 9) miễn phí mãi; không khoá dữ liệu của người dùng |
@@ -426,10 +442,10 @@ từ v5.0.0). Nội dung v6.0.0 xem lịch sử git; định danh trên chỉ đ
 
 ### 7.7. (LỊCH SỬ từ v5.0.0) Đăng nhập tài khoản
 
-Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp; trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu vào Drive của chính người chơi, không tạo tài khoản TsuMIND). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
+Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp; trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu vào Drive của chính người chơi, không tạo tài khoản TsuMIND; website lớp học có tên ở mục 4 ADR-0071 có tài khoản giáo viên được cấp). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
 tiếp gỡ; dữ liệu tài khoản trên máy chủ xoá theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (thông báo trước, cho xuất nếu người dùng yêu
 cầu, ghi nhật ký xoá - ADR-0008 mục 3). Trang `/privacy` của sản phẩm nêu: không thu thập, không gửi dữ liệu người dùng; mạng chỉ dùng để
-kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Trò chơi có tên ở mục 4 ADR-0069 hoặc ADR-0070 `MUST NOT` dùng nguyên câu này: trang
+kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Website lớp học ở mục 4 ADR-0071 ghi theo mục 2.5 của ADR đó. Trò chơi có tên ở mục 4 ADR-0069 hoặc ADR-0070 `MUST NOT` dùng nguyên câu này: trang
 phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu vào Drive của người chơi. Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
 
 ## 8. Checklist nghiệm thu
@@ -437,9 +453,10 @@ phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu v�
 - [ ] Chỉ tiếng Việt (ADR-0021; trừ bản quốc tế theo ADR-0069): lần chạy đầu tiếng Việt kể cả hệ thống `en`, giao diện = Hệ thống; có test (mục 1.4).
 - [ ] Chuỗi giao diện trong một tệp chuỗi `vi`, không chuỗi viết cứng; không tệp ngôn ngữ thứ hai (trừ bản dịch kế thừa của fork).
 - [ ] Không SDK quảng cáo, không quyền `AD_ID`; tờ khai cửa hàng "không quảng cáo" (bản quốc tế theo ADR-0069: đủ mục 2, 3 của ADR đó, đã soi APK/AAB của cả hai bản).
-- [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
+- [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện (trừ màn hình chọn lối vào của trò chơi, ADR-0072); không xin quyền thông báo lúc mở đầu.
 - [ ] Không bán gì (mục 3, ADR-0030): 0 mã Pro, Play Billing/IAP, mã sản phẩm cửa hàng, `.tsulic`, chủ đề/huy hiệu Pro,
   nhắc gia hạn, chuỗi "Pro"; tờ khai cửa hàng "không có mua hàng trong ứng dụng".
+- [ ] Không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí" (mục 3.7): `check-ba-cum.py` ĐẠT.
 - [ ] Không donate, ủng hộ, đồng hành (mục 3.7, ADR-0047): `check-ung-ho.py` ĐẠT, không `FUNDING.yml`, không kênh nhận tiền; không logo BCT trên tên miền chưa được
   duyệt; không chữ "phi lợi nhuận/non-profit".
 - [ ] Mọi lối ra ngoài app qua modal xác nhận + danh sách trắng ghim trong mã, đủ bảng ca test (mục 3.9).
@@ -448,10 +465,10 @@ phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu v�
 - [ ] Website sản phẩm riêng `<ten>.tsumind.com` làm đầu tiên (ADR-0009), tối giản, đủ khối bắt buộc, bố cục đã khai, đúng logo và tên của chính sản phẩm (mục 5.1).
 - [ ] Ngắt mạng (chế độ máy bay) vẫn đủ mọi tính năng trừ kiểm cập nhật; **0 byte dữ liệu người dùng rời máy** (đo bằng proxy: chỉ
   E1-E5 của ADR-0008); `network-egress.json` + `check-network-egress.sh` đạt. Trò chơi có tên ở mục 4 ADR-0069/0070: đo lúc chưa bấm xem quảng cáo và chưa đăng nhập.
-- [ ] Không còn mã đồng bộ/sao lưu đám mây (trừ trò chơi có tên ở mục 4 ADR-0070), không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
+- [ ] Không còn mã đồng bộ/sao lưu đám mây (trừ trò chơi có tên ở mục 4 ADR-0070, website lớp học có tên ở mục 4 ADR-0071), không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
 - [ ] Đồng bộ giữa thiết bị qua TsuLink đạt `LOCAL_SYNC.md` mục 10 (nếu sản phẩm có dữ liệu người dùng); xuất/nhập
   `.tsubak` có test.
 - [ ] Cổng phiên bản + modal khoá + cập nhật một chạm đạt `APP_INTEGRITY.md` mục 8.
-- [ ] Không tài khoản/đăng nhập (trừ sản phẩm có tên ở mục 4 ADR-0044, ADR-0070), không báo lỗi qua mạng; `/privacy` nêu đúng mục 7.7 (v5.0.0).
+- [ ] Không tài khoản/đăng nhập (trừ sản phẩm có tên ở mục 4 ADR-0044, ADR-0070, ADR-0071), không báo lỗi qua mạng; `/privacy` nêu đúng mục 7.7 (v5.0.0).
 - [ ] Số đo phản hồi thao tác chính < 100 ms ghi trong PR (N1).
 - [ ] Phiếu rà soát bảo mật + THREAT_MODEL cập nhật (app bị sửa, URL ngoài danh sách trắng, ghép đôi giả, liệt kê thiết bị, đường mạng ngoài E1-E5).

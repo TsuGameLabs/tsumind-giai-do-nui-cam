@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.11.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.13.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -141,6 +141,42 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
 - Repo sản phẩm **private** (vd. TsuGameLabs) `MUST` có repo công khai riêng `<org>/tsumind-<id>-releases` (repo đã có tên `tsudev-<id>-releases` giữ tên, không đổi - mục 4 `AGENTS.md`) chỉ chứa
   `README.md`, `LICENSE`, `packaging/package.json` và GitHub Releases. Kho gói và trình cập nhật đọc từ repo đó; mã
   nguồn vẫn private. Không dùng token đọc repo private cho việc này.
+
+### 3.2. Chữ tiếng Việt trong bộ cài Windows (`MUST`, từ v1.12.0, bộ quy ước v14.1.0)
+
+Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo công cụ:
+
+- **Inno Setup**: khai đúng một ngôn ngữ trong `[Languages]`, trỏ tới `Vietnamese.isl` đặt ngay trong repo (bản cài Inno Setup mặc định
+  không kèm tệp này). Thiếu tệp thì build `MUST` dừng, không tự lùi về `Default.isl`. Chữ tự viết ở `[Tasks]`, `[Run]`, `[Code]` cũng là
+  tiếng Việt.
+  Repo fork được giữ các ngôn ngữ kế thừa từ upstream, với tiếng Việt đứng đầu và `ShowLanguageDialog=no`, `LanguageDetectionMethod=none`.
+- **Tauri (NSIS)**: `"languages": ["Vietnamese"]` và `"displayLanguageSelector": false` là chưa đủ, vì bản dịch có sẵn còn sót chữ như
+  "nhấn Next", "Nhấn OK". Thêm `customLanguageFiles` trỏ tới tệp `.nsh` tiếng Việt của repo; chữ trong `installerHooks` cũng là tiếng Việt.
+- **Kiểm**: có bài test trong CI đọc các tệp chữ của bộ cài và trượt khi còn nhãn tiếng Anh (`Next`, `Back`, `Cancel`, `Install`, `Finish`).
+  Trước khi phát hành, mở bộ cài và trình gỡ cài xem đủ các màn hình.
+
+Bẫy đã gặp: tệp `.isl` viết UTF-8 thì `MUST` có BOM; Inno còn giữ nhiều tiếng mà tắt hộp chọn thì thêm `UsePreviousLanguage=no`, không thì
+máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
+
+### 3.3. Trải nghiệm bộ cài Windows (`MUST`, từ v1.13.0, bộ quy ước v14.2.0, ADR-0074, phiếu HD-0339)
+
+1. **Tối đa 3 lần bấm** từ lúc mở bộ cài tới khi thấy cửa sổ phần mềm. Thư mục cài, nhóm Start, lối tắt nằm sau liên kết "Tuỳ chọn", không
+   thành màn riêng. Inno: `DisableWelcomePage=yes`, `DisableDirPage=yes`, `DisableProgramGroupPage=yes`, `DisableReadyPage=yes` khi có nút "Cài đặt"
+   ở màn khác. Khi đó Inno vẫn ghi "Tiếp theo" trên nút của màn cuối trước khi cài, nên `MUST` có `CurPageChanged` đổi chữ nút như khuôn.
+   Bộ cài không có màn lối tắt thì giữ màn xác nhận của Inno, vì đó là nơi duy nhất có nút "Cài đặt".
+   Tauri: hook bỏ màn thư mục và `SetAutoClose true`, còn màn chào, nhóm Start, màn cuối.
+2. **Cài xong phải thấy phần mềm.** Ô "Mở <sản phẩm>" mặc định chọn và mở ra cửa sổ dùng được. Phần mềm chạy ở khay thì bộ cài gọi kèm đối số
+   mở cửa sổ. Lần mở đầu, cửa sổ nằm trong vùng làm việc của màn hình; không rơi ra ngoài, không đè giữa màn hình.
+3. **Kiểu phẳng** như `DESIGN_SYSTEM.md` mục 5.1: nền một màu, phông `Segoe UI`, logo 52px của sản phẩm, câu "Cài <sản phẩm> lên máy này", dòng dung
+   lượng cùng "Cài cho riêng bạn, không cần quyền quản trị", câu đồng ý điều khoản có liên kết, "Tuỳ chọn" bên trái, "Huỷ" và "Cài đặt" bên phải.
+   `MUST NOT` để ảnh mặc định của Inno hay NSIS. Khung của công cụ không vẽ được một phần thì giữ phần còn lại đúng chuẩn.
+4. Inno khai `WizardImageFile`, `WizardSmallImageFile`, `UninstallDisplayName`, `UninstallDisplayIcon`. Lối tắt trỏ thẳng tệp `.exe`.
+   Khuôn dùng ngay: [`templates/bo-cai/`](../templates/bo-cai/README.md). Cổng `check-bo-cai.py` (mục 5y của `check-standards.sh`): LƯU Ý tới hết
+   28/02/2027, TRƯỢT từ 01/03/2027. Miễn theo khoá bằng dòng `; BOCAI-MAY: <khoá> - <lý do>` trong chính tệp đó, ví dụ giấy phép gốc buộc hiện nguyên văn.
+5. Tauri (NSIS): hook `installerHooks` được nạp trước khi mẫu định nghĩa `MAINBINARYNAME`. Hàm dùng biến này `MUST` đặt trong thân macro
+   `NSIS_HOOK_PREFINISHPAGE`, kèm `!ifndef MAINBINARYNAME` thì `!error`. Đặt ngoài thì biên dịch vẫn xanh nhưng nút mở ở màn cuối chạy một tệp không tồn tại.
+6. **Nghiệm thu**: cài thử trên Windows thật, đếm số lần bấm, chụp từng màn và cửa sổ hiện ra sau màn cuối. CI cài im lặng (`/S`, `/VERYSILENT`)
+   không thay được bước này.
 
 ## 4. Chữ ký và kiểm chứng (bắt buộc với mọi kênh)
 
@@ -309,6 +345,8 @@ Mẫu dùng ngay, kèm bài thử cho iPad báo là Mac, Windows ARM, Chromebook
 - [ ] `packaging/package.json` hợp lệ, tên gói đúng mục 2.
 - [ ] Gói đổi tên: tên cũ còn nhận bản mới theo bảng mục 2.2, CI kiểm đường nâng cấp từ bản cũ xanh.
 - [ ] `SHA256SUMS` và chứng thực build có trên Release.
+- [ ] Bộ cài, trình gỡ cài, hộp cập nhật và mô tả tệp `.exe` là tiếng Việt có dấu, không còn nhãn tiếng Anh (mục 3.2).
+- [ ] Cài thử trên Windows thật: tối đa 3 lần bấm, màn cuối mở ra cửa sổ dùng được, không có ảnh mặc định của công cụ (mục 3.3).
 - [ ] Manifest kênh ghim SHA-256, sinh tự động.
 - [ ] Job `verify-install` xanh trên cả ba hệ điều hành liên quan.
 - [ ] Gói có trong `catalog.json` của kênh (mục 5.1); website sinh lệnh từ danh mục lúc build, không chép tay (mục 8.1).
