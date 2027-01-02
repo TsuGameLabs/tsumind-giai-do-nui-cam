@@ -4,8 +4,6 @@
 
 ## [Chưa phát hành]
 
-## [Chưa phát hành]
-
 ### Sửa
 
 - Thả vật đúng một chỗ không còn dựng thành cột đứng yên: vật lăn và trượt xuống như thật.
