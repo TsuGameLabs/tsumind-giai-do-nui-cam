@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [1.0.2] - 02/01/2027
+
 ### Sửa
 
 - Thả vật đúng một chỗ không còn dựng thành cột đứng yên: vật lăn và trượt xuống như thật.

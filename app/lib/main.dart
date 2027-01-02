@@ -8,7 +8,7 @@ const thongTinGame = ThongTinGame(
   id: 'hop-nhat-hinh-tron',
   ten: 'Hợp Nhất Hình Tròn',
   moTa: 'Thả và hợp nhất các vật phẩm Núi Cấm - từ giọt sương đến đỉnh Núi Cấm - đừng để chúng chạm vạch đỏ!',
-  phienBan: '1.0.1',
+  phienBan: '1.0.2',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF2F77B5),
   trangWeb: 'game.tsumind.com/hop-nhat-hinh-tron/',
