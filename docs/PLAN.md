@@ -66,7 +66,7 @@
 - [x] Đo khung hình bản cuối 1.0.0: 4 trong 5 lượt đạt, một lượt có khung 57 ms; chấp nhận cho 1.0.0 (agent chọn theo ủy quyền của chủ dự án 01/01/2027), số đo ở `logs/STATE.md`
 - [x] 1.0.1: ĐẠT chắc chắn cổng khung hình cho màn 90 Hz (phiếu KN-0122: không khung > 51 ms, tối đa 0,1% khung > 32 ms; ngưỡng này nằm ở
   TESTING_QUALITY 8.1 bản mới, bộ quy ước repo đang ghim chưa có)
-- [ ] Sau 1.0.1: mở hộp kết quả lúc hết ván còn mất khoảng 57 ms một lần (TESTING_QUALITY 8.1 đòi sửa khung chậm lặp lại ở cùng thao tác)
+- [ ] Sau 1.0.1: mở hộp kết quả lúc hết ván có khung 62-85 ms (đo 02/01/2027, số ở `logs/STATE.md`; TESTING_QUALITY 8.1 đòi sửa khung chậm lặp lại ở cùng thao tác)
 - [x] Gói chung 0.6.0: có bản mới giữa ván thì chờ hết ván mới khoá, tối đa 10 phút (ADR-0006 game-kit)
 - [ ] Dọn `app/build` và `app/.dart_tool` sau khi không cần dựng nữa
 

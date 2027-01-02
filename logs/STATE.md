@@ -13,7 +13,7 @@
 - [x] **P7.6**: 1.0.0 đã lên trang game và bản kê 02/01/2027 (game-kit PR #87); phiếu `WEB-0074` đã gửi website chính.
 - [x] **P7.7**: 1.0.1 (vật lý va chạm) đã ký, lên trang game (game-kit PR #88) và bản kê 02/01/2027.
 - [x] **P7.8**: đã thử bản đã ký trên máy thật 02/01/2027, cập nhật 1.0.0 lên 1.0.1 ngay trong game đạt (số đo ở mục Đã hoàn thành).
-- [ ] Khung khoảng 57 ms khi mở hộp kết quả (`docs/PLAN.md`): đã sửa trong mã (màn chơi dựng lại ngay sau khi ghi ván, có test), CHƯA đo trên máy thật. Chờ: 👤 cắm điện thoại.
+- [ ] Khung chậm khi mở hộp kết quả (`docs/PLAN.md`): đã đo trên máy thật 02/01/2027, sửa ở PR #22 KHÔNG hết. Bước tiếp: giảm chi phí dựng và vẽ hộp (`app/lib/giao_dien/ket_qua.dart`), đo lại bằng nhật ký thời gian khung.
 
 ## Đang thực hiện
 
@@ -22,6 +22,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 02/01/2027 - Đo hộp kết quả trên SM-M325FV, 6 ván mỗi bản trước/sau PR #22 (bản thử hạ vạch đỏ để ván ngắn, in thời gian dựng/vẽ từng khung, không commit). Khoảng 700 ms sau khi hết ván, khung đầu của hộp dựng mất 35-39 ms (trước) và 36-41 ms (sau, hai ván 18-22 ms); khung kế vẽ mất khoảng 33-35 ms (trước) và 25-34 ms (sau). Khung lâu nhất phần lớn 67-85 ms (trước), 62-75 ms (sau). Chênh lệch nhỏ, chưa coi là cải thiện: nguyên nhân chính là bản thân hộp kết quả. Vượt ngưỡng 51 ms nên CHƯA đạt.
 - 02/01/2027 - Tách việc dựng lại màn chơi lúc hết ván khỏi khung mở hộp kết quả (sau 1.0.1, chưa phát hành). Test mới trượt trên mã cũ và đạt trên mã mới. Chưa đo khung hình vì điện thoại không cắm vào máy, nên chưa biết khung 57 ms đã hết hay chưa.
 - 02/01/2027 - Thử bản ĐÃ KÝ trên SM-M325FV (Android 13; chủ dự án đồng ý gỡ bản thử ký khoá khác). Cài 1.0.0, mở ra thấy màn khoá cập nhật, bấm Cập nhật ngay: Android đòi bật quyền cài ứng dụng cho game, Play Protect đề nghị quét (kết quả an toàn), rồi lên 1.0.1 (versionCode 2002, không mất `firstInstallTime`). Sau khi cài, game KHÔNG tự mở lại: Android 13 chặn `TrungChuyenActivity` (KN-0072 của bộ quy ước đã ghi), đường dự phòng là thông báo, mà lượt này từ chối quyền thông báo nên phải mở tay; CHƯA thử lượt cho phép thông báo. 1.0.1 mở lạnh 565 ms. Ba lượt chơi liên tục khoảng 60 giây: khung > 32 ms lần lượt 1, 2, 2, đều 34 ms; hai lượt tính được FPS là 83,8 và 85,3; PSS 124 MB, không sập, 34 độ.
 - 02/01/2027 - Phát hành 1.0.1 (arm64-v8a, armeabi-v7a), dựng từ `bbc158b`. Kiểm độc lập bản tải về: SHA-256 khớp, chứng chỉ ký khớp `TSU_APK_CERT_SHA256`, mô tả gói cập nhật đúng chữ ký khoá đã ghim, gzip 9.872.803 và 9.418.528 byte (trần 10.485.760). Tệp trên trang đã tải lại và khớp. CHƯA thử bản đã ký trên máy thật, CHƯA thử cập nhật một chạm từ 1.0.0. Dọn build: ~0 GB (thư mục build còn mới, công cụ giữ lại).
