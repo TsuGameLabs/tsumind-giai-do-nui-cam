@@ -84,108 +84,117 @@ Widget _hopKetQua(
   final tt = Theme.of(c).textTheme;
   // Bề rộng cố định: `AlertDialog` đo bề rộng nội dung qua hai lượt dàn trang, làm khung mở hộp trễ.
   return Dialog(
-    child: SizedBox(
-      width: 328,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Hết chỗ rồi!',
-              style: tt.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    HangSao(sao: sao, co: 44),
-                    if (kyLucMoi) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Kỷ lục mới!',
-                        style: tt.titleMedium?.copyWith(
-                          color: TokenTsuMind.thanhCong,
-                          fontWeight: FontWeight.w800,
+    // Như `AlertDialog`: trình đọc màn hình đọc tên hộp khi mở.
+    child: Semantics(
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: SizedBox(
+        width: 328,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                namesRoute: true,
+                container: true,
+                child: Text(
+                  'Hết chỗ rồi!',
+                  style: tt.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      HangSao(sao: sao, co: 44),
+                      if (kyLucMoi) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Kỷ lục mới!',
+                          style: tt.titleMedium?.copyWith(
+                            color: TokenTsuMind.thanhCong,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      for (final (nhan, gt) in soLieu)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          // Màn hẹp hoặc chữ lớn: giá trị xuống dòng thay vì tràn ngang.
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              // Khoảng cách nằm trong phần tử để hộp tính đủ bề rộng; `spacing` của Wrap không được tính.
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: Text(nhan, style: tt.bodyLarge),
+                                ),
+                                Text(gt, style: tt.titleMedium),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () =>
+                              Navigator.pop(c, LuaChonKetQua.choiLai),
+                          icon: const Icon(Icons.replay_rounded),
+                          label: const Text('Chơi lại'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            try {
+                              await chiaSeTheKetQua(
+                                diem: diem,
+                                sao: sao,
+                                capCaoNhat: capCaoNhat,
+                                soLanGop: soLanGop,
+                              );
+                            } catch (_) {
+                              if (c.mounted) {
+                                ScaffoldMessenger.of(c).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Không tạo được thẻ ảnh trên máy này.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.ios_share_rounded),
+                          label: const Text('Chia sẻ thẻ kết quả'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          onPressed: () =>
+                              Navigator.pop(c, LuaChonKetQua.veManChinh),
+                          child: const Text('Về màn chính'),
                         ),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    for (final (nhan, gt) in soLieu)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        // Màn hẹp hoặc chữ lớn: giá trị xuống dòng thay vì tràn ngang.
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            // Khoảng cách nằm trong phần tử để hộp tính đủ bề rộng; `spacing` của Wrap không được tính.
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(right: 12),
-                                child: Text(nhan, style: tt.bodyLarge),
-                              ),
-                              Text(gt, style: tt.titleMedium),
-                            ],
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(c, LuaChonKetQua.choiLai),
-                        icon: const Icon(Icons.replay_rounded),
-                        label: const Text('Chơi lại'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          try {
-                            await chiaSeTheKetQua(
-                              diem: diem,
-                              sao: sao,
-                              capCaoNhat: capCaoNhat,
-                              soLanGop: soLanGop,
-                            );
-                          } catch (_) {
-                            if (c.mounted) {
-                              ScaffoldMessenger.of(c).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Không tạo được thẻ ảnh trên máy này.',
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        icon: const Icon(Icons.ios_share_rounded),
-                        label: const Text('Chia sẻ thẻ kết quả'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.pop(c, LuaChonKetQua.veManChinh),
-                        child: const Text('Về màn chính'),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
