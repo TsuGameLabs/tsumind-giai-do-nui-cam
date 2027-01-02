@@ -49,7 +49,8 @@ void main() {
   late NoiLuuBoNho may;
   late PhienChoi phien;
 
-  setUp(() {
+  // Gọi trong thân test, không ở setUp: Future tạo ngoài vùng giờ giả của testWidgets thì chờ mãi không xong.
+  void dung() {
     mang = _GhiMang();
     quyen = _Quyen();
     toi = [];
@@ -78,7 +79,7 @@ void main() {
         },
       ),
     );
-  });
+  }
 
   Future<void> choiToiThua(WidgetTester t) async {
     final cu = HttpOverrides.current;
@@ -108,6 +109,7 @@ void main() {
   }
 
   testWidgets('khách chơi hết ván: không mở kết nối nào, không gọi Google', (t) async {
+    dung();
     await phien.chonKhach();
     await choiToiThua(t);
     expect(mang.mo, 0);
@@ -116,6 +118,7 @@ void main() {
   });
 
   testWidgets('có tài khoản: điểm chỉ vào tệp riêng ở Google Drive của người chơi', (t) async {
+    dung();
     await phien.dangNhap(hoiGhep: () async => false, hoiKho: (_) async => (ma: null));
     await choiToiThua(t);
     await phien.saoLuu();

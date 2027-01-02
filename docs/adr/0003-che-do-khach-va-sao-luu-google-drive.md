@@ -1,6 +1,6 @@
 # ADR-0003 - Chế độ khách và sao lưu vào Google Drive của người chơi
 
-- **Trạng thái**: Đề xuất. ADR-0072 của bộ quy ước đã gộp, chờ bản phát hành để đồng bộ; trước đó không phát hành trò chơi.
+- **Trạng thái**: Chấp nhận. ADR-0072 có hiệu lực từ bộ quy ước v14.2.0. Chưa phát hành: còn các việc ở mục 3.
 - **Ngày**: 02/01/2027
 - **Liên quan**: ADR-0070 và ADR-0072 của bộ quy ước (`.standards/docs/adr/`), ADR-0007 của `tsumind-game-kit`.
 
@@ -26,6 +26,8 @@ Người chơi đổi máy thì mất kỷ lục, Hoa Núi và bộ sưu tập. 
 ## 3. Hệ quả
 
 - Hai máy cùng chơi lúc mất mạng rồi mới ghép: kỷ lục và bộ sưu tập đủ cả hai, Hoa Núi chỉ giữ của máy đổi nhiều hơn.
-- Xoá bản trên Drive, ngắt kết nối, xoá dữ liệu trên máy là ba việc riêng trong Cài đặt.
+- Xoá bản trên Drive, ngắt kết nối, xoá dữ liệu trên máy là ba việc riêng trong Cài đặt. Xoá bản trên Drive
+  để lại mã nhận kho (mã ngẫu nhiên) cho lần đăng nhập sau mở đúng kho trên máy, trừ khi người chơi chọn xoá cả mã.
 - Chỉ bản ký bằng khoá phát hành đăng nhập được, vì mã ứng dụng Android gắn với vân tay khoá đó. Bản thử ký debug báo lỗi đăng nhập.
-- Trước khi phát hành: thử trên điện thoại thật, rà độc lập mã đăng nhập, trang quyền riêng tư nhắc Google Drive.
+- Trước khi phát hành: thử trên điện thoại thật, rà độc lập mã đăng nhập, trang quyền riêng tư nhắc Google Drive và mã
+  nhận kho, xác minh Nghị định 147/2024 (ADR-0072 mục 2.5).
