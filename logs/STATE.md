@@ -17,7 +17,7 @@
 - [x] **P7.9**: 1.0.2 (thả thẳng đứng, hộp kết quả) đã ký, lên trang game (game-kit PR #91) và bản kê 02/01/2027. Ký trên máy `lm`: máy `dell` không có tệp khoá ký; `ky-phat-hanh-apk.sh` báo "Chưa có khoá" thì đổi máy, KHÔNG chạy `tao-khoa-ky-apk.sh` (khoá mới làm máy đã cài không cập nhật được).
 
 - [ ] Thử cập nhật 1.0.2 lên 1.0.3 và giao diện công cụ mới trên điện thoại thật (khi điện thoại nối lại máy `dell`).
-- Dọn build: ~0.2 GB (02/01/2027).
+- Dọn build: chưa dọn 0.2 GB ở `app/build`, công cụ giữ vì mới ghi chưa quá 120 phút (02/01/2027).
 
 ## Đang thực hiện
 
