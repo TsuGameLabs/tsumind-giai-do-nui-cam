@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_choi.dart';
+import 'bieu_tuong.dart';
 import 'ket_qua.dart';
 import '../am_thanh/dich_vu_am_thanh.dart';
 import '../loi/bo_suu_tap.dart';
@@ -310,12 +311,12 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Future<void> _dungVatPham(_VatPhamHoTro loai) async {
     if (_van.ketThuc || _tamDung || _dangMoHop) return;
     final vi = _vi!;
-    if (_daDungVatPham >= gioiHanVatPhamMoiVan && !_dangXoa) return _hetLuot();
+    if (loai == _VatPhamHoTro.xoa && _dangXoa) {
+      setState(() => _dangXoa = false);
+      return;
+    }
+    if (_daDungVatPham >= gioiHanVatPhamMoiVan) return _hetLuot();
     if (loai == _VatPhamHoTro.xoa) {
-      if (_dangXoa) {
-        setState(() => _dangXoa = false);
-        return;
-      }
       if (_van.bi.isEmpty) return;
       if (vi.hoa < giaVatPham) return _thieuHoa();
       setState(() => _dangXoa = true);
@@ -326,11 +327,17 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (!ok) return;
     _giuVan.value = true; // đã trừ Hoa Núi thì cũng là đang giữa ván
     _thuc();
-    final traDuoc = await vi.tieu();
-    if (!mounted) return;
-    if (!traDuoc) return _thieuHoa();
-    _daDungVatPham++;
-    setState(() => _hoaHienThi = vi.hoa);
+    await _tru(vi);
+  }
+
+  /// Trừ giá một lần dùng (nơi gọi đã kiểm đủ Hoa). Ví trừ ngay trong bộ nhớ, nên ô Hoa Núi và số lượt đổi liền, không chờ ghi xuống máy.
+  Future<void> _tru(ViHoa vi) {
+    final ghi = vi.tieu();
+    setState(() {
+      _daDungVatPham++;
+      _hoaHienThi = vi.hoa;
+    });
+    return ghi;
   }
 
   void _hetLuot() {
@@ -350,24 +357,18 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (_dangXoa) {
       final b = _van.timTai(x, y);
       if (b == null || _dangXoaDo || _daDungVatPham >= gioiHanVatPhamMoiVan) return;
-      _dangXoaDo = true;
       final vi = _vi!;
+      if (vi.hoa < giaVatPham) return _thieuHoa(); // công cụ khác đã tiêu mất trong lúc chờ chạm
+      _dangXoaDo = true;
       if (!_van.xoaBi(b.id)) {
         _dangXoaDo = false;
         return;
       }
       _thuc();
-      final traDuoc = await vi.tieu();
-      if (!mounted) return;
-      _dangXoaDo = false;
-      if (!traDuoc) return _thieuHoa();
-      _daDungVatPham++;
       _hieuUng.add(HieuUng(b.x, b.y, '', b.cap));
-      _thuc();
-      setState(() {
-        _hoaHienThi = vi.hoa;
-        _dangXoa = false;
-      });
+      _dangXoa = false;
+      _dangXoaDo = false;
+      await _tru(vi);
     }
   }
 
@@ -384,6 +385,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   Widget _man(BuildContext context, TextTheme tt, DichVuGame dv, KetQuaLuot? kl) {
+    final khoa = _daDungVatPham >= gioiHanVatPhamMoiVan ? 'Hết lượt' : (_hoaHienThi < giaVatPham ? 'Thiếu Hoa' : null);
     return TuTamDung(
       khiAn: () {
         unawaited(_am?.tatNen());
@@ -447,7 +449,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                                 child: OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
                               ),
                               OSoLieu(nhan: 'Kỷ lục', giaTri: '${kl?.diem ?? 0}', bieuTuong: Icons.military_tech_outlined),
-                              OSoLieu(nhan: 'Hoa Núi', giaTri: '$_hoaHienThi', bieuTuong: Icons.local_florist_outlined),
+                              _OHoa(hoa: _hoaHienThi, luot: _daDungVatPham, giam: dv.caiDat.giamChuyenDong || MediaQuery.disableAnimationsOf(context)),
                               _TiepTheo(cap: _van.capKe, ten: tt.labelSmall),
                             ],
                           ),
@@ -529,30 +531,40 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    spacing: 8,
                     children: [
-                      ValueListenableBuilder<int>(
-                        valueListenable: _soLieu,
-                        builder: (context, _, _) => _NutHoTro(
-                          bieuTuong: Icons.water_drop_rounded,
-                          ten: 'Nước Suối Núi Cấm',
-                          mo: 'Vật kế tiếp hợp nhất được với mọi vật',
-                          dangDung: _van.vanNangDangCam,
-                          khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
+                      Expanded(
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _soLieu,
+                          builder: (context, _, _) => _NutHoTro(
+                            loai: LoaiCongCu.nuocSuoi,
+                            ten: 'Nước Suối Núi Cấm',
+                            tenNgan: 'Nước Suối',
+                            mo: 'Vật kế tiếp hợp nhất được với mọi vật',
+                            dangDung: _van.vanNangDangCam ? 'Sẵn sàng' : null,
+                            khoa: khoa,
+                            khiCham: () => _dungVatPham(_VatPhamHoTro.vanNang),
+                          ),
                         ),
                       ),
-                      _NutHoTro(
-                        bieuTuong: Icons.air_rounded,
-                        ten: 'Gió Bảy Núi',
-                        mo: 'Đổi vật đang cầm sang vật khác',
-                        khiCham: () => _dungVatPham(_VatPhamHoTro.doi),
+                      Expanded(
+                        child: _NutHoTro(
+                          loai: LoaiCongCu.gioBayNui,
+                          ten: 'Gió Bảy Núi',
+                          mo: 'Đổi vật đang cầm sang vật khác',
+                          khoa: khoa,
+                          khiCham: () => _dungVatPham(_VatPhamHoTro.doi),
+                        ),
                       ),
-                      _NutHoTro(
-                        bieuTuong: Icons.hardware_rounded,
-                        ten: 'Gậy Tre',
-                        mo: 'Chạm một vật trên bảng để gỡ bỏ',
-                        dangDung: _dangXoa,
-                        khiCham: () => _dungVatPham(_VatPhamHoTro.xoa),
+                      Expanded(
+                        child: _NutHoTro(
+                          loai: LoaiCongCu.gayTre,
+                          ten: 'Gậy Tre',
+                          mo: 'Chạm một vật trên bảng để gỡ bỏ',
+                          dangDung: _dangXoa ? 'Chạm vật' : null,
+                          khoa: khoa,
+                          khiCham: () => _dungVatPham(_VatPhamHoTro.xoa),
+                        ),
                       ),
                     ],
                   ),
@@ -638,38 +650,117 @@ class _NapChuSo extends CustomPainter {
   bool shouldRepaint(covariant _NapChuSo old) => old.kieu != kieu || old.coChu != coChu || old.matDoMan != matDoMan;
 }
 
+/// Ô số Hoa Núi đang có: cùng khuôn với [OSoLieu], dùng đúng bông hoa ở dòng giá của công cụ. Mỗi lần trả giá, số "−5" bay lên rồi tắt.
+class _OHoa extends StatelessWidget {
+  const _OHoa({required this.hoa, required this.luot, required this.giam});
+  final int hoa;
+
+  /// Số lần đã dùng công cụ trong ván: đổi là vừa trả giá.
+  final int luot;
+  final bool giam;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final mau = Theme.of(context).colorScheme;
+    return Semantics(
+      label: 'Đang có $hoa Hoa Núi',
+      child: ExcludeSemantics(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: mau.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: mau.outline)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+                    const BieuTuongHoa(),
+                    Text('Hoa Núi', style: tt.labelSmall?.copyWith(color: mau.onSurfaceVariant)),
+                  ]),
+                  Text('$hoa', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
+                ],
+              ),
+            ),
+            if (luot > 0 && !giam)
+              Positioned(
+                right: 6,
+                bottom: 6,
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(luot),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 900),
+                  builder: (_, v, con) => v >= 1 ? const SizedBox.shrink() : Transform.translate(offset: Offset(0, -14 * v), child: Opacity(opacity: 1 - v * v, child: con)),
+                  child: Text('−$giaVatPham', style: tt.labelLarge?.copyWith(color: mau.error, fontWeight: FontWeight.w800)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NutHoTro extends StatelessWidget {
-  const _NutHoTro({required this.bieuTuong, required this.ten, required this.mo, required this.khiCham, this.dangDung = false});
-  final IconData bieuTuong;
+  const _NutHoTro({required this.loai, required this.ten, required this.mo, required this.khiCham, this.tenNgan, this.dangDung, this.khoa});
+  final LoaiCongCu loai;
   final String ten;
+  final String? tenNgan;
   final String mo;
   final VoidCallback khiCham;
-  final bool dangDung;
+
+  /// Chữ thay dòng giá khi công cụ đang bật.
+  final String? dangDung;
+
+  /// Lý do chưa dùng được (hết lượt, thiếu Hoa): nút mờ đi nhưng vẫn chạm được để xem lời giải thích.
+  final String? khoa;
 
   @override
   Widget build(BuildContext context) {
     final mau = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final bat = dangDung != null;
+    final moDi = !bat && khoa != null;
+    final chuPhu = tt.labelSmall?.copyWith(color: bat ? mau.onPrimaryContainer : mau.onSurfaceVariant, fontWeight: FontWeight.w600);
     return Semantics(
       button: true,
-      label: '$ten, giá $giaVatPham Hoa Núi. $mo',
+      label: '$ten, giá $giaVatPham Hoa Núi mỗi lần. $mo${bat ? '. $dangDung' : moDi ? '. $khoa' : ''}',
+      excludeSemantics: true,
+      onTap: khiCham,
       child: Tooltip(
-        message: '$ten · $giaVatPham Hoa\n$mo',
+        message: '$ten · giá $giaVatPham Hoa mỗi lần\n$mo',
         child: InkWell(
           onTap: khiCham,
           borderRadius: BorderRadius.circular(16),
           child: Container(
-            constraints: const BoxConstraints(minWidth: 96, minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(
-              color: dangDung ? mau.primaryContainer : mau.surfaceContainerHighest,
-              border: Border.all(color: dangDung ? mau.primary : mau.outlineVariant, width: dangDung ? 2 : 1),
+              color: bat ? mau.primaryContainer : mau.surface,
+              border: Border.all(color: bat ? mau.primary : mau.outlineVariant, width: bat ? 2 : 1),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Row(
+              spacing: 8,
               children: [
-                Icon(bieuTuong, color: mau.primary),
-                Text('$giaVatPham Hoa', style: Theme.of(context).textTheme.labelSmall),
+                Opacity(opacity: moDi ? 0.4 : 1, child: BieuTuongCongCu(loai)),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tenNgan ?? ten, style: tt.labelMedium?.copyWith(color: bat ? mau.onPrimaryContainer : mau.onSurface, fontWeight: FontWeight.w700)),
+                        if (bat || moDi)
+                          Text(dangDung ?? khoa!, style: chuPhu)
+                        else
+                          Row(mainAxisSize: MainAxisSize.min, spacing: 3, children: [Text('Giá $giaVatPham', style: chuPhu), const BieuTuongHoa(co: 12)]),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

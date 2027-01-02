@@ -84,6 +84,9 @@ Giữ 3 vật (vạn năng, đổi vật, gỡ một vật) giá 5 Hoa, khởi �
 Bổ sung đề xuất (P5, mô phỏng cân bằng trước khi chốt): giới hạn tối đa mỗi vật 3 lần mỗi ván để tránh phá thế chơi; nhãn "Hết Hoa"
 rõ ràng khi không đủ.
 
+Biểu tượng công cụ (1.0.3, `app/lib/giao_dien/bieu_tuong.dart`): vẽ vectơ, lưới 24 x 24, ô bo góc màu riêng, nét trắng. Giá ghi "Giá 5"
+kèm bông hoa giống hệt ô Hoa Núi, vì chữ "5 Hoa" trơ trọi từng bị đọc nhầm thành số hoa còn lại.
+
 ## 6. Hiệu ứng và âm thanh (P4)
 
 - **Hợp nhất**: cánh hoa/đốm sáng bắn ra theo màu cấp; cấp >= 7 rung màn hình nhẹ (tắt khi bật giảm chuyển động).
