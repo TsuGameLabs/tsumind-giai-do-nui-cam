@@ -7,6 +7,7 @@
 ### Sửa
 
 - Thả vật đúng một chỗ không còn dựng thành cột đứng yên: vật lăn và trượt xuống như thật.
+- Hộp kết quả cuối ván mở mượt hơn.
 
 ## [1.0.1] - 02/01/2027
 
