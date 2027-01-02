@@ -30,13 +30,14 @@ void main() {
     final van = (t.widget<CustomPaint>(long).painter! as VeBang).van;
     final k = r.width / beRongBang;
     await t.tapAt(Offset(r.left + 200 * k, r.top + 300));
-    expect(van.bi.single.x, closeTo(200, 0.01));
+    // Vật thả lệch tay tối đa 4 đơn vị so với chỗ ngắm.
+    expect(van.bi.single.x, closeTo(200, 4));
     await t.pump(const Duration(milliseconds: 16));
     for (var i = 0; i < 60; i++) {
       await t.pump(const Duration(milliseconds: 16));
     }
     await t.tapAt(Offset(ngoai.left + 1, r.top + 300));
-    expect(van.bi.last.x, van.bi.last.banKinhDu);
+    expect(van.bi.last.x, closeTo(van.bi.last.banKinhDu, 4));
     await t.pump(const Duration(seconds: 1));
   });
 

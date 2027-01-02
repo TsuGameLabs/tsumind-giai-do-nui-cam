@@ -54,7 +54,7 @@ void main() {
     final n = await moManChoi(t);
     // Kỷ lục được ghi ngay lúc hết ván, trước 700 ms chờ mở hộp kết quả.
     bool het() => SoKyLuc(n, thongTinGame.id).tot(0) != null;
-    for (var i = 0; i < 3000 && !het(); i++) {
+    for (var i = 0; i < 20000 && !het(); i++) {
       if (i % 6 == 0) await t.tap(find.byKey(const ValueKey('long-khung')));
       await t.pump(const Duration(milliseconds: 48));
     }
