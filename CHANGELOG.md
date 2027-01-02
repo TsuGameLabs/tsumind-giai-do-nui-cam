@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+## [1.0.3] - 02/01/2027
+
+### Đổi
+
+- Ba công cụ có biểu tượng riêng, mỗi hình nói đúng việc nó làm: giọt nước mang ngôi sao (gộp với mọi vật), hai luồng gió ngược chiều
+  (đổi vật), gậy tre gõ (gỡ vật). Nút có thêm tên công cụ.
+- Dòng dưới mỗi công cụ ghi rõ "Giá 5" kèm bông hoa, không còn nhầm với số Hoa Núi đang có. Hết lượt hoặc thiếu Hoa thì báo ngay trên nút.
+- Ô Hoa Núi đổi số ngay khi dùng công cụ và hiện "−5".
+
+### Sửa
+
+- Đang chờ chạm Gậy Tre mà dùng công cụ khác thì có thể vượt 3 lượt mỗi ván, hoặc gỡ vật khi không còn đủ Hoa.
+
 ## [1.0.2] - 02/01/2027
 
 ### Sửa

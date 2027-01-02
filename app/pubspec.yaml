@@ -2,7 +2,7 @@ name: hop_nhat_hinh_tron
 description: "Hợp Nhất Hình Tròn - trò chơi giải đố hợp nhất vật lý (TsuMIND, TsuGameLabs)."
 publish_to: 'none'
 
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.14.3

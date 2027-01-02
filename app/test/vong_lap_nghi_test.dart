@@ -33,7 +33,7 @@ void main() {
     expect(tren.y, lessThan(day.y - 20), reason: 'vật mồi phải nằm trên vật kia');
 
     final yTren = tren.y;
-    await t.tap(find.byIcon(Icons.hardware_rounded));
+    await t.tap(find.bySemanticsLabel(RegExp('^Gậy Tre')));
     await t.pump();
     final k = t.getSize(bang).width / beRongBang;
     await t.tapAt(t.getTopLeft(bang) + Offset(day.x * k, day.y * k));
