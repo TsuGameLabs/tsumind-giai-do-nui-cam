@@ -23,6 +23,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 02/01/2027 - Chuẩn bị 1.0.2 (PR #27), chờ chủ dự án ký. Dọn build: ~1,15 GB.
 - 02/01/2027 - Khung mở hộp kết quả (SM-M325FV, dựng release, mỗi bản đo xen kẽ): hộp bề rộng cố định thay `AlertDialog` + vẽ mồi 1 giây sau khi vào màn. Khung dài nhất khi mở hộp, trung vị 61 -> 37 ms; ván có khung >51 ms từ 10/11 xuống 1/12 (56 ms). CHƯA đạt hẳn ngưỡng "không khung >51 ms". Khung lúc mới vào màn đo được trung vị 142 -> 162 ms, chưa rõ nguyên nhân (cả hai đều vượt ngưỡng từ trước). Đã thử trên máy: thả 4 lần cùng một điểm, vật lăn toả ra, không dựng cột.
 - 02/01/2027 - Sửa lỗi chủ dự án báo: thả đúng một chỗ thì các vật khác cấp đứng thành cột (tiếp xúc thẳng đứng tuyệt đối không sinh lực ngang). Mỗi lần thả nay lệch 1-4 đơn vị và xoay nhẹ, tất định theo hạt giống. Mô phỏng 150 ván mỗi bot trước/sau: ngẫu nhiên trung bình 4630/4661, khéo 5738/5732. CHƯA thử trên máy thật.
 - 02/01/2027 - Đo hộp kết quả trên SM-M325FV, 6 ván mỗi bản trước/sau PR #22 (bản thử hạ vạch đỏ để ván ngắn, in thời gian dựng/vẽ từng khung, không commit). Khoảng 700 ms sau khi hết ván, khung đầu của hộp dựng mất 35-39 ms (trước) và 36-41 ms (sau, hai ván 18-22 ms); khung kế vẽ mất khoảng 33-35 ms (trước) và 25-34 ms (sau). Khung lâu nhất phần lớn 67-85 ms (trước), 62-75 ms (sau). Chênh lệch nhỏ, chưa coi là cải thiện: nguyên nhân chính là bản thân hộp kết quả. Vượt ngưỡng 51 ms nên CHƯA đạt.

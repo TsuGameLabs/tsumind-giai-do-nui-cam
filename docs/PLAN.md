@@ -70,7 +70,7 @@
 - [ ] 👤 Chủ dự án ký và đăng 1.0.2 (hai bản sửa: thả thẳng đứng, hộp kết quả)
 - [ ] Sau 1.0.1: mở hộp kết quả lúc hết ván có khung 62-85 ms (đo 02/01/2027, số ở `logs/STATE.md`; TESTING_QUALITY 8.1 đòi sửa khung chậm lặp lại ở cùng thao tác) (02/01/2027: còn 1/12 ván có một khung 56 ms, trước đó 10/11 ván; xem STATE)
 - [x] Gói chung 0.6.0: có bản mới giữa ván thì chờ hết ván mới khoá, tối đa 10 phút (ADR-0006 game-kit)
-- [ ] Dọn `app/build` và `app/.dart_tool` sau khi không cần dựng nữa
+- [x] Dọn `app/build` và `app/.dart_tool` sau khi không cần dựng nữa
 
 ## Quyết định đã tự chọn (chủ dự án ủy quyền 31/12/2026, có thể đảo lại)
 
