@@ -16,7 +16,8 @@
 - [ ] Khung chậm khi mở hộp kết quả (`docs/PLAN.md`): PR #26 giảm còn 1/12 ván có một khung 56 ms; chưa đạt hẳn ngưỡng 51 ms.
 - [x] **P7.9**: 1.0.2 (thả thẳng đứng, hộp kết quả) đã ký, lên trang game (game-kit PR #91) và bản kê 02/01/2027. Ký trên máy `lm`: máy `dell` không có tệp khoá ký; `ky-phat-hanh-apk.sh` báo "Chưa có khoá" thì đổi máy, KHÔNG chạy `tao-khoa-ky-apk.sh` (khoá mới làm máy đã cài không cập nhật được).
 
-- [ ] Thử cập nhật 1.0.2 lên 1.0.3 và giao diện công cụ mới trên điện thoại thật (khi điện thoại nối lại máy `dell`).
+- [x] Đã thử 1.0.3 trên máy thật (SM-M325FV) 02/01/2027: cập nhật thẳng 1.0.1 lên 1.0.3 trong game đạt, kỷ lục và Hoa còn nguyên; ba công cụ trừ đúng 21, 16, 11, 6; lần thứ tư bị chặn.
+- [ ] Cỡ chữ trên ba nút công cụ chưa đều (tên dài bị thu nhỏ hơn "Gậy Tre"); sửa ở bản kế, không phát hành riêng.
 - Dọn build: chưa dọn 0.2 GB ở `app/build`, công cụ giữ vì mới ghi chưa quá 120 phút (02/01/2027).
 
 ## Đang thực hiện
