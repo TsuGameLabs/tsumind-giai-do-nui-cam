@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm
+- Màn đầu có hai lối vào: đăng nhập bằng Google để giữ tiến độ khi đổi máy, hoặc chơi với tư cách khách.
+- Kỷ lục, Hoa Núi và bộ sưu tập sao lưu vào thư mục riêng của trò chơi trong Google Drive của người chơi, tự ghép khi chơi trên nhiều máy (ADR-0003).
+- Từ bản này, chơi với tư cách khách thì gỡ trò chơi là mất điểm. Điểm đang có trên máy là điểm của khách; cập nhật không làm mất.
+- Cài đặt có mục "Tài khoản và dữ liệu": sao lưu ngay, đăng xuất, xoá bản sao lưu (chọn xoá cả mã nhận kho), ngắt kết nối Google, xoá dữ liệu trên máy.
+
 ### Sửa
 
 - Thả vật đúng một chỗ không còn dựng thành cột đứng yên: vật lăn và trượt xuống như thật.

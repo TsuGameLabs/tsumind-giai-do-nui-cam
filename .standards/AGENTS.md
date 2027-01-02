@@ -66,10 +66,10 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Cài đặt bằng lệnh (winget, Scoop, APT/RPM, Homebrew) | [`docs/PACKAGING.md`](docs/PACKAGING.md) |
 | **Cài không bị chặn**: cửa hàng, ký mã, chống báo nhầm | [`docs/DISTRIBUTION_TRUST.md`](docs/DISTRIBUTION_TRUST.md) |
 | **Apple (iOS, iPadOS, macOS)**: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*` | [`docs/APPLE_CICD.md`](docs/APPLE_CICD.md) |
-| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì, không donate/ủng hộ/đồng hành** (ADR-0047), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
+| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì, không donate/ủng hộ/đồng hành** (ADR-0047), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây**; ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế (ADR-0069), sao lưu Google Drive (ADR-0070); website lớp học có tài khoản giáo viên (ADR-0071) | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)** - cổng phải hoạt động THẬT (bản kê có mục sản phẩm, HD-0211), **cập nhật một chạm**, **tự mở lại app sau cập nhật** (mục 2.7.2, HD-0214), làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
-| **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng (trừ ADR-0037) | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
+| **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng (trừ ADR-0037, ADR-0071) | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
 | **Dựng lại máy chính sau mất ổ** (khôi phục restic, đối chiếu GitHub, cứu nhánh, ADR-0042) | [`docs/MACHINE_REBUILD.md`](docs/MACHINE_REBUILD.md) |
 | **An toàn ổ đĩa, VHDX, WSL** (sản phẩm chạm phân vùng/Windows; agent không `wsl --shutdown`) | [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) |
 | **Đồng bộ giữa thiết bị** qua Wi-Fi nội bộ/Bluetooth/QR (TsuLink), không internet | [`docs/LOCAL_SYNC.md`](docs/LOCAL_SYNC.md) |
@@ -109,7 +109,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 
 - **Sản phẩm chỉ tiếng Việt + tốc độ là tiêu chí ưu tiên** (từ `v13.37.0`, [ADR-0021](docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md),
   chủ dự án 04/12/2026): mọi sản phẩm chỉ làm **tiếng Việt** (một tệp chuỗi `vi`, không dò ngôn ngữ hệ thống, không `hreflang`); bản đã phát
-  hành có vi/en gỡ EN ở lần phát hành kế (fork giữ bản dịch upstream). Có người dùng ổn định (ADR-0021 mục 3.3) thì agent gợi ý Phase
+  hành có vi/en gỡ EN ở lần phát hành kế (fork giữ bản dịch upstream; bản quốc tế của trò chơi theo ADR-0069). Có người dùng ổn định (ADR-0021 mục 3.3) thì agent gợi ý Phase
   `⏰ Thêm ngôn ngữ`. Tiêu chí chọn phương án: bảo mật > đúng đắn > **tốc độ xây dựng** > ...; tốc độ chỉ cắt lãng phí, không bỏ cổng
   bảo mật/test/nghiệm thu. Chi tiết: `docs/PRODUCT_POLICY.md` mục 1, `docs/AGENT_PROTOCOL.md` mục 6.5.
 
@@ -139,8 +139,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   không đồng bộ hai chiều; một lượt mỗi ngày trong khung 21 giờ. Chỉ phiên điều phối repo này nhắc, tối đa một lần mỗi ngày, từ 21 giờ: `scripts/trang-thai-sao-luu.sh --ngan` mã khác 0
   ⇒ báo chủ dự án bật LM, cắm sạc, nối cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
 
-- **Nhắc hạn token chỉ ở phiên điều phối** (chủ dự án 24/12/2026, từ `v13.140.0`, HD-0257): từ 3 ngày trước hạn, mỗi ngày một lần. Phiên khác `MUST NOT` nhắc xoay hay gia hạn
-  khoá, kể cả ở phần tổng kết; nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì vẫn báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
+- **Nhắc hạn token ở mọi phiên** (chủ dự án 02/01/2027, từ `v13.200.0`, thay HD-0257): tạo hay thay token thì đặt hạn và ghi sổ `so-han.py`; từ 3 ngày trước hạn nhắc chủ dự án, mỗi ngày một lần
+  trên mỗi máy. Nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
 
 - **Cần chủ dự án duyệt hay thao tác ⇒ gửi liên kết** (từ `v13.160.0`, chủ dự án 25/12/2026): mỗi lần cần chủ dự án duyệt, chấp nhận, cấp quyền hay bấm một bước, agent `MUST` gửi ngay
   liên kết mở thẳng tới chỗ bấm, kèm tài khoản đăng nhập và tên nút. Địa chỉ phải kiểm trước, không đoán, không chứa bí mật. Không có trang thì gửi lệnh để chép. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.8.
@@ -187,6 +187,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Trao đổi với phiên ở máy khác bằng `tsu-kenh`** (từ `v13.168.0`, [ADR-0059](docs/adr/0059-kenh-phieu-chung-cho-moi-may.md)): đầu phiên chạy `tsu-kenh xem`; phiếu không mang uỷ quyền. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.7.
 - **Mỗi repo một lúc chỉ một máy có phiên ghi** (từ `v13.150.0`, [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md), chủ dự án 25/12/2026): trước khi sửa tệp
   đầu tiên xem dòng `[ADR-0055]` của hook hoặc chạy `python3 ~/.claude/hooks/kiem-mot-may.py`; báo `DỪNG` thì xử lý xong mới sửa. Máy khác chỉ đọc hoặc gửi phiếu.
+  Repo đã bật bảng điều phối thì nhiều máy cùng ghi được: nhận vùng bằng `tsu-phoi nhan` trước khi sửa, mỗi PR thêm một mẩu `changes/<nhánh>.md` thay vì
+  sửa số phiên bản, cầm thẻ bằng `tsu-phoi giu` trước khi gộp ([ADR-0066](docs/adr/0066-nhieu-may-cung-mot-repo.md), [ADR-0067](docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md), `AGENT_PROTOCOL.md` mục 7.6).
 
 Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
 
@@ -240,6 +242,8 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
   `tsudev-files` (nay `tsufiles`) `MUST NOT` được tạo, fork hay đổi tên lại thành, ở cả
   `tsumind-org` lẫn `tsudev-tsudev` - updater, Scoop/winget và link Release cũ chỉ còn chạy
   nhờ chuyển hướng của các tên này.
+  Áp cả cho `TsuTmyLINK/tsutmylink` và `TsuTmyLINK/tmylink` (nay `tsumind-org/tmylink`, từ 01/01/2027): `MUST NOT` tạo, fork hay đổi tên lại thành.
+  Org `TsuTmyLINK` để trống, `MUST NOT` xoá.
   **Cấp tài khoản** (từ `v10.8.0`, D-19): tên `tsudev-tsudev` (nay là tài khoản giữ tên; tài khoản làm việc của chủ dự án là
   `tsumind-dev`, trước 23/12/2026 là `tsumind-tsudev`) và mọi tên tài khoản/org đã đổi đi cũng bất khả xâm phạm - `MUST NOT` đổi tên, xoá hay tạo repo trùng tên cũ
   trong tài khoản giữ tên. `CODEOWNERS`/ruleset/updater chỉ dùng team/org, không tên người (`GIT_WORKFLOW.md` mục 7).
@@ -343,8 +347,10 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 - **Màu và giao diện website được trùng** (từ `v13.143.0`, [ADR-0051](docs/adr/0051-giao-dien-website-dung-chung.md), chủ dự án 24/12/2026): website dùng chung
   giao diện `tokens/web-default.json`, muốn khác thì khai riêng; logo và tên sản phẩm vẫn phải đúng. Sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
   `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
-- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v13.77.0`): tối giản, nút chính gradient cùng tông, bóng mềm, kính mờ chỉ ở
-  thanh đầu, menu, hộp thoại; giữa hai app chỉ khác màu chính, logo, nội dung. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
+- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v14.2.0`, [ADR-0074](docs/adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án 02/01/2027): **phẳng
+  hoàn toàn**, nền và nút một màu, không bóng, không kính mờ, không gradient; màn đầu có một câu trạng thái và một nút chính; bộ cài Windows cùng kiểu, tối đa 3 lần bấm. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
+- **Lỗi giao diện web: kiểm trên trình duyệt thật** (từ `v14.1.0`, chủ dự án 02/01/2027): `MUST` tái hiện và nghiệm thu bằng trình duyệt mặc định của máy với card đồ hoạ thật,
+  không kết luận từ headless hay trình duyệt của công cụ test. Chi tiết: [`docs/TESTING_QUALITY.md`](docs/TESTING_QUALITY.md) mục 6.3.
 - Mọi vùng hiển thị danh sách bản ghi phải có bộ chọn số bản ghi đúng vị trí và
   đúng các mốc `10/20/50/100/200`, mặc định `10`. Chi tiết:
   [`docs/DATA_TABLE.md`](docs/DATA_TABLE.md).
@@ -354,8 +360,13 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   [ADR-0044](docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ TsuTmyLINK, tài khoản do đơn vị cấp) (khuôn
   [ADR-0035](docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) hiện không ai dùng). Riêng TsuTmyLINK được tải danh bạ công khai có chữ ký, sửa từ
   trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)); La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký
-  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
+  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Trò chơi có tên ở mục 4 [ADR-0070](docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu
+  ván chơi vào Drive của chính người chơi. Website lớp học TsuClass có tài khoản giáo viên do trường hoặc quản trị hệ thống cấp ([ADR-0071](docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
+- **Trò chơi: đăng nhập Google và chế độ khách** ([ADR-0072](docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), chủ dự án
+  02/01/2027): mọi trò chơi `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách" (bản web và bản chưa chắc chính sách Gia đình chỉ có khách). Khách chỉ lưu điểm trên máy, không xếp hạng,
+  không đồng bộ, gỡ trò chơi là mất. Xếp hạng trên hệ thống chỉ mở sau Phase TC1. Trước khi làm:
+  thêm dòng của trò chơi vào bảng mục 4 ADR-0070 và phát hành bộ quy ước, thiếu dòng thì cổng trượt.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux và iOS song song.
@@ -363,10 +374,12 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
   ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Ngoại lệ duy nhất về quảng cáo: bản quốc tế của trò chơi có tên
+  ở mục 4 [ADR-0069](docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), chỉ quảng cáo có thưởng, không mở ở Việt Nam. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - **Không donate, ủng hộ, đồng hành; không GitHub** (từ `v13.128.0`, [ADR-0047](docs/adr/0047-khong-nhan-tien-ung-ho.md), chủ dự án 23/12/2026): website, app, cửa hàng, README `MUST NOT` có nút,
   liên kết, chữ hay cấu hình kêu gọi góp tiền; website và app cũng không có liên kết hay chữ giới thiệu GitHub. Cổng 5s `check-ung-ho.py`, 5n `check-lien-ket-github.py`.
+- **Không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí"** trên website, app, cửa hàng, README của sản phẩm (từ `v13.200.0`, chủ dự án 02/01/2027): cổng 5t `check-ba-cum.py`. Chi tiết: `docs/PRODUCT_POLICY.md` mục 3.7.
 - Mọi sản phẩm phải đủ bộ logo/favicon/icon và siêu dữ liệu nối về `tsumind.com`.
   Chi tiết: [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) mục 12 và
   [`docs/ECOSYSTEM_IDENTITY.md`](docs/ECOSYSTEM_IDENTITY.md).

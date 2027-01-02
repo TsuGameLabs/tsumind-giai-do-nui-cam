@@ -1,8 +1,14 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.63.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.68.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.68.0** (01/01/2027, bộ quy ước v13.199.0, phiếu kênh #64): mục 7.9 mới - mỗi repo một máy giao việc, mẫu phiếu giao việc, ba mốc trả lời; mục 7.7 - phiên thi công cũng nghe kênh; mục 6.8 - liên kết duyệt PR (phiếu kênh #70).
+> **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
+> **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
+> **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
 >
 > **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
 > **v2.62.0** (29/12/2026, bộ quy ước v13.181.0, HD-0314): mục 4.1 - chọn mô hình hai chiều, uỷ quyền tự gọi subagent, mọi máy mặc định `opusplan`.
@@ -152,11 +158,14 @@
 
 | File | Vai trò | Ai ghi |
 | --- | --- | --- |
-| `logs/STATE.md` | Hàng đợi việc, việc đang làm, việc đã xong, quyết định quan trọng | Mọi phiên, đầu và cuối |
+| `logs/STATE.md` | Bảng lưu ý, hàng đợi việc, quyết định quan trọng | Mọi phiên, đầu và cuối; repo nhiều máy: chỉ nhánh cầm thẻ gộp |
+| `logs/state/<nhãn máy>.md` | Repo nhiều máy: việc đang làm, việc đã xong, bước tiếp của riêng máy đó, mục mới ở đầu | Chỉ máy đó |
 | `logs/LOCKS.md` | File nào đang bị ai khóa | Người/agent trước khi sửa file |
 | `logs/handover/` | Phiếu bàn giao giữa các phiên | Phiên sắp kết thúc |
 
-Cả ba `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
+Ở repo nhiều máy, mọi chỗ trong bộ quy ước bảo "ghi `STATE.md`" (mỗi mốc, mỗi Phase, khi đóng phiên) hiểu là ghi `logs/state/<nhãn máy>.md` khi chưa cầm thẻ gộp.
+
+Tất cả `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
 file tạm.
 
 ## 2. Mở phiên
@@ -767,14 +776,16 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    tên trang ("vào Settings của repo"), và `MUST NOT` đợi chủ dự án hỏi mới gửi.
 2. **Đủ bốn thứ** cho mỗi việc: liên kết, tài khoản cần đăng nhập, nút cần bấm theo đúng chữ trên trang, và việc agent làm tiếp sau đó.
 3. **Kiểm trước khi gửi**: lấy địa chỉ từ công cụ hoặc API, không đoán; việc còn đang chờ (lượt chạy `waiting`, PR còn mở). Mỗi lần nhắc lại thì kiểm lại và gửi lại liên kết.
-4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
+   PR cần chủ dự án duyệt: gửi tab tệp thay đổi (`.../pull/<số>/files`) khi CI đã xanh, không xung đột. Gửi rồi thì không đẩy thêm commit, vì repo có thể huỷ lượt duyệt khi có commit mới;
+   buộc phải đẩy thì gửi lại liên kết và nói rõ cần duyệt lại.
+4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu, tách việc bấm được ngay với việc còn chờ. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
 5. **Không có trang để mở** (lệnh trong terminal, thao tác trên máy khác) thì gửi lệnh đầy đủ để chép, dạng `! <lệnh>` khi chạy được trong phiên. Trang không có địa chỉ riêng
    thì gửi trang gần nhất kèm các bước bấm.
 6. **An toàn**: chỉ dùng địa chỉ `https` chính thức của nền tảng, không rút gọn. `MUST NOT` gửi liên kết chứa token, mã đăng nhập, chữ ký tạm hay IP. `MUST NOT` tự mở trang duyệt
    trên trình duyệt, và gửi liên kết không thay cho việc chờ chủ dự án bấm.
 7. Dòng `[OWNER]` hoặc 👤 trong STATE, PLAN, phiếu cũng ghi kèm liên kết khi có. Repo Public thì chỉ ghi liên kết không lộ thông tin riêng.
 
-Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
+Mẫu: "Duyệt triển khai Sound dB: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
 
 ### 6.9. Không chủ động gửi hồ sơ cho cơ quan nhà nước (MUST - ADR-0062, chủ dự án 25/12/2026)
 
@@ -897,24 +908,57 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
    chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
-### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
+### 7.5. Xoay token và nhắc hạn (MUST - chủ dự án 02/01/2027; thay HD-0247, HD-0257)
 
-1. **Nơi và lúc nhắc**: chỉ phiên điều phối `tsumind-standards`, khi token còn từ 3 ngày trở xuống, mỗi ngày MỘT lần tính chung mọi phiên. Hook `nhac-han.py` đọc sổ hạn và tự chèn lời nhắc
-   ở lượt nhắn đầu tiên trong ngày (giờ Việt Nam). Quá hạn mà chưa thay thì vẫn nhắc mỗi ngày một lần tới khi sửa sổ.
-2. Agent báo chủ dự án ngay trong câu trả lời đó, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay, tài liệu hướng dẫn. Không lặp ở lượt sau hay ở phần tổng kết.
-3. Phiên khác `MUST NOT` nhắc, hỏi hay liệt kê việc xoay hoặc gia hạn khoá, kể cả trong STATE, phiếu, mô tả PR. Ngày hết hạn chỉ ghi ở sổ hạn; token không có hạn thì không nhắc.
-4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của nguy cơ lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
-   Phiếu `XK` còn MỞ thì mọi phiên của repo đó vẫn nhắc theo mục 12.3 điểm 2, không bị điểm 3 cấm.
-5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
-6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+1. **Áp dụng cho mọi lập trình viên và agent, mọi repo, suốt quá trình xây dựng và phát triển sản phẩm.** Không còn giới hạn ở phiên điều phối.
+2. **Tạo hoặc thay token**: đặt hạn khi nền tảng cho đặt (không để token vĩnh viễn), ghi ngay vào sổ hạn bằng `so-han.py them` (tên trên dashboard, trang quản lý, nơi thay).
+   Nền tảng không đặt được hạn thì vẫn ghi vào sổ một hạn xoay nhân tạo theo `docs/API_ACCESS.md`, không ghi `khong-han` (sổ không nhắc dòng đó). Không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+3. **Kiểm hạn**: đầu phiên và trước việc cần token, xem sổ hạn (`so-han.py kiem`). Dùng token chưa có trong sổ thì bổ sung dòng sổ.
+4. **Nhắc trước ba ngày**: token còn từ 3 ngày trở xuống hoặc đã quá hạn thì agent `MUST` nhắc chủ dự án, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay,
+   tài liệu hướng dẫn. Mỗi ngày một lần trên mỗi máy (hook `nhac-han.py` tự chèn ở lượt nhắn đầu tiên trong ngày), không lặp ở lượt sau; vẫn nhắc hằng ngày tới khi đã thay và sửa sổ.
+5. **Xoay**: token agent tự quản thì tự xoay trước hạn (mục 6.7), kiểm nơi dùng rồi mới thu hồi token cũ. Token chỉ chủ dự án tạo được thì dẫn từng bước (mục 6.8).
+6. **Token không nhận ra hoặc lâu không dùng**: vô hiệu hoá trước (bật lại được), theo dõi ít nhất 14 ngày rồi mới xoá; nền tảng không có nút tạm tắt thì hỏi chủ dự án trước khi thu hồi.
+7. **Vẫn báo NGAY, không đợi lịch nhắc**: dấu hiệu lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), lỗi 401/403 hay thiếu quyền đang chặn việc. Phiếu `XK` còn mở thì nhắc theo mục 12.3 điểm 2.
 
-### 7.6. Mỗi repo một máy có phiên ghi (MUST - chủ dự án 25/12/2026, ADR-0055, HD-0263)
+### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
+
+**Repo đã bật bảng điều phối** (`tsu-phoi xem` in `Bảng điều phối: ĐÃ BẬT`, kể cả khi chưa ai giữ vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
+
+| Bước | Lệnh |
+| --- | --- |
+| Một lần cho mỗi bản clone | `tsu-phoi cai` |
+| Mở phiên | `tsu-kenh xem`, `tsu-phoi xem`, `kiem-mot-may.py` |
+| Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/kho/**" --viec "..."` |
+| Cần ADR mới | `tsu-phoi so-adr` |
+| Trước khi đẩy | `tsu-phoi kiem` (hook `pre-push` cũng chạy) |
+| Ghi thay đổi | `thay-doi.py moi --muc patch\|minor\|major "..."` (`VERSIONING.md` mục 1.1, 2.8); tiến độ ghi vào `logs/state/<nhãn máy>.md` |
+| Sắp gộp | PR đã rà xong: `tsu-phoi giu --cho 30`, merge `origin/main`, chạy lại test, đẩy, chờ CI xanh |
+| Gộp | `duyet-pr.py ... --gop`, rồi `tsu-phoi tra` |
+| Phát hành | PR riêng của nhánh cầm thẻ: gom mẩu, nâng `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`, cập nhật `STATE.md`; gộp, gắn thẻ, rồi `tsu-phoi tra` |
+
+- Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
+- Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
+- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có đủ hai dòng `Machine: <máy cũ>` và `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng, giữ nguyên `logs/state/<máy cũ>.md`; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `logs/state/<nhãn máy>.md`, chưa ghi `STATE.md`.
+- `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
+
+**Điều kiện mở một repo cho nhiều máy** (ADR-0067, đủ cả năm mới bật bảng):
+
+1. Ruleset của `main` có ít nhất một check bắt buộc, kèm "phải cập nhật với `main`" (`GIT_WORKFLOW.md` mục 4.5).
+2. CI của PR chạy `tsu-phoi kiem --nhanh`, và chạy hết test của phần mã mà hai máy cùng dựa vào.
+3. PR thường không sửa số phiên bản hay CHANGELOG, chỉ thêm mẩu trong `changes/`.
+4. Việc chia theo phần ít chạm nhau, ghi trong `docs/PLAN.md`. Hợp đồng giữa các phần (API, khuôn dữ liệu, tên sự kiện) gộp trước, rồi mỗi máy mới làm phần của mình.
+5. Tệp không gộp được (ảnh, âm thanh, màn chơi, scene, migration, tệp khoá phụ thuộc) nhận đích danh từng tệp.
+
+Số máy gợi ý: repo nhỏ một máy; trò chơi hai (lối chơi, hình và âm thanh); sản phẩm hai đến ba (lõi, giao diện, website). Thêm máy chỉ nhanh hơn khi có thêm phần việc tách rời:
+phần hay chạm nhau thì giao một máy.
+
+**Repo chưa bật bảng** (`tsu-phoi xem` in `CHƯA BẬT`): một máy ghi, theo năm điểm sau.
 
 1. Một repo, tại một thời điểm, chỉ một máy có phiên ghi. Nhiều phiên trên cùng máy vẫn theo mục 3 và đầu mục 7.
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
 3. Bắt đầu việc: commit dòng khoá trong `logs/LOCKS.md`, đẩy nhánh `<máy>/...` và mở PR nháp ngay để máy khác thấy.
 4. Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
-5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
+5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp|asus>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
 
 ### 7.7. Trao đổi giữa các máy bằng `tsu-kenh` (MUST - chủ dự án 27/12/2026, ADR-0059)
 
@@ -927,13 +971,50 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 | Gửi | `tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." --tep <tệp>` |
 | Trả lời, xong thì đóng | `tsu-kenh tra-loi <số> --tep <tệp> [--dong]` |
 | Nghe trong lúc làm việc | `tsu-kenh nghe`, chạy nền; có phiếu thì lệnh thoát và phiên được gọi dậy, đọc xong chạy lại |
+| Gửi hoặc trả lời rồi chờ xem bên kia đã nhận chưa | thêm `--cho 45` vào `gui` hoặc `tra-loi` |
 | Tìm phiếu nằm trên nhánh chưa có PR | `tsu-kenh mo-coi` |
 
 1. Đầu phiên: xem phiếu chưa đọc trước khi nhận việc mới. Phiên điều phối `SHOULD` để `tsu-kenh nghe` chạy nền suốt phiên và chạy `tsu-kenh mo-coi` mỗi ngày một lần.
+   Phiên thi công ở repo có nhiều máy cùng làm cũng `SHOULD` nghe nền trong lúc làm.
 2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
-4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
+4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác. Công cụ chỉ xét phiếu cùng repo với phiếu đang gửi hoặc trả lời, nên phiên của repo khác trên cùng máy không bị chặn lây.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
+6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
+   `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
+   Không gửi lại phiếu. Vài phút sau phiếu vẫn không có nhãn `nhan:` hay `doc:` của máy kia thì mới báo chủ dự án mở phiên ở máy đó.
+
+### 7.8. Tên và vai của phiên (MUST - ADR-0065, phiếu kênh #51)
+
+Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi đứng trong repo:
+
+| Việc | Lệnh |
+| --- | --- |
+| Mở phiên mới | `t=$(ten-phien dieu-phoi) && claude -n "$t"`, ra `Điều phối TsuMIND DELL` |
+| Phiên đang mở | `ten-phien thi-cong`, rồi chủ dự án gõ `/rename <tên vừa in>` |
+
+1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
+   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` làm cả phần việc đó. Có thì báo cho phiên đó.
+2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
+3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
+4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Giữ nguyên hai trường hợp: zone của khách (ADR-0003) và token con tạo từ token gốc (ADR-0031). Phiếu vẫn ghi repo và nhãn máy.
+
+### 7.9. Giao việc giữa các máy (MUST - phiếu kênh #64)
+
+Mỗi phiên chỉ thấy lời chủ dự án nói với chính nó, nên hai máy có thể cùng tưởng mình là nơi giao việc. Vì vậy repo có nhiều máy cùng làm `MUST` có đúng một máy giao việc.
+Mục này chỉ áp cho repo đã bật bảng điều phối (mục 7.6) và `xanuicam/ubnd`. Repo chưa bật thì theo ADR-0055: `MUST NOT` chạy `tsu-phoi nhan` chỉ vì có phiếu giao, vì nhận vùng là bật bảng.
+
+1. **Nơi giao** do chủ dự án chỉ định, ghi trong khối `LUU-Y` đầu `logs/STATE.md`: ``- Máy giao việc: `<dell|lm|vp|asus>` ``. Khối đã đủ 6 dòng thì ghi nối vào dòng `Máy ghi:`.
+   Phiên được chỉ định tự ghi, lần đầu cũng như khi đổi, bằng PR cầm thẻ gộp (`STATE.md` chỉ sửa khi cầm thẻ). Máy khác đọc bản ở `origin/main`. Chưa có dòng này thì chưa máy nào được giao việc cho máy khác, chỉ gửi đề xuất.
+2. Chỉ phiên `Điều phối` ở máy đó chia việc cho máy khác. Máy khác muốn chia lại thì gửi đề xuất cho nơi giao. Việc gộp và phát hành vẫn theo thẻ gộp (mục 7.6), không phụ thuộc nơi giao.
+3. Chủ dự án bảo một máy khác chia việc: phiên đó báo nơi giao cũ (không cần chờ trả lời), đổi dòng ở điểm 1 và chờ gộp xong, rồi mới gửi phiếu giao.
+4. **Phiếu giao** dùng mẫu [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md), một phiếu một máy. Nơi giao chạy `tsu-phoi xem` trước để vùng giao không chồng vùng đang có người giữ.
+5. **Máy nhận trả lời ba mốc trên chính phiếu đó**: đã nhận (sau khi nhận được vùng); bị kẹt (ở đâu, cần ai); đã xong (số PR, SHA).
+6. Phiếu chia việc đến từ máy không phải nơi giao: chưa nhận, chưa sửa, gửi phiếu hỏi nơi giao. Nhãn `Từ máy` do phiếu tự khai: đối chiếu để tránh nhầm, không phải để xác thực.
+7. Phiếu giao chỉ phân công trong phạm vi uỷ quyền repo đã có, không thêm quyền. Việc ở mục "Phải hỏi trước", hay việc mục 6.5 dành cho chủ dự án, vẫn hỏi chủ dự án.
+8. Mở phiên ở máy nhận: `ten-phien thi-cong <mã việc> --mo <số phiếu>` in sẵn lời mở phiên để chủ dự án dán vào.
+
+`xanuicam/ubnd` không có `logs/STATE.md`: dòng `Máy giao việc:` ghi ở đầu `AGENTS.md` của repo đó, qua PR theo quy tắc gộp của repo. Repo này dùng bảng `./agents.sh dp` thay cho `tsu-phoi`; các điểm còn lại như trên.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 

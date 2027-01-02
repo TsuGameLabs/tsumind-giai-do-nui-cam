@@ -1,0 +1,20 @@
+name: dang_nhap_google
+description: "Đăng nhập Google và bản sao lưu ở vùng riêng của app trong Google Drive (ADR-0070 của bộ quy ước)."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.3
+  flutter: 3.50.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_sign_in: 7.2.0
+  tsumind_game_kit:
+    path: ../tsumind_game_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

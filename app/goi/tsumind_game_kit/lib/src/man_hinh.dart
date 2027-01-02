@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'cai_dat.dart';
 import 'chu_de.dart';
 import 'nen_tang.dart';
+import 'tai_khoan/man_tai_khoan.dart';
 import 'ung_dung.dart';
 
 /// Màn mở đầu: logo, tên, mô tả ngắn, nút chính lớn + các nút phụ. [nutChinh] thường là "Chơi tiếp" hoặc "Chơi".
@@ -275,6 +276,7 @@ class ManCaiDat extends StatelessWidget {
                 onSelectionChanged: (s) => cd.cheDoSang = s.first,
               ),
             ),
+            if (dv.phien case final p?) MucTaiKhoan(phien: p),
             if (khiXoaTienDo != null) ...[
               const SizedBox(height: 16),
               const Divider(),
@@ -305,7 +307,8 @@ class ManGioiThieu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = DichVuGame.cua(context).thongTin;
+    final dv = DichVuGame.cua(context);
+    final t = dv.thongTin;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Giới thiệu')),
@@ -328,7 +331,7 @@ class ManGioiThieu extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
-            'Không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
+            '${dv.phien == null ? 'Tiến độ và kỷ lục chỉ lưu trên máy của bạn' : cauRiengTuSaoLuu}; '
             '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),

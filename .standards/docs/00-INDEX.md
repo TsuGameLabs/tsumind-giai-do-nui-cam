@@ -59,7 +59,7 @@
 - [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md) - **agent trên cloud có ranh giới - phần cloud TẠM DỪNG từ 18/12/2026, sao lưu vẫn hiệu lực** (chỉ sửa mã + mở PR, GitHub App theo
   repo, không bí mật) và **sao lưu máy agent 3-2-1** (`AGENT_PROTOCOL.md` 7.3, `SECURITY_BASELINE.md` 12.11-12.12; 10/12/2026, `v13.80.0`).
 - [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm**; một chuẩn
-  giao diện cho mọi app (kính nhẹ, nút gradient dịu): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
+  giao diện cho mọi app (kiểu kính nhẹ, nút gradient đã bị ADR-0074 thay): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
 - [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
   (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
   email tác giả (XD-0049, `v13.82.0`).
@@ -88,13 +88,24 @@
 - [ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md) - **lọc IP nguồn cho token dùng trên máy**, danh sách IP chỉ nằm trong kho
 - [ADR-0054](adr/0054-duong-mang-website-chinh-hub-web.md) - **website chính khai đường mạng loại `hub-web`**, chủ dự án duyệt từng máy chủ
 - [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md) - **mỗi repo một lúc chỉ một máy có phiên ghi**, kiểm bản cũ bằng `kiem-mot-may.py` trước khi sửa
-- [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **chặn dùng khi app bị can thiệp**: ĐỀ XUẤT, chờ chủ dự án chọn phương án
+- [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **app dừng khi đang bị can thiệp** (trình gỡ lỗi, Frida); máy root, Xposed chỉ cảnh báo; chờ mô-đun chung
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
 - [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
 - [ADR-0060](adr/0060-kho-khoa-ma-hoa-tren-onedrive.md) - **kho khoá ký, token, cấu hình mã hoá trên OneDrive**, agent tự cất và tự dùng qua `tsu-kho`, `v13.174.0`
 - [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md) - **không chủ động gửi hồ sơ cho cơ quan nhà nước**; nội dung, bản quyền thuộc TsuMIND (repo UBND: UBND xã Núi Cấm), `v13.177.0`
 - [ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md) - **một bộ tên GitHub Environment** (`release` để ký, `production` để triển khai), tách job dựng khỏi job ký, `v13.178.0`
 - [ADR-0064](adr/0064-may-chay-ci-du-phong.md) - **máy chạy CI dự phòng** cho repo Private khi hết phút GitHub Actions; quyền agent tự khắc phục khi vướng giới hạn và điều không được làm, `v13.179.0`
+- [ADR-0065](adr/0065-ten-va-vai-cua-phien.md) - **tên và vai của phiên** khi nhiều máy cùng hoạt động: `<Vai> <Dự án> <MÁY>`, lệnh `ten-phien`, mỗi repo một phiên điều phối, `v13.194.0`
+- [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md) - **nhiều máy cùng làm một repo**: nhận vùng tệp, thẻ gộp, cấp số ADR bằng `tsu-phoi`, `v13.195.0`
+- [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md) - **mỗi PR một mẩu thay đổi**, số phiên bản chỉ sinh lúc phát hành, nhật ký trạng thái theo từng máy, điều kiện mở repo cho nhiều máy, `v13.196.0`
+- [ADR-0068](adr/0068-tmux-bat-buoc.md) - **bắt buộc tmux trên máy chạy agent**, phiên điều phối và phiên chạy dài mở trong tmux, `v13.198.0`; giao diện terminal giống nhau trên mọi máy, `v13.200.0`
+- [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) - **ngoại lệ "quảng cáo có thưởng"**: chỉ bản quốc tế của trò chơi có tên, gói app riêng, không mở ở Việt Nam; khối `rewarded_ads`, `v13.199.0`
+- [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) - **ngoại lệ "sao lưu ván chơi vào Google Drive của người chơi"**: đăng nhập Google tuỳ chọn, chưa có Facebook; khối `game_cloud_save`, `v13.199.0`
+- [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) - ngoại lệ cho website lớp học TsuClass có tài khoản giáo viên và máy chủ giữ tên, điểm học sinh
+- [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) - mọi trò chơi có đăng nhập Google và chế độ khách (chỉ lưu trên máy); xếp hạng trên hệ thống chờ Phase TC1
+- [ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md) - **khoá khôi phục ở ngăn riêng trên Bitwarden**, agent tự lấy khi khôi phục hoặc diễn tập, có nhật ký; OneDrive giữ bản mã hoá
+- [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md) - **phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn**; chuẩn màn đầu tiên và chuẩn bộ cài tối đa 3 lần bấm
+  ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, [`PACKAGING.md`](PACKAGING.md) mục 3.3; 02/01/2027, `v14.2.0`)
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
@@ -214,6 +225,7 @@
 | [`templates/MO_NGOAI_APP.md`](templates/MO_NGOAI_APP.md) | Modal xác nhận mở ra ngoài app, danh sách trắng URL, ca test (ADR-0030) | Mẫu |
 | [`templates/HANDOVER.md`](templates/HANDOVER.md) | Mẫu phiếu bàn giao | Mẫu |
 | [`templates/PHAT-TRIEN.md`](templates/PHAT-TRIEN.md) | Mẫu `docs/vi/PHAT-TRIEN.md`: target x64, vòng Debug x64, chạy tay ARM64 (`TESTING_QUALITY.md` 9) | Mẫu |
+| [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md) | Mẫu phiếu giao việc giữa các máy (`AGENT_PROTOCOL.md` 7.9) | Mẫu |
 | [`templates/PHIEU_TRAO_DOI.md`](templates/PHIEU_TRAO_DOI.md) | Mẫu phiếu trao đổi liên dự án `KN`/`XD`/`HD`/`LO` (`AGENT_PROTOCOL.md` 7.2) | Mẫu |
 | [`templates/PHIEU_WEBSITE_CHINH.md`](templates/PHIEU_WEBSITE_CHINH.md) | Mẫu phiếu `WEB` gửi website chính `tsumind.com` | Mẫu |
 | [`templates/ADR.md`](templates/ADR.md) | Mẫu ghi quyết định kiến trúc | Mẫu |

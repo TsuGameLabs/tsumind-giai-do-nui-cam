@@ -1,9 +1,16 @@
-# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.1.0)
+# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.4.0)
 
 > **⚠️ LỊCH SỬ với người dùng sản phẩm từ 02/12/2026 (bộ quy ước v12.0.0, [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md))**: sản
 > phẩm TsuMIND **không có** tài khoản/đăng nhập cho người dùng. KHÔNG áp tài liệu này cho mã mới của sản phẩm; chỉ dùng để gỡ đúng chỗ ở
 > sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`). Mọi chỗ nhắc Pro, quyền lợi, huy hiệu
 > bên dưới cũng đã bỏ theo [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026).
+>
+> **v5.4.0** (02/01/2027, bộ quy ước v14.0.0): **mọi trò chơi** `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách" (ngoại lệ ở mục 2.1 của ADR), không đi qua `id.tsumind.com`; làm theo [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), không theo tài liệu này.
+>
+> **v5.3.0** (02/01/2027, bộ quy ước v13.200.0): website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) có tài khoản giáo viên riêng, không đi qua `id.tsumind.com`; làm theo ADR, không theo tài liệu này.
+>
+> **v5.2.0** (01/01/2027, bộ quy ước v13.199.0): trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu ván chơi vào Drive của chính người chơi. Việc đó
+> không tạo tài khoản TsuMIND, không đi qua `id.tsumind.com`, nên tài liệu này không áp cho nó; làm theo ADR.
 
 > Đăng nhập, đăng ký, liên kết nhà cung cấp, trạng thái tài khoản, và cơ chế
 > **Xác minh tài khoản**. Đây là chuẩn bắt buộc, không phải gợi ý.
@@ -106,7 +113,7 @@ sinh thái là **một**, ở `tsumind.com` (mục 2).
 > (vd. `ubnd`, `quansu-xanuicam`) giữ danh tính riêng và `MUST NOT` gửi tài khoản sang `tsumind.com`.
 > Ngoại lệ thứ nhất (v13.101.0, chủ dự án 16/12/2026): trang quản trị có tên ở mục 4
 > [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) có đăng nhập riêng cho quản trị viên, sau Cloudflare Access.
-> Ngoại lệ thứ hai (v13.123.0): app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) dùng tài khoản do tổ chức cấp, theo điều kiện của ADR đó.
+> Ngoại lệ thứ hai (v13.123.0): app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) dùng tài khoản do tổ chức cấp, theo điều kiện của ADR đó. Ngoại lệ thứ ba (v13.200.0): website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md).
 > Mục này thắng mọi câu chữ cũ hơn trong bộ quy ước.
 
 **Cổng** là nơi DUY NHẤT có: đăng nhập, đăng ký, mật khẩu, 2FA, passkey, QR (nhập mã khớp), khôi phục, đổi mật khẩu/
@@ -181,7 +188,7 @@ Ngoài ba lối vào bắt buộc, màn đăng nhập của cổng có thêm, d�
 | **Quét để đăng nhập** (QR) | `MUST` khi IdP bật API chéo thiết bị | Chuẩn riêng [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) |
 
 Danh sách lối vào `MUST` lấy từ IdP (như nút Apple, mục 3.2); RP `MUST NOT` gõ cứng. Mục này chính là đề xuất được
-duyệt (chủ dự án, 24/11/2026) cho câu "`MUST NOT` thêm nhà cung cấp khác" ở trên; Facebook, X, Zalo vẫn bị cấm.
+duyệt (chủ dự án, 24/11/2026) cho câu "`MUST NOT` thêm nhà cung cấp khác" ở trên; Facebook, X, Zalo vẫn bị cấm, ở trò chơi cũng vậy (ADR-0070 mục 2.5).
 
 ### 3.1. Phạm vi quyền xin của nhà cung cấp liên kết
 
@@ -703,6 +710,8 @@ sự cố gắn tài khoản, để máy chủ đánh giá trạng thái tài kh
 tự tìm tới** (Cài đặt › Tài khoản, `https://tsumind.com/privacy#dang-nhap`), không bằng lời nhắc tự hiện.
 
 #### 14.4.1. Cấm (`MUST NOT`)
+
+Ngoại lệ: màn hình chọn lối vào của trò chơi ở lần mở đầu ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.1).
 
 Sản phẩm `MUST NOT` tự hiển thị, vào bất kỳ thời điểm nào (lần mở đầu, khi có mạng trở lại, sau tác vụ lõi, theo hẹn
 giờ, khi hết phiên ngoại tuyến 7 ngày), bất kỳ bề mặt nào mời/nhắc đăng nhập hay liên kết tài khoản nhà cung cấp:

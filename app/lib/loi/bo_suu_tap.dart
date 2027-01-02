@@ -18,7 +18,18 @@ const List<String> gioiThieuCap = [
 ];
 
 class BoSuuTap {
-  BoSuuTap(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: 'hop-nhat-hinh-tron.suu-tap', phienBan: 1) {
+  static const kho = KhoTienDo(tienTo: 'hop-nhat-hinh-tron.suu-tap', phienBan: 1, ghep: ghep);
+
+  static Map<String, Object?> ghep(Map<String, Object?> a, Map<String, Object?> b) {
+    int cap(Map<String, Object?> d) => switch (d['cap_cao_nhat']) {
+      null => -1,
+      final int c when c >= -1 && c < gioiThieuCap.length => c,
+      _ => throw const FormatException('bộ sưu tập sai dạng'),
+    };
+    return {'cap_cao_nhat': cap(a) > cap(b) ? cap(a) : cap(b)};
+  }
+
+  BoSuuTap(NoiLuu noi) : _kho = KhoLuu(noi: noi, tienTo: kho.tienTo, phienBan: kho.phienBan) {
     final c = _kho.doc()['cap_cao_nhat'];
     _cap = c is int && c >= 0 && c < gioiThieuCap.length ? c : -1;
   }

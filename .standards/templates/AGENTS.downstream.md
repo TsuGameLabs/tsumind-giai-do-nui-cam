@@ -49,11 +49,16 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Stack**: <ghi ngắn, chi tiết ở `docs/ARCHITECTURE.md`; ngôn ngữ mạnh theo `LANGUAGE_SELECTION.md` 5.2>
 - **Thứ tự nền tảng** (ADR-0009, `LANGUAGE_SELECTION.md` 5.3): Website → Windows (`.exe` + winget/Scoop) → Android; Linux/macOS/iOS
   <dừng - chưa có lịch | Lịch nền tảng (ADR-0009): <nền tảng> từ DD/MM/YYYY>; đang ở <Website | Windows | Android>
-- **Đường mạng** (ADR-0008): chỉ E1-E5, khai ở `network-egress.json`; không tài khoản/telemetry/báo lỗi qua mạng
+- **Đường mạng** (ADR-0008): chỉ E1-E5, khai ở `network-egress.json`; không tài khoản/telemetry/báo lỗi qua mạng (trừ ngoại lệ có tên sản phẩm trong ADR của bộ quy ước)
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): <`<ten>.tsumind.com` | không áp dụng (thư viện/hạ tầng)>; bố cục khai ở `docs/ARCHITECTURE.md`
 - **Mức phân loại dữ liệu cao nhất**: <D0 | D1 | D2 | D3>
 - **Người liên hệ khi có sự cố**: <tên>
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): <tầng 0: workflow deploy CI + Environment `production` | tầng 1: bó `<nen-tang>-<tai-khoan>-<nhom-quyen>` trong kho, qua `tsu-kv` | tầng 2: bó `<repo>-<nen-tang>` + lý do>; `account_id`/`project_ref` ghim ở <tệp cấu hình>
+- **Bí mật dùng ở repo này** (`SECURITY_BASELINE.md` 12.15 điểm 10-11). Repo công khai: xoá bảng, chỉ ghi "xem <repo riêng tư>". Không bao giờ ghi giá trị:
+
+| Dùng để | Nơi gốc | Tên bó hoặc mục | Ai dùng |
+| --- | --- | --- | --- |
+| <triển khai website> | <Bitwarden> | <bó> | <phiên repo này, CI> |
 
 ### B.2. Chạy trong 5 phút
 
