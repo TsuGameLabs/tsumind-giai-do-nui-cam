@@ -46,6 +46,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   bool _vanNangCu = false;
   final List<HieuUng> _hieuUng = [];
   Duration _truoc = Duration.zero;
+  VoidCallback? _huyVeMoi;
 
   /// Chạy khi vòng lặp nghỉ vì mọi vật đã nằm yên.
   final Stopwatch _dongHoNghi = Stopwatch();
@@ -76,6 +77,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     if (_daKhoiTao) return;
     _daKhoiTao = true;
+    _huyVeMoi = veMoiHopKetQua(context);
     final dv = DichVuGame.cua(context);
     _vi = ViHoa(dv.noi);
     _am = AmThanhGame(dv.noi);
@@ -206,6 +208,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _huyVeMoi?.call();
     _ticker.dispose();
     unawaited(_am?.giaiPhong());
     _tick.dispose();
