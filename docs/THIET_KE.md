@@ -105,6 +105,7 @@ rõ ràng khi không đủ.
 | Tự xoay mãi tại chỗ khi bị kẹp | Vật dời chậm hơn 1 đơn vị/giây và mép xoay chậm hơn 16 đơn vị/giây thì dừng xoay | `dung_yen_test.dart` |
 | Vẽ 90 lần/giây dù không gì chuyển động | Cả bảng dời dưới 0,5 đơn vị trong nửa giây thì vòng lặp nghỉ, chạm là chạy lại | `vong_lap_nghi_test.dart` |
 | Vật sát thành bị che một phần | Thành vẽ ngoài vùng vật lý; khung góc vuông cả hình lẫn vật lý; rung thì rung cả khung | `khung_giao_dien_test.dart`, thử máy thật |
+| Thả cùng một chỗ thì vật đứng thành cột | Mỗi lần thả lệch 1-4 đơn vị và xoay nhẹ, tất định theo hạt giống, không đổi thứ tự vật | `tha_thang_test.dart` |
 | Thua oan do vật nảy qua vạch | Ân hạn sau thả/gộp (đã có) | Test ân hạn |
 | Khác biệt giữa máy nhanh/chậm | Bộ tích luỹ thời gian, kẹp 50 ms mỗi khung (đã có) | Tất định cùng hạt giống |
 

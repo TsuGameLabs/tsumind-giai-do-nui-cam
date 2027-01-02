@@ -32,12 +32,19 @@ class SuKien {
 int saoTheoDiem(int diem) => diem >= 9000 ? 3 : (diem >= 5000 ? 2 : (diem >= 2000 ? 1 : 0));
 
 class VanChoi {
-  VanChoi({int? hatGiong}) : _rng = math.Random(hatGiong ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff) {
+  VanChoi({int? hatGiong}) : this._(hatGiong ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff);
+
+  VanChoi._(int hatGiong)
+      : _rng = math.Random(hatGiong),
+        _rngLech = math.Random(hatGiong ^ 0x5a5a5a) {
     _capDangCam = _boc();
     _capKe = _boc();
   }
 
   final math.Random _rng;
+
+  /// Nguồn riêng cho độ lệch lúc thả, để thứ tự vật không đổi theo hạt giống.
+  final math.Random _rngLech;
   final ThePhysics _the = ThePhysics();
   double _tichLuy = 0;
   int _idKe = 1;
@@ -124,6 +131,7 @@ class VanChoi {
     final cap = van ? 0 : _capDangCam;
     final b = Bi(id: _idKe++, cap: cap, x: _xNham, y: yThaVat, vanNang: van, anHan: _anHanSauTha);
     b.vy = 120;
+    _lechKhiTha(b);
     _the.danhSach.add(b);
     _dong();
     luotTha++;
@@ -137,6 +145,19 @@ class VanChoi {
     ngam(_xNham);
     _suKien.add(SuKien(LoaiSuKien.tha, x: b.x, y: b.y, cap: cap));
     return true;
+  }
+
+  /// Tay thả không bao giờ thẳng tuyệt đối: vật lệch vài đơn vị và xoay nhẹ. Thiếu bước này, các vật thả cùng một chỗ chạm nhau
+  /// đúng đỉnh, không có lực ngang nên đứng thành cột thay vì lăn xuống. Hai lần thả liền nhau lệch hai mức khác nhau và đổi phía.
+  void _lechKhiTha(Bi b) {
+    final chan = luotTha.isEven;
+    var lech = (chan ? 1 : 3) + _rngLech.nextDouble();
+    if (!chan) lech = -lech;
+    // Sát thành thì lệch vào trong lòng bảng.
+    if (b.x + lech < b.banKinh || b.x + lech > beRongBang - b.banKinh) lech = -lech;
+    b.x += lech;
+    b.xTruoc = b.x;
+    b.vGoc = lech.sign * (1 + 2 * _rngLech.nextDouble());
   }
 
   /// Tiến mô phỏng theo thời gian thật (giây); chia thành các bước cố định.
